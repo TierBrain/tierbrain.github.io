@@ -308,10 +308,118 @@ st4.textContent='.nw3,.tw-w{display:flex;gap:10px;justify-content:center;align-i
 +'.tw{text-align:center}.tw-oil{display:flex;gap:6px;justify-content:center;margin:8px 0}.tw-oil i{width:16px;height:22px;border-radius:50% 50% 60% 60%/40% 40% 60% 60%;border:1px solid rgba(255,210,122,.4)}.tw-oil i.on{background:linear-gradient(#ffe9a0,#e8a455)}.tw-l{margin:0;font-weight:700}.tw-c{flex:1;max-width:120px;padding:8px 6px;border-radius:12px;background:rgba(255,255,255,.07)}.tw-c.now{box-shadow:0 0 0 2px #ffd27a}.tw-c b{display:block;font-size:13px}.tw-c small{font-size:12px;opacity:.85}.tw-c.need{background:rgba(120,50,30,.4)}.tw-n{margin:8px 0 0;font-weight:700;font-size:15px}';
 document.head.appendChild(st4);
 
+/* ---------- The Red Sea: the waters stand for only a few beats; walk, run or hold ---------- */
+function seaStage(st,note){
+  const gap=st.pos-st.ch;
+  return '<div class="rsx"><div class="rsx-t">'+Array.from({length:9},(_,i)=>'<i class="'+(i===st.pos?'me':(i===st.ch?'ch':''))+(i===8?' far':'')+'">'+(i===st.pos?'You':(i===st.ch?'Pharaoh':(i===8?'Shore':'')))+'</i>').join('')+'</div>'
+   +'<p class="rsx-l">Chariots: '+gap+' step'+(gap===1?'':'s')+' behind \u00b7 The waters hold for '+st.beats+' more beat'+(st.beats===1?'':'s')+(st.shield?' \u00b7 Steady: the next miss is forgiven':'')+'</p>'+(note?'<p class="rsx-n">'+note+'</p>':'')+'</div>';
+}
+T.redsea={title:'Hold the waters',
+ rule:()=>'The waters stand like walls for only nine beats, and Pharaoh\u2019s chariots are three steps behind. Each beat, choose your pace. Walk takes one step if you answer right. Run takes two, but a miss makes you stumble back and the chariots gain two. Hold steadies you, so the next miss is forgiven, but the chariots gain a step. Reach the far shore before the chariots catch you or the waters close.',
+ async play(c){
+  const me=c.multi?c.me:0,st={pos:0,ch:-3,beats:9,shield:false};
+  while(st.pos<8&&st.beats>0&&st.pos-st.ch>0){
+    c.stage(seaStage(st,'Choose your pace.'));
+    c.count('The waters hold: '+st.beats+' beats left');
+    const idx=await c.choose({who:c.multi?me:-1,title:'How will you cross this beat?',options:['Walk: one step, steady','Run: two steps, but a miss makes you stumble','Hold: steady yourself, the chariots gain a step']});
+    st.beats--;
+    if(idx===2){ st.shield=true; st.ch++; c.sfx('plate'); c.stage(seaStage(st,'You steady yourself. The chariots gain a step.')); await c.next(st.pos-st.ch<=0||st.beats<=0?'See the lamp':'Next beat','miss'); continue; }
+    const r=await c.question(c.drawQ(),{who:me,pts:0,steal:false,noAward:true,time:15000,label:idx===1?'Run: right gains two steps, a miss stumbles you.':'Walk: right gains a step.'});
+    if(r.right){ st.pos=Math.min(8,st.pos+(idx===1?2:1)); st.ch++; c.sfx('up'); }
+    else if(st.shield){ st.shield=false; st.ch++; c.sfx('down'); }
+    else { if(idx===1)st.pos=Math.max(0,st.pos-1); st.ch+=idx===1?2:1; c.sfx('down'); }
+    c.stage(seaStage(st,r.right?'You press on.':(st.shield?'':'The chariots gain.')));
+    await c.next(st.pos>=8||st.pos-st.ch<=0||st.beats<=0?'See the lamp':'Next beat',r.right?'right':'miss',r);
+  }
+  const ok=st.pos>=8&&st.pos-st.ch>0, pts=st.pos*4+(ok?(st.pos-st.ch)*3:0);
+  if(pts)c.award(me,pts);
+  const line=ok?'You reached the far shore':(st.pos-st.ch<=0?'The chariots caught up':'The waters closed');
+  if(c.multi)return {taker:ok?me:-1,line};
+  return {lit:ok,line,need:'cross to the far shore before the chariots or the waters catch you'};
+ }};
+
+/* ---------- The scroll cave: a torn scroll to restore ---------- */
+const SCROLLS=[
+ {ref:'Psalm 23:1\u20134 (KJV)',lines:['The LORD is my shepherd; I shall not want.','He maketh me to lie down in green pastures: he leadeth me beside the still waters.','He restoreth my soul: he leadeth me in the paths of righteousness for his name\u2019s sake.','Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.']},
+ {ref:'Genesis 1:1\u20135 (KJV)',lines:['In the beginning God created the heaven and the earth.','And the earth was without form, and void; and darkness was upon the face of the deep.','And the Spirit of God moved upon the face of the waters.','And God said, Let there be light: and there was light.','And God saw the light, that it was good: and God divided the light from the darkness.']},
+ {ref:'Luke 2:8\u201311 (KJV)',lines:['And there were in the same country shepherds abiding in the field, keeping watch over their flock by night.','And, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid.','And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people.','For unto you is born this day in the city of David a Saviour, which is Christ the Lord.']},
+ {ref:'Psalm 121:1\u20134 (KJV)',lines:['I will lift up mine eyes unto the hills, from whence cometh my help.','My help cometh from the LORD, which made heaven and earth.','He will not suffer thy foot to be moved: he that keepeth thee will not slumber.','Behold, he that keepeth Israel shall neither slumber nor sleep.']},
+ {ref:'Matthew 6:9\u201313 (KJV)',lines:['Our Father which art in heaven, Hallowed be thy name.','Thy kingdom come, Thy will be done in earth, as it is in heaven.','Give us this day our daily bread.','And forgive us our debts, as we forgive our debtors.','And lead us not into temptation, but deliver us from evil.']}];
+function scrollStage(sc,placed,note){
+  return '<div class="sc"><p class="sc-h">The scroll is torn. Put its lines back in order.</p><ol class="sc-l">'+sc.lines.map((l,i)=>{const p=placed[i];return '<li class="'+(p?(p.locked?'lock':(p.ok?'ok':'no')):'')+'">'+(p?p.text:'\u2026')+'</li>';}).join('')+'</ol>'+(note?'<p class="sc-n">'+note+'</p>':'')+'</div>';
+}
+T.scroll={title:'Restore the scroll',
+ rule:()=>'A scroll has been torn into pieces. Answer three questions: each right answer shows you where one piece belongs. Then put the rest back in order. All but one piece in the right place lights the lamp.',
+ async play(c){
+  const me=c.multi?c.me:0,sc=SCROLLS[Math.floor(c.rng()*SCROLLS.length)],n=sc.lines.length,placed=new Array(n).fill(null);
+  c.stage(scrollStage(sc,placed,'Torchlight shows you where a piece belongs for each right answer.'));
+  for(let k=0;k<3;k++){
+    c.count('Torchlight '+(k+1)+' of 3');
+    const r=await c.question(c.drawQ(),{who:me,pts:0,steal:false,noAward:true,time:15000,label:'Right: the torch shows where one piece belongs.'});
+    if(r.right){ const free=placed.map((p,i)=>i).filter(i=>!placed[i]); if(free.length){ const i=free[Math.floor(c.rng()*free.length)]; placed[i]={text:sc.lines[i],locked:true,ok:true}; c.sfx('up'); } }
+    c.stage(scrollStage(sc,placed,r.right?'A piece slides into place.':'The torch gutters.'));
+    await c.next(k<2?'Next question':'Restore the rest',r.right?'right':'miss',r);
+  }
+  let pool=sc.lines.filter((l,i)=>!(placed[i]&&placed[i].locked));
+  const slots=placed.map((p,i)=>i).filter(i=>!placed[i]);
+  for(let s=0;s<slots.length;s++){
+    const i=slots[s]; let pick;
+    if(pool.length===1)pick=pool[0];
+    else{ c.stage(scrollStage(sc,placed,'Which piece belongs in line '+(i+1)+'?')); c.count('Line '+(i+1)+' of '+n);
+      const opts=shuffle(pool,c.rng); pick=opts[await c.choose({who:c.multi?me:-1,title:'Which piece belongs in line '+(i+1)+'?',options:opts})]; }
+    const ok=pick===sc.lines[i]; placed[i]={text:pick,locked:false,ok}; pool=pool.filter(x=>x!==pick); c.sfx(ok?'up':'down');
+  }
+  const right=placed.filter(p=>p.ok).length, ok=right>=n-1;
+  c.stage(scrollStage(sc,placed,sc.ref+': '+right+' of '+n+' pieces in place.'));
+  if(right)c.award(me,right*8);
+  await c.next('See the lamp',ok?'right':'miss');
+  const line=right+' of '+n+' pieces in place ('+sc.ref+')';
+  if(c.multi)return {taker:ok?me:-1,line};
+  return {lit:ok,line,need:'put all but one piece in place to light it'};
+ }};
+
+/* ---------- Paul's journeys: plan a route to Rome within the days you have ---------- */
+const PCITY={Antioch:[285,100],Damascus:[285,42],Ephesus:[205,88],Philippi:[150,38],Athens:[135,92],Corinth:[100,128],Rome:[26,62]};
+const PEDGE={Antioch:{Damascus:1,Ephesus:3,Philippi:4},Damascus:{Ephesus:4},Ephesus:{Philippi:2,Athens:2,Corinth:2},Philippi:{Athens:2,Corinth:3},Athens:{Corinth:1,Rome:4},Corinth:{Athens:1,Rome:4}};
+const PHINT={Damascus:'where Saul\u2019s life changed',Ephesus:'a great temple of Artemis',Philippi:'a prison, a jailer and a seller of purple',Athens:'an altar to an unknown god',Corinth:'a church that received two letters',Rome:'the capital, the end of the road'};
+function routeStage(st,note){
+  const lines=Object.keys(PEDGE).map(a=>Object.keys(PEDGE[a]).map(b=>'<line x1="'+PCITY[a][0]+'" y1="'+PCITY[a][1]+'" x2="'+PCITY[b][0]+'" y2="'+PCITY[b][1]+'" stroke="'+(st.trail.includes(a)&&st.trail.includes(b)&&Math.abs(st.trail.indexOf(a)-st.trail.indexOf(b))===1?'#ffd27a':'rgba(246,230,196,.25)')+'" stroke-width="'+(st.trail.includes(a)&&st.trail.includes(b)&&Math.abs(st.trail.indexOf(a)-st.trail.indexOf(b))===1?3:1.5)+'"/>').join('')).join('');
+  const nodes=Object.keys(PCITY).map(k=>'<g><circle cx="'+PCITY[k][0]+'" cy="'+PCITY[k][1]+'" r="'+(k===st.cur?8:6)+'" fill="'+(k===st.cur?'#ffd27a':(st.trail.includes(k)?'#e8a455':'#6a5240'))+'" stroke="#f6e6c4" stroke-width="1.5"/><text x="'+PCITY[k][0]+'" y="'+(PCITY[k][1]+(k==='Corinth'?20:-11))+'" text-anchor="middle" font-size="11" fill="#f6e6c4">'+k+'</text></g>').join('');
+  return '<div class="pm"><svg viewBox="0 0 320 150" aria-hidden="true">'+lines+nodes+'</svg><p class="pm-l">Days left: '+st.days+' \u00b7 Points: '+st.pts+'</p>'+(note?'<p class="pm-n">'+note+'</p>':'')+'</div>';
+}
+T.paul={title:'Plan the route',
+ rule:()=>'Paul must reach Rome with the days you have. From each city you choose the next, and each leg costs days. To arrive on time you answer a question: right earns the city\u2019s points, wrong costs a day to rough seas. Longer routes visit more cities but leave less time. Reach Rome in time to light the lamp.',
+ async play(c){
+  const me=c.multi?c.me:0,st={cur:'Antioch',days:11,pts:0,trail:['Antioch']};
+  while(st.cur!=='Rome'&&st.days>0){
+    const opts=Object.keys(PEDGE[st.cur]||{}).filter(d=>!st.trail.includes(d)||d==='Rome');
+    if(!opts.length)break;
+    c.stage(routeStage(st,'Where does Paul go next?')); c.count('From '+st.cur+': '+st.days+' days left');
+    const dest=opts[opts.length>1?await c.choose({who:c.multi?me:-1,title:'From '+st.cur+', where next?',options:opts.map(d=>d+': '+PEDGE[st.cur][d]+' day'+(PEDGE[st.cur][d]===1?'':'s')+', '+PHINT[d])}):0];
+    st.days-=PEDGE[st.cur][dest]; st.cur=dest; st.trail.push(dest);
+    if(st.days<0){ c.stage(routeStage(st,'The days run out at sea.')); await c.next('See the lamp','miss'); break; }
+    c.stage(routeStage(st,'Paul reaches '+dest+'. Answer to arrive on time.')); c.count('Arriving at '+dest);
+    const r=await c.question(c.drawQ(),{who:me,pts:0,steal:false,noAward:true,time:15000,label:'Right: arrive and earn the city\u2019s points. Wrong: a day lost to rough seas.'});
+    if(r.right){ st.pts+=dest==='Rome'?20:10; c.sfx('up'); } else { st.days-=1; c.sfx('down'); }
+    c.stage(routeStage(st,r.right?'Paul arrives in '+dest+'.':'Rough seas: a day lost.'));
+    await c.next(st.cur==='Rome'||st.days<=0?'See the lamp':'On to the next city',r.right?'right':'miss',r);
+  }
+  const ok=st.cur==='Rome'&&st.days>=0;
+  const pts=st.pts+(ok?Math.max(0,st.days)*5:0); if(pts)c.award(me,pts);
+  const line=ok?'Paul reached Rome with '+Math.max(0,st.days)+' day'+(st.days===1?'':'s')+' to spare':'Paul did not reach Rome in time';
+  if(c.multi)return {taker:ok?me:-1,line};
+  return {lit:ok,line,need:'reach Rome before the days run out to light it'};
+ }};
+const st5=document.createElement('style');
+st5.textContent='.rsx{text-align:center}.rsx-t{display:flex;gap:3px;justify-content:center;margin:10px 0}.rsx-t i{flex:1;max-width:44px;height:44px;border-radius:6px;background:rgba(214,170,100,.28);font-style:normal;font-size:10px;line-height:44px;font-weight:800;overflow:hidden}.rsx-t i.me{background:#e8a455;color:#1c0f09}.rsx-t i.ch{background:#8a3a2a;color:#f6e6c4}.rsx-t i.far{background:rgba(120,200,160,.3)}.rsx-l{margin:0;font-weight:700;font-size:15px}.rsx-n{margin:6px 0 0;font-size:15px}'
++'.sc{padding:6px 4px}.sc-h{margin:0 0 6px;font-weight:700;text-align:center;font-size:15px}.sc-l{list-style:decimal;margin:0;padding:10px 12px 10px 34px;background:linear-gradient(#e9d8ae,#d8c291);color:#3a2412;border-radius:10px;font-family:Georgia,serif;font-size:14px;line-height:1.35}.sc-l li{margin:4px 0;opacity:.55}.sc-l li.lock,.sc-l li.ok{opacity:1}.sc-l li.lock{font-weight:700}.sc-l li.no{opacity:1;color:#8a3a2a;text-decoration:line-through}.sc-n{margin:6px 0 0;text-align:center;font-weight:700;font-size:14px}'
++'.pm{text-align:center}.pm svg{width:min(100%,420px);height:auto}.pm-l{margin:2px 0;font-weight:800}.pm-n{margin:4px 0 0;font-size:15px}';
+document.head.appendChild(st5);
+
 /* In Carry the Light, the bearer answers and makes each round's key call; everyone else advises.
    Before every world except the Ark (which has its own jobs), the bearer picks the person they will lean on. */
-const ADVISER={redsea:'Who keeps time for you?',jacob:'Who keeps time for you?',jonah:'Who listens with you?',galilee:'Who do you trust to judge this storm?',
- paul:'Who is your detective?',joseph:'Who is your detective?',scroll:'Who is your spotter?',nehemiah:'Who helps you plan the gaps?',sinai:'Who keeps you steady?',lamps:'Who keeps watch with you?',daniel:'Who keeps watch with you?'};
+const ADVISER={redsea:'Who judges the pace with you?',jacob:'Who keeps time for you?',jonah:'Who listens with you?',galilee:'Who do you trust to judge this storm?',
+ paul:'Who navigates with you?',joseph:'Who is your detective?',scroll:'Who reads the scroll with you?',nehemiah:'Who helps you plan the gaps?',sinai:'Who keeps you steady?',lamps:'Who keeps watch with you?',daniel:'Who keeps watch with you?'};
 ['redsea','jonah','paul','joseph','galilee','scroll','ark','lamps','nehemiah','jacob','sinai','daniel'].forEach(id=>{const t=T[id]; if(!t)return; const play=t.play;
   t.play=async function(c){ const who=window.TL_CARRY&&window.TL_CARRY.bearerName(); if(!who)return play.call(this,c);
     let adv='';

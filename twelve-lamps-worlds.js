@@ -125,12 +125,12 @@ T.daniel=survive({title:'A night in the den',goal:5,limit:3,cap:10,pts:10,paint:
   rightLine:'Dawn draws nearer.',wrongLine:'A lion stirs.',winLine:'Dawn came, and Daniel is unharmed',loseLine:'The lions woke before dawn',need:'five right answers before three lions wake'});
 
 window.TL_ARRIVE={
- redsea:['50% 80%','The waters stand like walls, and Pharaoh’s chariots are close behind. Three right answers carry you to the far shore, and every miss lets them gain.'],
+ redsea:['50% 80%','The waters stand like walls for only a few beats, and Pharaoh’s chariots are close behind. Each beat, choose to walk, run or hold, and answer to move. Reach the far shore before they catch you.'],
  jonah:['48% 60%','It is dark and quiet inside the fish, and you can only hear what is outside. Listen to each run of sounds, then say what you heard in order. A right answer in between lets you hear them once more.'],
- paul:['40% 60%','Another harbour, another letter to deliver. Clues come one at a time over the sea, so name the city early for more points.'],
+ paul:['40% 60%','Rome is far away and the days are few. Choose each city on the way, and answer to arrive on time. Longer routes visit more cities but leave less time.'],
  joseph:['50% 70%','Four brothers have stopped on the road. Somewhere among their sacks is a silver cup. How much evidence will you need before you name a name?'],
  galilee:['40% 60%','The wind is rising and the boat is small. Fill the net with three questions, then decide: ride out the storm to double the catch, or make for shore.',1300],
- scroll:['40% 60%','Torchlight falls on words older than memory, and each line appears a word at a time. Answer early for more points.'],
+ scroll:['40% 60%','A scroll lies torn in the torchlight. Each right answer shows where one piece belongs, and then you must put the rest back in order.'],
  ark:['50% 70%','The ramp is coming up. Watch the last few animals carefully. Once that door shuts, somebody will ask what you saw.'],
  lamps:['50% 40%','The bridegroom is late, and nobody knows how late. Before each watch choose how brightly to burn: brighter earns more points but uses more oil. Save enough for the long night.'],
  nehemiah:['50% 80%','The wall has three gaps and the dusk is coming. Each right answer earns a stone to place where you choose, and each miss lets the enemy pull one from a gap still open. Close at least two before dark.'],
