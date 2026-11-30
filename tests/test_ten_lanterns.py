@@ -199,7 +199,9 @@ class TenLanternsBrowserTests(unittest.TestCase):
         pg.click('#setBtn')
         self.assertTrue(pg.locator('#settings').is_visible())
         self.assertEqual(pg.get_attribute('#setBtn', 'aria-expanded'), 'true')
-        pg.click('#diff button[data-v="3"]'); pg.click('#auto button[data-v="tap"]'); pg.click('#timed button[data-v="relaxed"]')
+        # in Versus each player has their own level, so the difficulty setting is for Solo and Together
+        self.assertTrue(pg.locator('#diffField').is_hidden())
+        pg.click('#mode button[data-v="solo"]'); pg.click('#diff button[data-v="h"]'); pg.click('#auto button[data-v="tap"]'); pg.click('#timed button[data-v="relaxed"]')
         pg.click('#length button[data-v="long"]'); pg.click('#style button[data-v="simple"]')
         self.assertEqual(pg.inner_text('#summary'), 'Long, 40 min \u00b7 General knowledge \u00b7 Hard \u00b7 Simple quiz \u00b7 Relaxed answering \u00b7 Tap to move on')
         pg.click('#setDone')

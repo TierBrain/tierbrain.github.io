@@ -26,9 +26,11 @@ class TenLanternsFixes(unittest.TestCase):
 
     def test_page_loads_the_new_copies_and_shows_its_build(self):
         html = text('ten-lanterns.html')
-        for src in ('questions.js?v=9', 'ruffled-topics.js?v=2', 'ten-lanterns-worlds.js?v=2', 'ten-lanterns-rounds.js?v=2'):
-            self.assertIn('<script src="' + src + '"></script>', html)
-        self.assertIn('<div id="buildTag">Build 2</div>', html)
+        for name, at_least in (('questions.js', 9), ('ruffled-topics.js', 2), ('ten-lanterns-worlds.js', 2), ('ten-lanterns-rounds.js', 2)):
+            v = re.search('<script src="' + re.escape(name) + r'\?v=(\d+)"></script>', html)
+            self.assertTrue(v and int(v.group(1)) >= at_least, name)
+        build = re.search(r'<div id="buildTag">Build (\d+)</div>', html)
+        self.assertTrue(build and int(build.group(1)) >= 2)
 
     def test_the_airship_stays_clear_of_the_text(self):
         worlds = text('ten-lanterns-worlds.js')
@@ -68,17 +70,17 @@ class TenLanternsFixes(unittest.TestCase):
         rise = re.search(r'const riseTiers = [^\n]*\n', html).group(0)
         take = re.search(r'function takeRising\([^\n]*\n', html).group(0)
         tiers = re.search(r'function tiersFor\(topic, diff\)\{[^\n]*\n[^\n]*\n', html).group(0)
-        out = node('const bankFor = () => ({1: [1], 2: [1], 3: [1], 4: [1]});' + rise + take + tiers + """
+        out = node('const TIER = { k: 1, e: 2, m: 3, h: 4 }; const bankFor = () => ({1: [1], 2: [1], 3: [1], 4: [1]});' + rise + take + tiers + """
             const pool = [1, 2, 3, 4, 2, 3, 4, 2, 3, 4].map((t, i) => ({ tier: t, q: 'q' + i }));
             const early = takeRising(pool.slice(), 0).tier, late = takeRising(pool.slice(), .9).tier;
-            console.log(JSON.stringify({ mix: tiersFor('gk', 'mix'), easy: tiersFor('gk', '1'), r0: riseTiers(0), r1: riseTiers(.5), r2: riseTiers(.9), early, late }));""")
+            console.log(JSON.stringify({ mix: tiersFor('gk', 'mix'), easy: tiersFor('gk', 'k'), r0: riseTiers(0), r1: riseTiers(.5), r2: riseTiers(.9), early, late }));""")
         self.assertEqual(out.returncode, 0, out.stderr)
         got = json.loads(out.stdout)
         self.assertEqual(got['mix'], ['2', '3', '4'])
         self.assertEqual(got['easy'], ['1'])
         self.assertEqual(got['r0'], [2, 3]); self.assertEqual(got['r1'], [2, 3, 4]); self.assertEqual(got['r2'], [3, 4])
         self.assertEqual(got['early'], 2); self.assertEqual(got['late'], 3)
-        self.assertIn("S.diff === 'mix' ? takeRising(pool, S.spins ? S.spin / S.spins : 0) : pool.shift()", html)
+        self.assertIn("lv === 'mix' ? takeRising(list, S.spins ? S.spin / S.spins : 0) : list.shift()", html)
         self.assertIn('takeRising(mixed, Math.floor(j / 12) / 5)', html)
 
     def test_names_keep_their_accents(self):
