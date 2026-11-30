@@ -73,5 +73,19 @@ class TheNightExpress(unittest.TestCase):
         self.assertTrue(build and int(build.group(1)) >= 8)
 
 
+    def test_a_phone_held_upright_sees_the_whole_journey(self):
+        html = text('ten-lanterns.html')
+        self.assertIn("const tall = window.innerWidth < window.innerHeight * 1.15;", html)
+        self.assertIn("svg.setAttribute('preserveAspectRatio', tall ? 'xMidYMid meet' : 'xMidYMin slice'); if (tall) svg.setAttribute('viewBox', '90 0 1420 900');", html)
+        self.assertIn('<div id="express" hidden><div id="expressBoard" aria-live="polite"></div>', html)
+        self.assertIn('#express.tall .tlx-board{display:none}', html)
+        self.assertIn('#expressSkip{position:absolute;right:18px;bottom:18px;z-index:2;background:#0f1830}', html)
+        js = text('ten-lanterns-express.js')
+        self.assertIn('<clipPath id="tlx-frame"><rect width="1600" height="900"/></clipPath>', js)
+        self.assertIn('preserveAspectRatio="xMidYMin slice"', js)
+        build = re.search(r'<div id="buildTag">Build (\d+)</div>', html)
+        self.assertTrue(build and int(build.group(1)) >= 9)
+
+
 if __name__ == '__main__':
     unittest.main()
