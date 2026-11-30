@@ -86,27 +86,60 @@ sst.textContent='#dialWrap.shelf-on #dial{opacity:0;pointer-events:none}#carrySh
 +'@media (prefers-reduced-motion:reduce){.sf-flame,.sf-glow,.sf-smoke,.sf-flare,.sf-spark{animation:none}}';
 document.head.appendChild(sst);
 const ARCH='M-96 0V-104A96 96 0 0 1 96 -104V0Z';
+/* the wall behind the niches: worn plaster over cut stone, a faded fresco of hills under the stars, a painted frieze of vine leaves */
+const WALL=(()=>{ let r=7; const rnd=()=>{ r=(r*16807)%2147483647; return r/2147483647; }; let s='<g opacity=".5">';
+  for(let y=0;y<1000;y+=100) for(let x=(y/100)%2?-80:0;x<1000;x+=160){ const t=rnd(); s+='<rect x="'+(x+3)+'" y="'+(y+3)+'" width="154" height="94" rx="6" fill="'+(t<.33?'#3a2416':t<.66?'#33200f':'#2c1b0e')+'" stroke="#1a0f08" stroke-width="3"/>'; }
+  s+='</g><g opacity=".16"><path d="M0 760Q160 640 330 700T640 650T1000 700V1000H0Z" fill="#8a6a5a"/><path d="M0 820Q220 740 480 790T1000 770V1000H0Z" fill="#6a4a40"/>';
+  for(let k=0;k<40;k++) s+='<circle cx="'+(rnd()*1000).toFixed(0)+'" cy="'+(rnd()*560).toFixed(0)+'" r="'+(1.5+rnd()*2.5).toFixed(1)+'" fill="#f3e6c8"/>';
+  s+='</g><g opacity=".35" fill="none" stroke="#8a6a3a" stroke-width="3"><path d="M30 46Q130 20 230 46T430 46T630 46T830 46T1000 40"/>';
+  for(let x=60;x<980;x+=70) s+='<path d="M'+x+' '+(x%140?40:50)+'q10 -16 24 -10q-6 14 -24 10z" fill="#8a6a3a" stroke="none"/>';
+  return s+'</g><path d="M0 0H1000M0 999H1000" stroke="#000" stroke-width="40" opacity=".25"/>'; })();
 const cellX=i=>130+(i%4)*247, cellY=i=>250+Math.floor(i/4)*300;
 /* each lamp stands in its own arched niche, like the gates on the dial; a lit niche glows and shows its world's silhouette */
+const NB=i=>[i%4?i-1:-1,i%4<3?i+1:-1,i>=4?i-4:-1,i<8?i+4:-1];
+function spillSvg(S,D){ let s=''; D.forEach((d,i)=>{ if(S.owner[i]>=0) s+='<circle cx="'+cellX(i)+'" cy="'+(cellY(i)-80)+'" r="300" fill="url(#sf-spill)" class="sf-glow" style="animation-delay:-'+(i*.4)+'s"/>'; }); return s; }
 function nicheSvg(i,S,D){
   const c=S.carry,id=D[i].id,drawn=c.targets.length>0,tonight=c.targets.includes(i),lit=S.owner[i]>=0,cur=c.current===i&&!lit;
+  const warm=!lit&&NB(i).some(n=>n>=0&&S.owner[n]>=0);
   let s='<g transform="translate('+cellX(i)+' '+cellY(i)+')" opacity="'+(!drawn||tonight?1:.45)+'"><clipPath id="sf-n'+i+'"><path d="'+ARCH+'"/></clipPath><path d="'+ARCH+'" fill="url(#sf-niche)"/>';
-  if(lit)s+='<g clip-path="url(#sf-n'+i+')"><rect x="-96" y="-200" width="192" height="200" fill="url(#sf-nw)" class="sf-glow"/><g transform="translate(0 -96) scale(7) translate(-12 -12)" fill="#ffd27a" opacity=".3"><path d="'+GLYPH[id]+'"/></g></g>';
+  /* a lit niche shows its world: the gate's own small painting, warmed by the flame */
+  if(lit){ const art=window.TL_ART&&TL_ART.mini?TL_ART.mini(id,'sfm'+i):'';
+    s+='<g clip-path="url(#sf-n'+i+')">'+(art?'<g transform="translate(0 -96) scale(1.7)" opacity=".72">'+art+'</g>':'<g transform="translate(0 -96) scale(7) translate(-12 -12)" fill="#ffd27a" opacity=".3"><path d="'+GLYPH[id]+'"/></g>')+'<rect x="-96" y="-200" width="192" height="200" fill="url(#sf-nw)" class="sf-glow"/></g>'; }
   else if(cur)s+='<g clip-path="url(#sf-n'+i+')"><rect x="-96" y="-200" width="192" height="200" fill="url(#sf-nw)" opacity=".28" class="sf-glow"/></g>';
-  s+='<path d="'+ARCH+'" fill="none" stroke="'+(lit?'#ffdca8':tonight?'#e8a455':'#5a3f2a')+'" stroke-width="'+(tonight?6:3)+'"/><path d="M-88 0V-104A88 88 0 0 1 88 -104V0" fill="none" stroke="#f3ecd8" stroke-width="1.5" opacity=".22"/><circle cy="-202" r="5" fill="#f3ecd8" opacity=".6"/></g>';
+  if(warm)s+='<path d="'+ARCH+'" fill="url(#sf-nw)" opacity=".14"/>';
+  s+='<path d="'+ARCH+'" fill="none" stroke="'+(lit?'#ffdca8':tonight?'#e8a455':warm?'#9a6a3a':'#5a3f2a')+'" stroke-width="'+(tonight?6:3)+'"/><path d="M-88 0V-104A88 88 0 0 1 88 -104V0" fill="none" stroke="#f3ecd8" stroke-width="1.5" opacity=".22"/><circle cy="-202" r="5" fill="#f3ecd8" opacity=".6"/></g>';
   return s;
 }
-/* a Herodian-style clay lamp in brass: disc body, pinched spout, ring handle, filling hole, banded rim, the world's emblem engraved on the front */
+/* each world's lamp has its own shape: the same pinched spout and filling hole, but a body, foot, handle and banding of its own */
+const SPOUT='L88 -52Q100 -54 102 -44Q100 -34 86 -30L52 -16';
+const RING='M-58 -22Q-92 -22 -90 -48Q-88 -66 -62 -56';
+const SHAPE={
+ redsea:{d:'M-72 -18Q-72 -40 -24 -46Q14 -50 44 -40'+SPOUT+'Q40 4 -4 4Q-72 4 -72 -18Z',band:'M-64 -8q8 -6 16 0t16 0t16 0t16 0t16 0',h:RING},
+ jonah:{d:'M-58 -22Q-60 -60 -12 -60Q28 -60 44 -40'+SPOUT+'Q44 12 -4 12Q-58 12 -58 -22Z',band:'M-48 -4Q-4 8 40 -6',h:'M-56 -10Q-86 -4 -96 -26Q-84 -30 -60 -28'},
+ paul:{d:'M-70 -46Q-62 -30 -50 -46Q-10 -54 44 -40'+SPOUT+'Q40 6 0 6Q-50 6 -64 -14Q-74 -30 -70 -46Z',band:'M-56 -12Q-4 -2 46 -14',h:''},
+ joseph:{d:'M-56 -24Q-56 -50 -20 -54Q14 -56 44 -40'+SPOUT+'Q42 0 0 0Q-56 0 -56 -24Z',foot:'M-18 0L-30 14H30L18 0Z',band:'M-48 -16Q0 -6 46 -16',h:''},
+ galilee:{d:'M-50 -20Q-50 -40 -20 -44Q14 -46 44 -40'+SPOUT+'Q40 2 0 2Q-50 2 -50 -20Z',band:'',h:RING},
+ scroll:{d:'M-64 -20Q-64 -42 -24 -46Q14 -48 44 -40'+SPOUT+'Q42 4 0 4Q-64 4 -64 -20Z',band:'M-56 -10H44',h:'M-60 -24Q-84 -20 -86 -38Q-86 -52 -72 -52Q-62 -50 -66 -40Q-70 -34 -76 -38'},
+ ark:{d:'M-66 -32L-60 -44H44'+SPOUT+'L40 2H-52Z',band:'M-58 -20H44M-56 -10H42',h:'',roof:'M-46 -44L-24 -62H18L36 -44Z'},
+ lamps:{d:'M-60 -20Q-60 -46 -22 -50Q14 -52 44 -40'+SPOUT+'Q42 6 0 6Q-60 6 -60 -20Z',band:'M-50 -14Q0 -2 48 -14',h:RING},
+ nehemiah:{d:'M-60 -8L-56 -46H40'+SPOUT+'L44 4H-56Z',band:'M-56 -28H40M-56 -16H44M-20 -46V-28M10 -28V-16M-36 -16V4',h:''},
+ jacob:{d:'M-48 -16Q-50 -56 -16 -62Q14 -64 44 -40'+SPOUT+'Q40 6 0 6Q-48 6 -48 -16Z',band:'M-40 -20H40M-42 -32H34M-40 -44H20',h:RING},
+ sinai:{d:'M-62 -20Q-62 -40 -54 -44Q-54 -62 -40 -62Q-28 -62 -28 -48Q-26 -62 -12 -62Q2 -62 2 -48Q20 -48 44 -40'+SPOUT+'Q42 6 0 6Q-62 6 -62 -20Z',band:'M-48 -54V-46M-42 -54V-46M-20 -54V-46M-14 -54V-46',h:''},
+ daniel:{d:'M-60 -20Q-60 -46 -22 -50Q14 -52 44 -40'+SPOUT+'Q42 6 0 6Q-60 6 -60 -20Z',band:'M-50 -14Q0 -2 48 -14',h:'',lion:1}};
+/* a clay lamp in brass, shaped for its world: body, spout, handle or foot, filling hole, banded rim, the world's emblem engraved on the front */
 function lampSvg(t,S,D){
   const c=S.carry,i=t,id=D[i].id,x=cellX(i)-12,y=cellY(i),tonight=c.targets.includes(i),drawn=c.targets.length>0;
   const lit=S.owner[i]>=0,cur=c.current===i&&!lit,tried=!lit&&!cur&&(c.tried[i]||0)>0;
   const sc=!drawn?.85:tonight?.92:.58,op=!drawn||tonight?1:.5;
   const fill=lit?'url(#sf-lit)':(cur||(tonight&&!tried))?'url(#sf-brass)':'url(#sf-dim)',edge=lit?'#fff0b0':'#c8a060';
   let s='<g transform="translate('+x+' '+y+') scale('+sc+')" opacity="'+op+'">';
-  s+='<path d="M-26 0h52l-8 -12h-36z" fill="#3a2a18"/>';
-  s+='<path d="M-58 -22Q-92 -22 -90 -48Q-88 -66 -62 -56" fill="none" stroke="'+(lit?'#e8a455':'#8a6a3a')+'" stroke-width="9" stroke-linecap="round"/>';
-  s+='<path d="M-60 -20Q-60 -46 -22 -50Q14 -52 44 -40L88 -52Q100 -54 102 -44Q100 -34 86 -30L52 -16Q42 6 0 6Q-60 6 -60 -20Z" fill="'+fill+'" stroke="'+edge+'" stroke-width="2"/>';
-  s+='<ellipse cx="-6" cy="-40" rx="26" ry="9" fill="#2a1a0a" stroke="'+edge+'" stroke-width="2"/><path d="M-50 -14Q0 -2 48 -14" fill="none" stroke="'+edge+'" stroke-width="2.5" opacity=".7" stroke-dasharray="1 6" stroke-linecap="round"/>';
+  const sh=SHAPE[id]||SHAPE.lamps,hc=lit?'#e8a455':'#8a6a3a';
+  s+=sh.foot?'<path d="'+sh.foot+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="2"/>':'<path d="M-26 0h52l-8 -12h-36z" fill="#3a2a18"/>';
+  if(sh.h)s+='<path d="'+sh.h+'" fill="none" stroke="'+hc+'" stroke-width="9" stroke-linecap="round"/>';
+  s+='<path d="'+sh.d+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="2"/>';
+  if(sh.roof)s+='<path d="'+sh.roof+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="2"/>';
+  if(sh.lion)s+='<g transform="translate(-74 -34)">'+[0,1,2,3,4,5,6,7,8,9].map(k=>'<path d="M0 0L'+(Math.cos(k*.628)*24).toFixed(1)+' '+(Math.sin(k*.628)*24).toFixed(1)+'" stroke="'+hc+'" stroke-width="7" stroke-linecap="round"/>').join('')+'<circle r="14" fill="'+fill+'" stroke="'+edge+'" stroke-width="2"/><circle cx="-4" cy="-3" r="2" fill="#2a1a0a"/><circle cx="4" cy="-3" r="2" fill="#2a1a0a"/></g>';
+  s+='<ellipse cx="-6" cy="-40" rx="'+(sh.roof?18:26)+'" ry="9" fill="#2a1a0a" stroke="'+edge+'" stroke-width="2"'+(sh.roof?' transform="translate(0 -14)"':'')+'/>'+(sh.band?'<path d="'+sh.band+'" fill="none" stroke="'+edge+'" stroke-width="2.5" opacity=".7" stroke-dasharray="1 6" stroke-linecap="round"/>':'');
   s+='<path d="M-48 -36Q-24 -48 6 -48" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="'+(lit?.55:.3)+'"/>';
   s+='<g transform="translate(-20 -30) scale(1.4)" fill="'+(lit?'#7a4a0c':'#2a1a0a')+'" opacity="'+(lit?.95:.75)+'"><path d="'+GLYPH[id]+'"/></g>';
   s+='<g transform="translate(14 0)">';
@@ -143,8 +176,11 @@ const TL=window.TL_CARRY={
       +'<linearGradient id="sf-lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#e8c060"/><stop offset="1" stop-color="#b8873a"/></linearGradient>'
       +'<linearGradient id="sf-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b868"/><stop offset=".5" stop-color="#b8873a"/><stop offset="1" stop-color="#7a5420"/></linearGradient>'
       +'<linearGradient id="sf-dim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7050"/><stop offset=".5" stop-color="#6a5438"/><stop offset="1" stop-color="#3a2c1c"/></linearGradient>'
-      +'<radialGradient id="sf-glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>'
-      +'<rect width="1000" height="1000" rx="40" fill="url(#sf-wall)"/><rect width="1000" height="1000" rx="40" fill="url(#sf-stone)" opacity=".55"/>'+niches+planks+lamps+'</svg>'; },
+      +'<radialGradient id="sf-glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>'
+      +'<radialGradient id="sf-spill"><stop offset="0" stop-color="#ffb860" stop-opacity=".34"/><stop offset=".55" stop-color="#ff9a3c" stop-opacity=".1"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>'
+      +'<radialGradient id="sf-plaster" cx=".5" cy=".4"><stop offset="0" stop-color="#4a3020"/><stop offset=".7" stop-color="#2a1a10"/><stop offset="1" stop-color="#140c07"/></radialGradient>'
+      +'<clipPath id="sf-clip"><rect width="1000" height="1000" rx="40"/></clipPath></defs>'
+      +'<g clip-path="url(#sf-clip)"><rect width="1000" height="1000" fill="url(#sf-plaster)"/>'+WALL+spillSvg(S,D)+'</g>'+niches+planks+lamps+'</svg>'; },
   off(){ const w=$('dialWrap'); if(w)w.classList.remove('shelf-on'); const e=$('carryShelf'); if(e)e.remove(); const b=$('carryBox'); if(b)b.remove(); if($('spinBtn'))$('spinBtn').hidden=false; },
   settle(S){ const c=S.carry; if(c.base!==undefined&&c.last>=0){c.pts[c.last]=(c.pts[c.last]||0)+S.players[0].pts-c.base; c.base=undefined;} },
   turn(S){

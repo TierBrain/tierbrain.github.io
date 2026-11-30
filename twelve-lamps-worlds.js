@@ -46,7 +46,9 @@ function still(id,p){ const B=window.TL_BIBLE_SCENES||{}; if(!B[id]) return null
   const pre=(p||'tl')+'-'+id+'-'; let out=MC[id]; const ids=[...out.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   ids.forEach(i=>{ out=out.split('id="'+i+'"').join('id="'+pre+i+'"').split('#'+i+')').join('#'+pre+i+')'); });
   return out; }
-A.mini=(id,p)=>still(id,p)||(M[id]?M[id](p||'tl'):mini(id,p));
+/* each gate has a small painting of its own (twelve-lamps-scenes.js); the frozen crop is the fallback */
+const MINI=window.TL_BIBLE_MINIS||{};
+A.mini=(id,p)=>(MINI[id]?MINI[id](p||'tl'):null)||still(id,p)||(M[id]?M[id](p||'tl'):mini(id,p));
 
 const st=document.createElement('style');
 st.textContent='.tlb-drift{animation:tlbd 40s ease-in-out infinite alternate}@keyframes tlbd{to{transform:scale(1.07)}}@media (prefers-reduced-motion:reduce){.tlb-drift{animation:none}}';
@@ -78,7 +80,7 @@ css.textContent='.tb,.dn{display:flex;gap:14px;justify-content:center;align-item
 +'.tb-s i{width:13px;height:13px;border-radius:50%;background:var(--c,transparent);border:1px solid #b8a984}'
 +'.tb-x{flex-basis:100%;text-align:center;letter-spacing:8px;color:#e0a14a;font-size:18px}'
 +'.dn-d{flex-basis:100%;display:flex;gap:4px}.dn-d i{flex:1;height:8px;border-radius:4px;background:#2a2447}.dn-d i.on{background:#ffd27a}'
-+'.dn-l{width:64px;text-align:center;font-size:12px;opacity:.85}.dn-l svg{width:56px;height:56px}.dn-l.on{opacity:1}'
++'.dn-l{width:74px;text-align:center;font-size:12px;opacity:.85}.dn-l svg{width:66px;height:66px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}.dn-l.on{opacity:1}.dn-l.on svg{animation:dnW .6s ease-out}@keyframes dnW{30%{transform:scale(1.15) rotate(-4deg)}}@media (prefers-reduced-motion:reduce){.dn-l.on svg{animation:none}}'
 +'.dn{flex-wrap:wrap}';
 document.head.appendChild(css);
 const NUM=['\u2014','\u2014','\u2014','\u2014','\u2014','\u2014'];
@@ -88,9 +90,11 @@ function sinaiPaint(st,c,who,multi){
    +'<div class="tb-x">'+[0,1,2].map(k=>k<st.strikes?'\u2715':'\u00b7').join(' ')+'</div></div>';
 }
 function denPaint(st){
-  const lion=on=>'<div class="dn-l'+(on?' on':'')+'"><svg viewBox="0 0 56 56"><circle cx="28" cy="30" r="22" fill="#a8742f"/><circle cx="28" cy="31" r="14" fill="#e0b060"/>'
-    +(on?'<circle cx="22" cy="28" r="3.2" fill="#ffe680"/><circle cx="34" cy="28" r="3.2" fill="#ffe680"/>':'<path d="M18 29q4 3 8 0M30 29q4 3 8 0" stroke="#5a3a1a" stroke-width="2" fill="none"/>')
-    +'<path d="M24 38q4 3 8 0" stroke="#5a3a1a" stroke-width="2" fill="none"/></svg>'+(on?'Awake':'Asleep')+'</div>';
+  const lion=on=>'<div class="dn-l'+(on?' on':'')+'"><svg viewBox="0 0 56 56">'+[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>'<ellipse cx="'+(28+Math.cos(k*.5236)*17).toFixed(1)+'" cy="'+(30+Math.sin(k*.5236)*17).toFixed(1)+'" rx="8" ry="8" fill="'+(k%2?'#8a5420':'#a8742f')+'"/>').join('')
+    +'<circle cx="28" cy="31" r="15" fill="#e4b462"/><ellipse cx="28" cy="38" rx="7" ry="5" fill="#f4d49a"/><path d="M25 35h6l-3 3z" fill="#4a2c10"/><circle cx="17" cy="19" r="4" fill="#c88a3c"/><circle cx="39" cy="19" r="4" fill="#c88a3c"/>'
+    +(on?'<circle cx="22" cy="27" r="3.6" fill="#ffe680"/><circle cx="34" cy="27" r="3.6" fill="#ffe680"/><circle cx="22" cy="27" r="1.4" fill="#2a1a08"/><circle cx="34" cy="27" r="1.4" fill="#2a1a08"/><path d="M18 22l7 2M38 22l-7 2" stroke="#6a3a10" stroke-width="2"/><path d="M23 41q5 6 10 0q-5 2 -10 0z" fill="#8a2a1a"/>'
+        :'<path d="M18 28q4 3 8 0M30 28q4 3 8 0" stroke="#5a3a1a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 40q4 2 8 0" stroke="#5a3a1a" stroke-width="2" fill="none"/><text x="44" y="12" font-size="9" font-weight="700" fill="#e8dcc0" opacity=".8">z</text><text x="49" y="6" font-size="7" font-weight="700" fill="#e8dcc0" opacity=".6">z</text>')
+    +'</svg>'+(on?'Awake':'Asleep')+'</div>';
   return '<div class="dn"><p class="dn-info">Lions awake: '+st.strikes+' of 3 \u00b7 Dawn: '+st.owners.length+' of 5 answers</p>'+[0,1,2].map(k=>lion(k<st.strikes)).join('')+'<div class="dn-d">'+[0,1,2,3,4].map(k=>'<i class="'+(k<st.owners.length?'on':'')+'"></i>').join('')+'</div></div>';
 }
 function survive(cfg){ return {
