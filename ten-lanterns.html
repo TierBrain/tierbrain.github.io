@@ -99,7 +99,7 @@ button:disabled{cursor:default}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{border:0;border-radius:14px;padding:10px 16px;background:rgba(255,255,255,.07);font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1)}
 .seg button[aria-pressed="true"]{background:linear-gradient(#f6dc8e,#c9a24a);color:var(--ink);box-shadow:none}
-.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .modes button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;padding:12px 14px;font-family:var(--head);font-size:clamp(17px,1.5vw,21px);line-height:1.1}
 .modes small{font-family:var(--body);font-weight:700;font-size:13px;opacity:.82;margin-top:4px;line-height:1.3}
 .step>span{display:flex;align-items:center;gap:8px}
@@ -334,18 +334,18 @@ body.net #opts .opt{cursor:default}
 .chip{font-weight:500;letter-spacing:.04em;border-radius:6px;border-color:rgba(243,230,200,.45)}
 .chip.last{background:var(--saffron);color:var(--navy)}
 /* the start screen: a poster title and a cream booking desk */
-.hero h1{font-family:var(--poster);font-weight:400;letter-spacing:.03em;font-size:clamp(44px,min(9vw,13vh),132px);line-height:.88;text-shadow:none;color:var(--cream)}
+.hero h1{font-family:var(--poster);font-weight:400;letter-spacing:.03em;font-size:clamp(44px,min(9vw,11vh),124px);line-height:.88;text-shadow:none;color:var(--cream)}
 .hero h1 span{color:var(--saffron)}
 .hero .kicker{display:block;margin:0 0 6px;font-family:var(--head);font-weight:600;font-size:clamp(13px,1.2vw,17px);letter-spacing:.32em;text-transform:uppercase;color:var(--saffron)}
 .hero .tag{color:var(--cream)}
-#heroDial{filter:drop-shadow(10px 12px 0 rgba(8,12,26,.55))}
+#heroDial{width:clamp(110px,min(24vw,26vh),300px);filter:drop-shadow(10px 12px 0 rgba(8,12,26,.55))}
 .panel{background:var(--cream);color:var(--navy);border:0;border-radius:10px;backdrop-filter:none;box-shadow:10px 10px 0 var(--red)}
 @media (max-width:600px){.panel{box-shadow:6px 6px 0 var(--red);margin-right:6px}}
 .panel .field>span,.panel .label{font-family:var(--head);font-weight:600;letter-spacing:.14em;color:var(--red)}
 .panel .step>span i{background:var(--navy);color:var(--cream);font-family:var(--head);font-weight:600}
 .panel .seg button{border-radius:6px;background:var(--cream-2);color:var(--navy);box-shadow:none;border:2px dashed var(--navy)}
 .panel .seg button[aria-pressed="true"]{background:var(--red);color:var(--cream-2);border:2px solid var(--red)}
-.panel .modes button{font-family:var(--poster);font-weight:400;letter-spacing:.05em;font-size:clamp(22px,1.9vw,28px);line-height:1}
+.panel .modes button{font-family:var(--poster);font-weight:400;letter-spacing:.04em;font-size:clamp(20px,1.6vw,26px);line-height:1}
 .panel .modes small{font-family:var(--body);letter-spacing:0;opacity:1;color:inherit}
 .panel .rules{color:#3a3a4a}
 .panel .note{color:#3a3a4a}
@@ -364,6 +364,20 @@ body.net #opts .opt{cursor:default}
 .panel #resumeBox{background:var(--cream-2);border:2px dashed var(--red)}
 .panel .btn.begin{font-size:clamp(30px,2.6vw,40px);padding:14px clamp(40px,4vw,64px);box-shadow:7px 7px 0 var(--navy)}
 #buildTag{color:var(--cream)}
+/* the Lantern Tour: its card, the passport and the album */
+.panel .modes button.tourCard small{font-weight:800}
+.panel .modes button.tourCard[aria-pressed="false"]{border-color:var(--red);color:var(--red-2)}
+@media (max-width:900px){.modes button:last-child{grid-column:auto}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stamps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stamp svg{display:block;width:100%;height:auto}
+.stamp.new svg{animation:stampIn .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes stampIn{from{transform:scale(1.6) rotate(-12deg);opacity:0}}
+#passBox{background:var(--cream);color:var(--navy);border:0;box-shadow:8px 8px 0 var(--teal)}
+#passBox .label{font-family:var(--head);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-size:15px}
+#passBox .note,#albumBox .note{margin:6px 0 0;color:#3a3a4a;font-weight:700}
+#albumBox{max-width:720px;margin:0 0 22px;padding:16px 18px;border-radius:10px;background:var(--cream);color:var(--navy);box-shadow:8px 8px 0 var(--red)}
+#albumBox .label{color:var(--red);font-family:var(--head);letter-spacing:.14em}
 /* the dial screen: a boarding ticket for whose turn it is, a departure board for the scores */
 .side .card{border-radius:10px}
 #turnBox,#landBox{background:var(--cream);color:var(--navy);border:0;box-shadow:8px 8px 0 var(--red)}
@@ -409,6 +423,7 @@ body.net #opts .opt{cursor:default}
     <div id="resumeBox" hidden><p id="resumeText"></p><button class="btn small" id="resumeBtn" type="button">Carry on</button><button class="btn ghost small" id="discardBtn" type="button">Start afresh</button></div>
     <div class="field step"><span><i>1</i>How will you play?</span>
       <div class="seg modes" id="mode" role="group" aria-label="Mode">
+        <button type="button" data-v="tour" class="tourCard">The Lantern Tour<small>All ten worlds in one night; collect their posters</small></button>
         <button type="button" data-v="solo">Solo<small>Light as many lanterns as you can</small></button>
         <button type="button" data-v="daily">Daily Dial<small>The same five spins for everyone today</small></button>
         <button type="button" data-v="team">Teams<small>Two teams take turns; wrong answers can be stolen</small></button>
@@ -497,6 +512,7 @@ body.net #opts .opt{cursor:default}
       </div>
       <p id="msg" role="status" aria-live="polite"></p>
       <div class="card"><ol id="board" aria-label="Scores"></ol></div>
+      <div class="card" id="passBox" hidden><span class="label">Passport</span><ol id="passport" class="stamps" aria-label="Passport"></ol><p class="note" id="passNote"></p></div>
     </div>
   </div>
 </main>
@@ -540,10 +556,11 @@ body.net #opts .opt{cursor:default}
   <p id="endLine"></p>
   <ol id="endList"></ol>
   <div id="endLanterns" aria-label="The lanterns at the end"></div>
+  <div id="albumBox" hidden><span class="label">Your album</span><ol id="album" class="stamps" aria-label="Your album"></ol><p class="note" id="albumNote"></p></div>
   <div id="shareBox" hidden><span class="label">Share today's dial</span><p id="shareText"></p><button class="btn small" id="shareBtn" type="button">Copy to share</button> <span class="note" id="shareNote" role="status"></span></div>
   <div class="go"><button class="btn" id="againBtn" type="button">Play again</button><button class="btn ghost" id="changeBtn" type="button">Change the setup</button></div>
 </main>
-<div id="buildTag">Build 5</div>
+<div id="buildTag">Build 6</div>
 <div id="fx" aria-hidden="true"></div>
 <div id="cutFlash" aria-hidden="true"></div>
 
@@ -553,7 +570,7 @@ body.net #opts .opt{cursor:default}
 <script src="ten-lanterns-art.js?v=3"></script>
 <script src="ten-lanterns-worlds.js?v=4"></script>
 <script src="ten-lanterns-sound.js?v=1"></script>
-<script src="ten-lanterns-rounds.js?v=3"></script>
+<script src="ten-lanterns-rounds.js?v=4"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -571,7 +588,8 @@ const MODES = {
   daily: 'Five spins, the same for everyone today, with no nudges. Light lanterns, then share your score.',
   team: 'Teams take turns to spin. A wrong answer can be stolen by the other team. The team with more points in a round takes its lantern.',
   versus: 'Take turns to spin. Win a round to light its lantern in your colour; land on a rival\'s lantern to try to steal it.',
-  coop: 'Everyone plays as one. Light all ten lanterns before the night runs out.'
+  coop: 'Everyone plays as one. Light all ten lanterns before the night runs out.',
+  tour: 'Ten worlds, each visited once. Light one to stamp its poster in your passport; your album keeps them all.'
 };
 const COLOURS = ['#f0b44c', '#56b4e9', '#2fbf8f', '#ef7aa0', '#a98bff', '#ff8a3d', '#ece4cf', '#5fd0c8', '#c9e265', '#ff6b6b'];
 const MAXP = 10;
@@ -753,7 +771,8 @@ function paintSetup(){
   $('lengthNote').textContent = LENGTHS[cfg.length].note;
   const daily = cfg.mode === 'daily';
   ['lengthField', 'topicField', 'diffField', 'styleField'].forEach(id => { $(id).hidden = daily; });
-  $('diffField').hidden = daily || ownLevels(); $('diffLabel').textContent = cfg.mode === 'coop' ? 'Difficulty for the group' : 'Difficulty';
+  if (cfg.mode === 'tour') $('lengthField').hidden = true;   /* a tour is always the ten worlds */
+  $('diffField').hidden = daily || ownLevels(); $('diffLabel').textContent = cfg.mode === 'coop' ? 'Difficulty for the group' : cfg.mode === 'tour' ? 'Difficulty for the travellers' : 'Difficulty';
   paintWho(); paintDaily();
 }
 function paintWho(){
@@ -769,9 +788,9 @@ function paintWho(){
     $('whoLabel').textContent = 'Teams and their level';
     list.innerHTML = cfg.teams.map((n, i) => '<div class="prow"><svg class="badge" viewBox="-10 -10 20 20" aria-hidden="true">' + ART.symbol(i, COLOURS[i], '#0b0f2a') + '</svg><input aria-label="Team ' + (i + 1) + '" maxlength="16" value="' + esc(n) + '" data-t="' + i + '">' + levelPick(levelOf(cfg.teamLevels, i), 'data-tl="' + i + '"', n || 'Team ' + (i + 1)) + '</div>').join('');
   } else {
-    const coop = m === 'coop';
-    $('whoLabel').textContent = coop ? 'Your group' : 'Your name';
-    list.innerHTML = '<div class="prow"><svg class="badge" viewBox="-10 -10 20 20" aria-hidden="true">' + ART.symbol(0, COLOURS[0], '#0b0f2a') + '</svg><input aria-label="' + (coop ? 'Your group' : 'Your name') + '" maxlength="16" placeholder="' + (coop ? 'All of us' : 'You') + '" value="' + esc(coop ? cfg.group : cfg.solo) + '" data-one="1"></div>';
+    const coop = m === 'coop' || m === 'tour';
+    $('whoLabel').textContent = m === 'tour' ? 'Your travelling party' : coop ? 'Your group' : 'Your name';
+    list.innerHTML = '<div class="prow"><svg class="badge" viewBox="-10 -10 20 20" aria-hidden="true">' + ART.symbol(0, COLOURS[0], '#0b0f2a') + '</svg><input aria-label="' + (coop ? 'Your group' : 'Your name') + '" maxlength="16" placeholder="' + (m === 'tour' ? 'Our party' : coop ? 'All of us' : 'You') + '" value="' + esc(coop ? cfg.group : cfg.solo) + '" data-one="1"></div>';
   }
 }
 function paintDaily(){
@@ -786,7 +805,7 @@ $('topic').addEventListener('change', () => { cfg.topic = $('topic').value; save
 /* everything most people leave alone, in one line; Change settings opens the full list */
 function paintSummary(){
   const daily = cfg.mode === 'daily', topic = (TOPICS.find(t => t[0] === cfg.topic) || TOPICS[0])[1];
-  const parts = daily ? ['Today\'s five spins', 'World games'] : [{ standard: 'Standard, 20 min', long: 'Long, 40 min', evening: 'Whole evening, 90 min' }[cfg.length], topic,
+  const parts = daily ? ['Today\'s five spins', 'World games'] : [cfg.mode === 'tour' ? 'All ten worlds, about 20 min' : { standard: 'Standard, 20 min', long: 'Long, 40 min', evening: 'Whole evening, 90 min' }[cfg.length], topic,
     levelSummary(), cfg.style === 'simple' ? 'Simple quiz' : 'World games'];
   parts.push(cfg.timed === 'timed' ? '20 seconds to answer' : 'Relaxed answering', cfg.auto === 'tap' ? 'Tap to move on' : 'Moves on by itself');
   $('summary').textContent = parts.join(' · ');
@@ -799,7 +818,7 @@ function openSettings(on){ $('settings').hidden = !on; $('setBtn').setAttribute(
   if (on) setTimeout(() => $('settings').scrollIntoView({ behavior: STILL ? 'auto' : 'smooth', block: 'nearest' }), 30); }
 $('setBtn').addEventListener('click', () => openSettings($('settings').hidden));
 $('setDone').addEventListener('click', () => { openSettings(false); $('beginBtn').focus({ preventScroll: true }); $('goField').scrollIntoView({ behavior: STILL ? 'auto' : 'smooth', block: 'nearest' }); });
-$('plist').addEventListener('input', e => { const t = e.target; if (t.dataset.i !== undefined) cfg.names[+t.dataset.i] = t.value; else if (t.dataset.t !== undefined) cfg.teams[+t.dataset.t] = t.value; else if (t.dataset.one) { if (cfg.mode === 'coop') cfg.group = t.value; else cfg.solo = t.value; } saveSetup(); });
+$('plist').addEventListener('input', e => { const t = e.target; if (t.dataset.i !== undefined) cfg.names[+t.dataset.i] = t.value; else if (t.dataset.t !== undefined) cfg.teams[+t.dataset.t] = t.value; else if (t.dataset.one) { if (cfg.mode === 'coop' || cfg.mode === 'tour') cfg.group = t.value; else cfg.solo = t.value; } saveSetup(); });
 $('plist').addEventListener('change', e => { const t = e.target; if (!t.classList.contains('lvl')) return;
   if (t.dataset.l !== undefined) cfg.levels[+t.dataset.l] = lev(t.value); else cfg.teamLevels[+t.dataset.tl] = lev(t.value);
   t.classList.toggle('kids', t.value === 'k'); saveSetup(); paintSummary(); });
@@ -819,9 +838,10 @@ function newGame(roster){
   else if (m === 'versus') cfg.names.forEach((n, i) => add((n || '').trim() || 'Player ' + (i + 1), i, null, levelOf(cfg.levels, i)));
   else if (m === 'team') cfg.teams.forEach((n, i) => add((n || '').trim() || ['Gold team', 'Blue team'][i], i, null, levelOf(cfg.teamLevels, i)));
   else if (m === 'coop') add(cfg.group.trim() || 'All of us', 0);
+  else if (m === 'tour') add(cfg.group.trim() || 'Our party', 0);
   else add(cfg.solo.trim() || 'You', 0);
   pools = {};
-  const base = m === 'daily' ? 5 : LENGTHS[cfg.length].spins + (m === 'coop' ? 4 : 0), n = (m === 'versus' || m === 'team') ? players.length : 1;
+  const base = m === 'daily' ? 5 : m === 'tour' ? N : LENGTHS[cfg.length].spins + (m === 'coop' ? 4 : 0), n = (m === 'versus' || m === 'team') ? players.length : 1;
   S = { mode: m, length: cfg.length, topic: m === 'daily' ? 'gk' : cfg.topic, diff: m === 'daily' ? 'mix' : cfg.diff, timed: cfg.timed === 'timed', style: m === 'daily' ? 'worlds' : cfg.style, auto: cfg.auto !== 'tap',
         date: m === 'daily' ? today() : null, practice: false, players, spins: Math.ceil(base / n) * n, spin: 0, turn: 0,
         owner: Array(N).fill(-1), visited: [], pos: 0, phase: 'spin', nudged: false, used: [], history: [], phones: !!roster };
@@ -854,7 +874,7 @@ function opening(){
   lans.forEach((g, i) => { anims.push(g.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 650, delay: 1000 + i * 170, fill: 'backwards', easing: 'cubic-bezier(.3,1.4,.5,1)' }));
     cutT.push(setTimeout(() => bell(784 * Math.pow(2, i / 12 * 1.2), 0, .05), 1000 + i * 170)); });
   const multi = multiMode(), c = document.createElement('div'); c.id = 'cut';
-  c.innerHTML = '<h2>' + (multi ? 'Tonight' : S.mode === 'coop' ? 'Together tonight' : S.mode === 'daily' ? 'Today\'s dial' : 'Tonight') + '</h2><ul>' + S.players.map((p, k) => '<li style="--k:' + k + ';--c:' + COLOURS[p.colour] + '">' + symSvg(p.sym, COLOURS[p.colour]) + esc(p.name) + '</li>').join('') + '</ul><p style="--n:' + S.players.length + '">' + (multi ? esc(S.players[0].name) + ' to spin first' : 'Spin the dial to begin') + '</p>';
+  c.innerHTML = '<h2>' + (multi ? 'Tonight' : S.mode === 'coop' ? 'Together tonight' : S.mode === 'tour' ? 'Tonight\'s tour' : S.mode === 'daily' ? 'Today\'s dial' : 'Tonight') + '</h2><ul>' + S.players.map((p, k) => '<li style="--k:' + k + ';--c:' + COLOURS[p.colour] + '">' + symSvg(p.sym, COLOURS[p.colour]) + esc(p.name) + '</li>').join('') + '</ul><p style="--n:' + S.players.length + '">' + (multi ? esc(S.players[0].name) + ' to spin first' : 'Spin the dial to begin') + '</p>';
   document.body.appendChild(c); SFX.enter();
   const end = () => { cutT.forEach(clearTimeout); cutT = []; anims.forEach(a => { try { a.finish(); } catch (e) {} }); if (c.parentNode) c.remove(); window.removeEventListener('keydown', end, true); svg.removeEventListener('click', end, true); };
   cutT.push(setTimeout(() => { if (c.animate) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' }).onfinish = end; else end(); }, 6200));
@@ -868,7 +888,7 @@ function startPlay(fresh){
 const spinner = () => S.players[S.mode === 'versus' || S.mode === 'team' ? S.turn : 0];
 const isLast = () => S.spin === S.spins - 1;
 const mult = () => isLast() ? 2 : 1;
-function paintAll(){ paintLanterns(); paintBoard(); $('spinCount').textContent = 'Spin ' + Math.min(S.spin + 1, S.spins) + ' of ' + S.spins; $('spinCount').classList.toggle('last', isLast()); }
+function paintAll(){ paintLanterns(); paintBoard(); paintPassport(); $('spinCount').textContent = 'Spin ' + Math.min(S.spin + 1, S.spins) + ' of ' + S.spins; $('spinCount').classList.toggle('last', isLast()); }
 let shown = {};
 function paintBoard(){
   const order = S.players.map((p, i) => i), board = $('board');
@@ -887,7 +907,7 @@ function promptSpin(){
   const p = spinner(), multi = S.mode === 'versus' || S.mode === 'team';
   $('turn').innerHTML = multi ? symSvg(p.sym, COLOURS[p.colour]) + '<span>' + esc(p.name) + ' to spin</span>' : '<span>' + (S.mode === 'coop' ? 'Your spin' : 'Your spin') + '</span>';
   const left = S.spins - S.spin;
-  $('turnNote').textContent = isLast() ? 'The last spin: every point in this round counts double.' : (S.mode === 'coop' ? (N - S.owner.filter(o => o >= 0).length) + ' lanterns still dark, ' + left + ' spins left.' : left + (left === 1 ? ' spin' : ' spins') + ' left.');
+  $('turnNote').textContent = isLast() ? 'The last stop: every point in this round counts double.'.replace('stop', S.mode === 'tour' ? 'stop' : 'spin') : S.mode === 'tour' ? tourNote() : (S.mode === 'coop' ? (N - S.owner.filter(o => o >= 0).length) + ' lanterns still dark, ' + left + ' spins left.' : left + (left === 1 ? ' spin' : ' spins') + ' left.');
   $('turnBox').hidden = false; $('landBox').hidden = true; $('spinBtn').disabled = false; $('msg').textContent = '';
   paintAll(); if (isLast()) { SFX.last(); if (!STILL && !$('play').hidden) { const b = document.createElement('div'); b.id = 'lastBanner'; b.innerHTML = 'The last spin<small>Every point counts double</small>'; document.body.appendChild(b); setTimeout(() => b.remove(), 2700); } }
   setTimeout(() => { if (!$('play').hidden && !$('spinBtn').disabled) $('spinBtn').focus({ preventScroll: true }); }, 50);
@@ -930,7 +950,7 @@ function showLanding(){
   if ((S.mode === 'versus' || S.mode === 'team') && o >= 0) line = o === me ? 'Your own lantern: hold on to it.' : 'This lantern belongs to ' + S.players[o].name + ': win the round to steal it.';
   else if (o >= 0) line = 'Already lit. Light it again for the points.';
   $('landLine').textContent = line;
-  const canNudge = S.mode !== 'daily' && !S.nudged, free = trailing(me), cost = free ? 0 : NUDGE, afford = spinner().pts >= cost;
+  const canNudge = S.mode !== 'daily' && S.mode !== 'tour' && !S.nudged, free = trailing(me), cost = free ? 0 : NUDGE, afford = spinner().pts >= cost;
   $('nudges').hidden = !canNudge;
   ['nudgeL', 'nudgeR'].forEach(id => { $(id).disabled = !afford; });
   $('nudgeL').textContent = 'Nudge back' + (free ? ' (free)' : ' (' + NUDGE + ' points)');
@@ -939,7 +959,7 @@ function showLanding(){
   paintLanterns(); setTimeout(() => { if (!$('landBox').hidden) $('goBtn').focus({ preventScroll: true }); }, 50);
 }
 function nudge(dir){
-  if (busy || S.phase !== 'landed' || S.nudged || S.mode === 'daily') return;
+  if (busy || S.phase !== 'landed' || S.nudged || S.mode === 'daily' || S.mode === 'tour') return;
   const me = S.players.indexOf(spinner()), cost = trailing(me) ? 0 : NUDGE; if (spinner().pts < cost) return;
   const c = candidates();
   let j = S.pos; for (let k = 0; k < N; k++) { j = (j + dir + N) % N; if (c.includes(j)) break; }
@@ -1325,7 +1345,7 @@ function endRound(res){
     else if (taker === before) { head = name + ' kept the lantern'; line = said + 'Defended.'; }
     else if (before >= 0) { head = name + ' stole the lantern'; line = said + 'Taken from ' + S.players[before].name + ': ' + bonus + ' bonus points.'; }
     else { head = name + ' lit the lantern'; line = said + bonus + ' bonus points.'; }
-  } else if (taker >= 0) { head = before >= 0 ? 'Lit again' : 'Lantern lit'; line = (res.line || 'Done') + (bonus ? ', and ' + bonus + ' bonus points.' : '.'); }
+  } else if (taker >= 0) { head = S.mode === 'tour' ? 'Poster stamped' : before >= 0 ? 'Lit again' : 'Lantern lit'; line = (res.line || 'Done') + (bonus ? ', and ' + bonus + ' bonus points.' : '.'); }
   else { head = 'The lantern stays dark'; line = (res.line || 'Not this time') + (res.need ? ': ' + res.need + '.' : '.'); }
   if (taker >= 0 && taker !== before) SFX.light();
   S.history.push({ d: i, taker, before, kind: R.kind, got: R.got });
@@ -1366,6 +1386,25 @@ function finale(head, line){
   T.push(setTimeout(done, 3600 + lit.length * 260));
   el.addEventListener('click', done); window.addEventListener('keydown', done, true);
 }
+/* ---------- the Lantern Tour: a passport for tonight, an album kept on this device ---------- */
+const ALBUM = 'tb-ten-lanterns-album';
+const litIds = () => D.filter((d, i) => S.owner[i] >= 0).map(d => d.id);
+function tourNote(){ const lit = litIds().length, left = N - S.spin;
+  return lit + (lit === 1 ? ' poster' : ' posters') + ' stamped so far; ' + left + (left === 1 ? ' world' : ' worlds') + ' still to visit.'; }
+/* ten stamps: a world's poster when it is lit, a blank space with its numeral when it is not */
+function stamps(pre, lit, seen, fresh){
+  return D.map((d, i) => { const on = lit.includes(d.id), was = seen.includes(d.id), clip = pre + '-st' + i;
+    return '<li class="stamp' + (on ? ' on' : was ? ' miss' : '') + (fresh && fresh.includes(d.id) ? ' new' : '') + '"><svg viewBox="-60 -60 120 120" aria-hidden="true"><defs>' + (i === 0 ? ART.defs(pre) : '') + '<clipPath id="' + clip + '"><circle r="46"/></clipPath></defs>'
+      + (on ? '<g clip-path="url(#' + clip + ')"><g transform="scale(.85)">' + ART.mini(d.id, pre) + '</g></g><circle r="50" fill="none" stroke="#f3e6c8" stroke-width="7"/><circle r="56" fill="none" stroke="#1b2440" stroke-width="3" stroke-dasharray="3 5"/>'
+        : '<circle r="46" fill="' + (was ? 'rgba(27,36,64,.14)' : 'none') + '" stroke="#1b2440" stroke-width="3" stroke-dasharray="5 6" opacity=".55"/><text y="11" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-weight="600" font-size="30" fill="#1b2440" opacity="' + (was ? '.35' : '.55') + '">' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][i] + '</text>')
+      + '</svg><span class="vh">' + esc(d.name) + (on ? ': stamped' : was ? ': missed' : ': not yet') + '</span></li>'; }).join(''); }
+function paintPassport(){
+  const tour = !!S && S.mode === 'tour'; $('passBox').hidden = !tour; if (!tour) return;
+  const lit = litIds(), seen = S.history.map(h => D[h.d].id);
+  $('passport').innerHTML = stamps('p', lit, seen);
+  $('passport').setAttribute('aria-label', 'Passport: ' + lit.length + ' of ' + N + ' posters stamped');
+  $('passNote').textContent = lit.length + ' of ' + N + ' posters stamped';
+}
 function finish(){
   S.phase = 'over'; store.del(SAVE); if (STILL) SFX.end(); show('end'); if (S.phones) netFinish();
   const P = S.players, multi = S.mode === 'versus' || S.mode === 'team';
@@ -1380,12 +1419,20 @@ function finish(){
       return '<li><span class="pos">' + pos + '</span>' + symSvg(P[i].sym, COLOURS[P[i].colour]) + '<span class="nm">' + esc(P[i].name) + '</span><small>' + lanternsOf(i) + (lanternsOf(i) === 1 ? ' lantern' : ' lanterns') + '</small><span>' + P[i].pts + '</span></li>'; }).join('');
   } else {
     const lit = S.owner.filter(o => o >= 0).length, pts = P[0].pts;
-    if (S.mode === 'coop') { const won = lit === N; head = won ? 'Every lantern lit' : lit + ' of ' + N + ' lanterns lit'; line = won ? 'With ' + (S.spins - S.spin) + ' spins to spare.' : 'The night ran out. Ten lights the whole dial.'; }
+    if (S.mode === 'tour') { const album = store.get(ALBUM, { posters: [], tours: 0 }), had = Array.isArray(album.posters) ? album.posters.filter(id => D.some(d => d.id === id)) : [];
+      const got = litIds(), fresh = got.filter(id => !had.includes(id)), all = D.map(d => d.id).filter(id => had.includes(id) || got.includes(id)), tours = (album.tours || 0) + 1;
+      store.set(ALBUM, { posters: all, tours });
+      head = lit === N ? 'The full tour: all ten posters' : lit + ' of ' + N + ' posters stamped';
+      line = pts + ' points. ' + (fresh.length ? 'New in your album: ' + fresh.map(id => D.find(d => d.id === id).name).join(', ') + '.' : 'No new posters for the album this time.');
+      $('album').innerHTML = stamps('a', all, [], fresh);
+      $('albumNote').textContent = all.length === N ? 'The full set: every poster collected, over ' + tours + (tours === 1 ? ' tour.' : ' tours.') : all.length + ' of ' + N + ' posters collected over ' + tours + (tours === 1 ? ' tour' : ' tours') + '. Take another tour to fill the gaps.'; }
+    else if (S.mode === 'coop') { const won = lit === N; head = won ? 'Every lantern lit' : lit + ' of ' + N + ' lanterns lit'; line = won ? 'With ' + (S.spins - S.spin) + ' spins to spare.' : 'The night ran out. Ten lights the whole dial.'; }
     else { head = pts + ' points'; const key = 'tb-ten-lanterns-best-' + (S.mode === 'daily' ? 'daily' : S.length), best = store.get(key, 0);
       if (!S.practice) store.set(key, Math.max(best, pts));
       line = lit + (lit === 1 ? ' lantern lit. ' : ' lanterns lit. ') + (S.practice ? 'Practice: not counted.' : pts > best ? 'A new best!' : 'Your best: ' + best + '.'); }
     $('endList').innerHTML = '';
   }
+  $('albumBox').hidden = S.mode !== 'tour';
   $('endHead').textContent = head; $('endLine').textContent = line;
   $('endList').querySelectorAll('li').forEach((li, k) => li.style.setProperty('--k', k));
   $('endLanterns').innerHTML = D.map((d, i) => { const o = S.owner[i], c = o >= 0 ? COLOURS[P[o].colour] : '#3a3f66';
@@ -1416,7 +1463,7 @@ $('fsBtn').addEventListener('click', () => { const d = document; if (d.fullscree
 
 /* carrying on after a refresh: a game resumes at the start of the spin it was on */
 function paintResume(){ const g = store.get(SAVE, null); $('resumeBox').hidden = !g;
-  if (g) $('resumeText').textContent = 'A game is in progress: spin ' + Math.min(g.spin + 1, g.spins) + ' of ' + g.spins + ' (' + { solo: 'Solo', daily: 'Daily Dial', team: 'Teams', versus: 'Versus', coop: 'Together' }[g.mode] + ').'; }
+  if (g) $('resumeText').textContent = 'A game is in progress: spin ' + Math.min(g.spin + 1, g.spins) + ' of ' + g.spins + ' (' + { solo: 'Solo', daily: 'Daily Dial', team: 'Teams', versus: 'Versus', coop: 'Together', tour: 'The Lantern Tour' }[g.mode] + ').'; }
 $('resumeBtn').addEventListener('click', () => { const g = store.get(SAVE, null); if (!g) return; S = g; shown = {}; S.phones = false; /* a phone game carries on, on one screen */ if (S.mode === 'daily') plan = dailyPlan(S.date);
   if (S.phase === 'between') { if (S.spin >= S.spins) return finish(); }
   else if (S.phase === 'round' || S.phase === 'landed' || S.phase === 'spinning') S.phase = 'spin';
