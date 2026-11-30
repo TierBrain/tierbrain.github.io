@@ -317,8 +317,8 @@ WORLDS.city = () => {
   const defs = grad('w-city-sky', [[0, '#141634'], [.55, '#2a2550'], [1, '#6a3d5e']]) + grad('w-city-beam', [[0, '#fff6d0', 0], [1, '#fff6d0', .24]]) + radial('w-city-fog', [[0, '#c9b8d6', .9], [1, '#c9b8d6', 0]]);
   let s = rect('url(#w-city-sky)') + stars(71, 40, 300);
   s += [[260, -24, 0, 9], [760, 14, 2, 11], [1320, -10, 4, 10]].map(([x, a, d, dur]) => '<g transform="translate(' + x + ' 760)"><g class="beam"' + an('sweep', dur, -d, 'ease-in-out', '--a:' + a + 'deg') + '><path d="M-12 0 L-120 -860 L120 -860 L12 0Z" fill="url(#w-city-beam)"/></g></g>').join('');
-  // the airship, crossing slowly, its light blinking
-  s += '<g transform="translate(0 150)"><g' + an('cross', 80, -25, 'linear', '--from:1900px;--to:-700px') + '>'
+  // the airship, moored off to the right where the round's text never reaches, bobbing gently with its light blinking
+  s += '<g class="vb" transform="translate(1440 318) scale(.42)"><g' + an('bob', 7, 0, 'ease-in-out', '--b:-34px') + '>'
     + '<ellipse cx="0" cy="0" rx="230" ry="62" fill="#8f94b3"/><path d="M-230 0 H230" stroke="#6f7493" stroke-width="3"/><path d="M-190 -40 Q0 -70 190 -40" stroke="#a7acc8" stroke-width="3" fill="none"/>'
     + '<path d="M210 -10 L270 -50 L270 50 L210 10Z" fill="#6f7493"/><rect x="-60" y="56" width="110" height="26" rx="8" fill="#4a4e6a"/>' + range(-50, 40, 18).map(x => '<rect x="' + x + '" y="62" width="10" height="12" fill="#ffd27a"/>').join('')
     + '<circle cx="-226" cy="0" r="7" fill="#ff4d4d"' + an('blink', 1.4, 0, 'steps(1,end)') + '/></g></g>';
@@ -343,7 +343,7 @@ WORLDS.city = () => {
 /* ===================================================================== the motion */
 const CSS = `
 .tlw{display:block;width:100%;height:100%}
-.tlw *{transform-box:fill-box}
+.tlw *{transform-box:fill-box}.tlw .vb{transform-box:view-box}
 .tlw .kelp,.tlw .tree{transform-origin:50% 100%}
 .tlw .flag{transform-origin:0% 50%}
 .tlw .wheel,.tlw .ship,.tlw .prop,.tlw .plane,.tlw .burner,.tlw .ping,.tlw .eyes{transform-origin:50% 50%}

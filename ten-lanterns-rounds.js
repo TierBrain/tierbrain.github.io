@@ -41,13 +41,15 @@ const city = {
     paint();
     const cap = 10; let winner = -1;
     for (let k = 0; k < cap && winner < 0; k++) {
-      c.count('Question ' + (k + 1));
+      c.count('Question ' + (k + 1)); const dropped = [], stuck = [];
       const r = await c.question(c.drawQ(), { open: multi, players: who, pts: 0, steal: false, noAward: true, label: 'Right: up a floor. Wrong: down a floor.',
-        onWrong: by => { const s = who.indexOf(by); if (s >= 0 && lifts[s] > 0) { lifts[s]--; paint(); c.sfx('down'); } } });
+        onWrong: by => { const s = who.indexOf(by); if (s < 0) return; if (lifts[s] > 0) { lifts[s]--; dropped.push(s); paint(); c.sfx('down'); } else stuck.push(s); } });
       if (r.right) { const s = multi ? who.indexOf(r.by) : 0; lifts[s]++; c.sfx('up'); if (lifts[s] >= ROOF) winner = s; }
       if (!multi && k >= 3 && k % 2 === 1 && winner < 0) { lifts[1]++; if (lifts[1] >= ROOF) winner = 1; }
       paint();
-      c.status(winner >= 0 ? labels[winner].name + ' reached the roof!' : r.right ? labels[multi ? who.indexOf(r.by) : 0].name + ' went up a floor.' : 'Going down.');
+      const names = a => a.map(s => labels[s].name).join(' and ');
+      c.status(winner >= 0 ? labels[winner].name + ' reached the roof!' : r.right ? labels[multi ? who.indexOf(r.by) : 0].name + ' went up a floor.'
+        : dropped.length ? (multi ? names(dropped) + ' went down a floor.' : 'Down a floor.') : stuck.length ? (multi ? names(stuck) + ' stayed on the ground floor.' : 'Still on the ground floor.') : 'Nobody moved.');
       await c.next(winner >= 0 || k === cap - 1 ? 'See the lantern' : 'Next question', r.right ? 'right' : 'miss', r);
     }
     // points: 5 a floor, and 15 for the roof
@@ -157,7 +159,7 @@ const PLACES = [
   ['Norway', 'Europe', ['It stays out of the European Union, though two of its three neighbours are members.', 'In its far north the summer sun does not set.', 'Its capital is Oslo.', 'Its coast is cut by long, deep inlets called fjords.']],
   ['Greece', 'Europe', ['Its alphabet gave us the words alpha and beta.', 'It has around six thousand islands.', 'Its capital is Athens.', 'The ancient Olympic Games were held here.']],
   ['The Netherlands', 'Europe', ['About a quarter of its land lies below sea level.', 'Its king lives and works in The Hague.', 'Its capital is Amsterdam.', 'It is famous for tulips and windmills.']],
-  ['Iceland', 'Europe', ['It sits where two plates of the Earth\'s crust are pulling apart.', 'Its parliament is one of the oldest in the world.', 'Its capital is Reykjavik.', 'This island nation is known for geysers and volcanoes.']],
+  ['Iceland', 'Europe', ['It sits where two plates of the Earth\'s crust are pulling apart.', 'Its parliament is one of the oldest in the world.', 'Its capital is Reykjavík.', 'This island nation is known for geysers and volcanoes.']],
   ['Germany', 'Europe', ['It shares borders with nine countries.', 'Both the Rhine and the Danube flow through it.', 'Its capital is Berlin.', 'Its famous wall fell in 1989.']],
   ['Portugal', 'Europe', ['It is the westernmost country of mainland Europe.', 'Madeira and the Azores belong to it.', 'Its capital is Lisbon.', 'Its only land neighbour is Spain.']],
   ['Ireland', 'Europe', ['A harp is its national symbol.', 'The River Shannon is its longest river.', 'Its capital is Dublin.', 'It is called the Emerald Isle.']],
@@ -176,12 +178,12 @@ const PLACES = [
   ['Nigeria', 'Africa', ['It has more people than any other African country.', 'The River Niger gives it its name.', 'Its capital is Abuja.', 'Its film industry is nicknamed Nollywood.']],
   ['Canada', 'Americas', ['It has the longest coastline of any country.', 'Its two official languages are English and French.', 'Its capital is Ottawa.', 'A maple leaf is on its flag.']],
   ['Mexico', 'Americas', ['More people speak Spanish here than in any other country.', 'Maize was first farmed here, thousands of years ago.', 'Its capital is the largest city in North America.', 'The United States is its neighbour to the north.']],
-  ['Brazil', 'Americas', ['It is the only country in South America where Portuguese is the main language.', 'Most of the Amazon rainforest is within its borders.', 'Its capital is Brasilia.', 'Its carnival in Rio de Janeiro is world famous.']],
+  ['Brazil', 'Americas', ['It is the only country in South America where Portuguese is the main language.', 'Most of the Amazon rainforest is within its borders.', 'Its capital is Brasília.', 'Its carnival in Rio de Janeiro is world famous.']],
   ['Peru', 'Americas', ['Lake Titicaca lies on its border with Bolivia.', 'The Andes run its whole length.', 'Its capital is Lima.', 'The Inca city of Machu Picchu is here.']],
   ['Argentina', 'Americas', ['The highest mountain outside Asia, Aconcagua, is here.', 'It reaches almost to Antarctica, at Tierra del Fuego.', 'Its capital is Buenos Aires.', 'The tango was born here.']],
   ['Chile', 'Americas', ['It is over two and a half thousand miles long and very narrow.', 'The Atacama, one of the driest deserts on Earth, is in its north.', 'Its capital is Santiago.', 'Easter Island belongs to it.']],
   ['Jamaica', 'Americas', ['It is the third largest island in the Caribbean.', 'Its Blue Mountains grow famous coffee.', 'Its capital is Kingston.', 'Reggae music was born here.']],
-  ['Australia', 'Oceania', ['It is the only country that covers a whole continent.', 'The Great Barrier Reef lies off its north-east coast.', 'Its capital is Canberra.', 'Kangaroos and koalas live wild here.']],
+  ['Australia', 'Oceania', ['It is often called the island continent.', 'The Great Barrier Reef lies off its north-east coast.', 'Its capital is Canberra.', 'Kangaroos and koalas live wild here.']],
   ['New Zealand', 'Oceania', ['In 1893 it became the first country where women could vote in national elections.', 'It has two main islands, North and South.', 'Its capital is Wellington.', 'Its rugby team is the All Blacks.']]
 ];
 function flightStage(place, shown, value){
@@ -241,15 +243,15 @@ const rome = {
 
 /* ======================================================================= The submarine: how deep dare you go? */
 const POT = [8, 18, 30, 45, 62];
-function depthStage(depth, pot, flooded, creaked){
-  return '<div class="rs-depth"><div class="rs-gauge">' + POT.map((v, k) => '<i class="' + (k < depth ? 'done' : '') + (k === depth ? ' next' : '') + '"><span>' + ((k + 1) * 100) + ' m</span><b>' + v + '</b></i>').join('') + '</div>'
-    + '<div class="rs-pot">In the hold: <b>' + pot + '</b><small class="rs-hull' + (flooded ? ' gone' : creaked ? ' creak' : '') + '">' + (flooded ? 'Flooded' : creaked ? 'Hull creaking' : 'Hull sound') + '</small></div></div>'; }
+function depthStage(depth, pot, flooded, creaked, m){ m = m || 1;
+  return '<div class="rs-depth"><div class="rs-gauge">' + POT.map((v, k) => '<i class="' + (k < depth ? 'done' : '') + (k === depth ? ' next' : '') + '"><span>' + ((k + 1) * 100) + ' m</span><b>' + v * m + '</b></i>').join('') + '</div>'
+    + '<div class="rs-pot">In the hold: <b>' + pot * m + '</b><small class="rs-hull' + (flooded ? ' gone' : creaked ? ' creak' : '') + '">' + (flooded ? 'Flooded' : creaked ? 'Hull creaking' : 'Hull sound') + '</small></div></div>'; }
 const submarine = {
   title: 'How deep dare you go?',
   rule: c => 'Each right answer takes the boat deeper and fills the hold with more points. Surface whenever you like to keep them. The first wrong answer makes the hull creak; a second floods the hold and loses the lot.',
   async play(c){
     const me = c.multi ? c.me : 0; let depth = 0, pot = 0, creaked = false, tries = 0;
-    const paint = f => c.stage(depthStage(depth, pot, f, creaked)); paint();
+    const paint = f => c.stage(depthStage(depth, pot, f, creaked, c.mult)); paint();
     while (depth < POT.length && tries < 8) {
       tries++; c.count('Dive ' + (depth + 1) + ': ' + ((depth + 1) * 100) + ' metres');
       const r = await c.question(c.drawQ(), { who: me, pts: 0, steal: false, noAward: true, label: 'For ' + POT[depth] * c.mult + ' in the hold' });
@@ -268,7 +270,7 @@ const submarine = {
     if (pot) c.award(me, pot);
     const ok = pot >= 18;
     if (c.multi) return { taker: ok ? me : -1, line: pot ? 'Surfaced with ' + pot * c.mult : 'Came up empty' };
-    return { lit: ok, line: pot ? 'Surfaced with ' + pot * c.mult + ' points' : 'Came up empty', need: 'surface with 18 or more to light it' };
+    return { lit: ok, line: pot ? 'Surfaced with ' + pot * c.mult + ' points' : 'Came up empty', need: 'surface with ' + 18 * c.mult + ' or more to light it' };
   }
 };
 
@@ -285,21 +287,22 @@ const galleon = {
       if (r.right) { gold += 10; c.sfx('coins'); }
       c.stage(chestStage(gold * c.mult, gold ? 'Gold in the chest.' : 'The chest is empty.'));
       await c.next(k < 2 ? 'Next question' : 'The storm', r.right ? 'right' : 'miss', r); }
-    if (!gold) { c.status('Nothing to fight over.'); return c.multi ? { taker: -1, line: 'The chest stayed empty' } : { lit: false, line: 'The chest stayed empty', need: 'bring home 20 or more to light it' }; }
+    const need = 'bring home ' + 20 * c.mult + ' or more to light it';
+    if (!gold) { c.status('Nothing to fight over.'); return c.multi ? { taker: -1, line: 'The chest stayed empty' } : { lit: false, line: 'The chest stayed empty', need }; }
     if (!c.multi) {
       const w = await c.choose({ who: -1, title: gold * c.mult + ' gold in the chest. Ride out the storm to double it (one question), or make for harbour?', options: ['Ride out the storm', 'Make for harbour'] });
       if (w === 0) { c.count('The storm'); const r = await c.question(c.drawQ(), { who: 0, pts: 0, steal: false, noAward: true, label: 'Double or half' });
         gold = r.right ? gold * 2 : Math.floor(gold / 2); c.stage(chestStage(gold * c.mult, r.right ? 'Doubled!' : 'Half washed overboard.')); await c.next('See the lantern', r.right ? 'right' : 'miss', r); }
-      c.award(0, gold); return { lit: gold >= 20, line: 'Home with ' + gold * c.mult + ' gold', need: 'bring home 20 or more to light it' }; }
+      c.award(0, gold); return { lit: gold >= 20, line: 'Home with ' + gold * c.mult + ' gold', need }; }
     // the pirate: the other team, or the lowest scorer who did not spin
     const others = c.order().filter(x => x !== me), pirate = others.slice().sort((a, b) => c.pts(a) - c.pts(b))[0];
     const w = await c.choose({ who: pirate, title: c.name(pirate) + ', you are the pirate. Share the ' + gold * c.mult + ' gold, or try to steal it all with one question?', options: ['Share it', 'Steal it all'] });
     if (w === 0) { const half = Math.ceil(gold / 2); c.award(me, half); c.award(pirate, gold - half); c.status('Shared.'); c.stage(chestStage(gold * c.mult, 'Shared between ' + c.name(me) + ' and ' + c.name(pirate) + '.')); await c.next('See the lantern', 'right');
       return { min: 10, line: 'The treasure was shared' }; }
     c.count('The steal'); const r = await c.question(c.drawQ(), { who: pirate, pts: 0, steal: false, noAward: true, label: 'Everything, or nothing' });
-    if (r.right) { c.award(pirate, gold); c.stage(chestStage(gold * c.mult, c.name(pirate) + ' stole the lot.')); await c.next('See the lantern', 'right', r); return { taker: gold >= 20 ? pirate : -1, line: c.name(pirate) + ' stole the treasure' }; }
+    if (r.right) { c.award(pirate, gold); c.stage(chestStage(gold * c.mult, c.name(pirate) + ' stole the lot.')); await c.next('See the lantern', 'right', r); return { taker: gold >= 20 ? pirate : -1, line: c.name(pirate) + ' stole the treasure' + (gold >= 20 ? '' : ', but ' + gold * c.mult + ' gold was too little to light the lantern') }; }
     c.award(me, gold + 10); c.stage(chestStage((gold + 10) * c.mult, c.name(me) + ' kept it, with 10 more for holding firm.')); await c.next('See the lantern', 'miss', r);
-    return { taker: gold >= 20 ? me : -1, line: c.name(me) + ' kept the treasure' };
+    return { taker: gold >= 20 ? me : -1, line: c.name(me) + ' kept the treasure' + (gold >= 20 ? '' : ', but ' + (gold + 10) * c.mult + ' gold was too little to light the lantern') };
   }
 };
 
