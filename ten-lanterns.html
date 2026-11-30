@@ -38,7 +38,7 @@
 <meta name="theme-color" content="#0b0f2a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700&family=Nunito:wght@600;700;800;900&display=swap">
 <style>
 /* Layout: a brass astrolabe drifts through a nebula. Ten lit windows are set into its face, each a tiny world.
    Spin it, it whirls and clicks, and the window that comes to rest under the pointer brightens; the camera
@@ -315,6 +315,75 @@ body.net #opts .opt{cursor:default}
 }
 .net-issue{position:fixed;left:16px;right:16px;bottom:16px;z-index:100;background:#fff0d6;color:#241d11;border:3px solid #b77920;border-radius:16px;padding:14px;box-shadow:0 8px 28px #0008}
 .net-issue p{margin:0 0 10px;font-weight:800}.net-issue button{margin-right:8px}
+
+/* ====================================================================== the travel-poster look (Build 4)
+   Flat midnight navy, lantern red, saffron, teal and cream paper. Bebas Neue (a capitals-only face) for the big titles, Oswald for
+   labels and headings, Fraunces italic for taglines, Nunito for reading. */
+:root{--navy:#1b2440;--navy-2:#24305a;--red:#d6452c;--red-2:#a8321e;--saffron:#f2a93b;--saffron-2:#f6c46a;--teal:#2f7f7a;--cream:#f3e6c8;--cream-2:#f8efd9;
+  --space:#1b2440;--deep:#121a30;--brass:#f2a93b;--brass-2:#f6c46a;--brass-3:#a8641a;--ink:#1a1a22;--paper:#f8efd9;
+  --head:'Oswald','Arial Narrow',system-ui,sans-serif;--poster:'Bebas Neue','Oswald','Arial Narrow',sans-serif}
+#sky{background:linear-gradient(#1b2440,#121a30)}
+#sky::before{animation:none;inset:0;background:repeating-conic-gradient(from 0deg at 84% 12%,rgba(243,230,200,.035) 0deg 6deg,transparent 6deg 15deg)}
+#sky i{background:var(--cream)}
+.btn{font-family:var(--poster);font-weight:400;letter-spacing:.06em;font-size:24px;border-radius:8px;background:var(--red);color:var(--cream-2);box-shadow:5px 5px 0 #0f1830}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #0f1830}
+.btn.ghost{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px var(--cream)}
+.btn.small{font-size:19px;padding:9px 16px}
+.logo{font-family:var(--poster);font-weight:400;letter-spacing:.06em;font-size:clamp(24px,2.4vw,34px)}
+.logo span{color:var(--saffron)}
+.chip{font-weight:500;letter-spacing:.04em;border-radius:6px;border-color:rgba(243,230,200,.45)}
+.chip.last{background:var(--saffron);color:var(--navy)}
+/* the start screen: a poster title and a cream booking desk */
+.hero h1{font-family:var(--poster);font-weight:400;letter-spacing:.03em;font-size:clamp(44px,min(9vw,13vh),132px);line-height:.88;text-shadow:none;color:var(--cream)}
+.hero h1 span{color:var(--saffron)}
+.hero .kicker{display:block;margin:0 0 6px;font-family:var(--head);font-weight:600;font-size:clamp(13px,1.2vw,17px);letter-spacing:.32em;text-transform:uppercase;color:var(--saffron)}
+.hero .tag{color:var(--cream)}
+#heroDial{filter:drop-shadow(10px 12px 0 rgba(8,12,26,.55))}
+.panel{background:var(--cream);color:var(--navy);border:0;border-radius:10px;backdrop-filter:none;box-shadow:10px 10px 0 var(--red)}
+@media (max-width:600px){.panel{box-shadow:6px 6px 0 var(--red);margin-right:6px}}
+.panel .field>span,.panel .label{font-family:var(--head);font-weight:600;letter-spacing:.14em;color:var(--red)}
+.panel .step>span i{background:var(--navy);color:var(--cream);font-family:var(--head);font-weight:600}
+.panel .seg button{border-radius:6px;background:var(--cream-2);color:var(--navy);box-shadow:none;border:2px dashed var(--navy)}
+.panel .seg button[aria-pressed="true"]{background:var(--red);color:var(--cream-2);border:2px solid var(--red)}
+.panel .modes button{font-family:var(--poster);font-weight:400;letter-spacing:.05em;font-size:clamp(22px,1.9vw,28px);line-height:1}
+.panel .modes small{font-family:var(--body);letter-spacing:0;opacity:1;color:inherit}
+.panel .rules{color:#3a3a4a}
+.panel .note{color:#3a3a4a}
+.panel .summary{background:var(--cream-2);border:2px dashed var(--navy);border-radius:8px}
+.panel .summary p{color:var(--navy)}
+.panel .btn.ghost{color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+.panel .prow input,.panel select{color:var(--navy);background:#fffaf0;border:2px solid var(--navy);border-radius:8px}
+.panel .prow select.lvl.kids{border-color:var(--teal);color:#1f5f5b;background:#e3efe9}
+.panel .prow .rm{color:var(--navy)}
+.panel #settings{border-top:2px dashed rgba(27,36,64,.35)}
+.panel #setupErr{color:var(--red-2)}
+.panel .lobby{background:var(--cream-2);border:2px dashed var(--navy)}
+.panel .lobby b{color:var(--red)}
+.panel .lobby a{color:var(--navy)}
+.panel #netList span{background:rgba(27,36,64,.08)}
+.panel #resumeBox{background:var(--cream-2);border:2px dashed var(--red)}
+.panel .btn.begin{font-size:clamp(30px,2.6vw,40px);padding:14px clamp(40px,4vw,64px);box-shadow:7px 7px 0 var(--navy)}
+#buildTag{color:var(--cream)}
+/* the dial screen: a boarding ticket for whose turn it is, a departure board for the scores */
+.side .card{border-radius:10px}
+#turnBox,#landBox{background:var(--cream);color:var(--navy);border:0;box-shadow:8px 8px 0 var(--red)}
+#turn,#landBox h2{font-family:var(--poster);font-weight:400;letter-spacing:.04em;font-size:clamp(32px,3vw,46px);line-height:1}
+#turnNote,#landBox p{color:#3a3a4a}
+#turnBox .btn.ghost,#landBox .btn.ghost{color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+.side .card:has(#board){background:#0f1830;border:3px solid var(--saffron)}
+#board li{border-radius:6px;background:rgba(243,230,200,.06);font-family:var(--head);font-weight:500;letter-spacing:.06em}
+#board li.now{box-shadow:inset 0 0 0 2px var(--saffron)}
+#board .lt{font-family:var(--head);font-weight:400;color:var(--saffron-2);text-transform:none;letter-spacing:.02em}
+#board .pt{font-family:var(--poster);font-weight:400;font-size:28px;color:var(--cream)}
+#msg{color:var(--cream)}
+#cut h2,#finale h2,.rhead h2{font-family:var(--poster);font-weight:400;letter-spacing:.04em}
+#cut li{background:rgba(27,36,64,.92);border-radius:8px;font-family:var(--head);font-weight:500}
+#finale{background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(243,230,200,.04) 0deg 6deg,transparent 6deg 15deg),radial-gradient(70% 60% at 50% 40%,#24305a,#121a30)}
+/* in a round: questions in Oswald, the card on cream paper */
+#qText{font-weight:600;letter-spacing:.01em}
+.qcard{border-radius:12px}
+.opt{border-radius:10px;font-family:var(--body)}
+#roundEnd{background:rgba(27,36,64,.96);border:3px solid var(--saffron);border-radius:12px}
 </style>
 </head>
 <body>
@@ -329,6 +398,7 @@ body.net #opts .opt{cursor:default}
 <main id="setup" class="screen">
   <section class="hero">
     <div>
+      <span class="kicker">A quiz adventure in ten worlds</span>
       <h1>Ten <span>Lanterns</span></h1>
       <p class="tag">Spin the great dial, land on one of ten lantern worlds, and play its game.</p>
     </div>
@@ -473,15 +543,15 @@ body.net #opts .opt{cursor:default}
   <div id="shareBox" hidden><span class="label">Share today's dial</span><p id="shareText"></p><button class="btn small" id="shareBtn" type="button">Copy to share</button> <span class="note" id="shareNote" role="status"></span></div>
   <div class="go"><button class="btn" id="againBtn" type="button">Play again</button><button class="btn ghost" id="changeBtn" type="button">Change the setup</button></div>
 </main>
-<div id="buildTag">Build 3</div>
+<div id="buildTag">Build 4</div>
 <div id="fx" aria-hidden="true"></div>
 <div id="cutFlash" aria-hidden="true"></div>
 
 <script src="questions.js?v=9"></script>
 <script src="ruffled-topics.js?v=2"></script>
 <script src="ten-lanterns-kids.js?v=1"></script>
-<script src="ten-lanterns-art.js?v=1"></script>
-<script src="ten-lanterns-worlds.js?v=2"></script>
+<script src="ten-lanterns-art.js?v=2"></script>
+<script src="ten-lanterns-worlds.js?v=3"></script>
 <script src="ten-lanterns-sound.js?v=1"></script>
 <script src="ten-lanterns-rounds.js?v=3"></script>
 <script>
@@ -569,33 +639,37 @@ paintSound();
 const at = (deg, r) => [r * Math.sin(deg * Math.PI / 180), -r * Math.cos(deg * Math.PI / 180)];
 function dialSvg(p, interactive){
   let h = '<defs>' + ART.defs(p)
-    + '<linearGradient id="' + p + '-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8e"/><stop offset=".5" stop-color="#c9a24a"/><stop offset="1" stop-color="#7d5d22"/></linearGradient>'
-    + '<radialGradient id="' + p + '-face" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1c2350"/><stop offset=".7" stop-color="#11163a"/><stop offset="1" stop-color="#0a0d26"/></radialGradient>'
+    + '<linearGradient id="' + p + '-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c46a"/><stop offset=".55" stop-color="#f2a93b"/><stop offset="1" stop-color="#c9831e"/></linearGradient>'
+    + '<radialGradient id="' + p + '-face" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1f2a4c"/><stop offset="1" stop-color="#1b2440"/></radialGradient>'
     + COLOURS.map((c, k) => '<radialGradient id="' + p + '-glow-' + k + '"><stop offset=".55" stop-color="' + c + '" stop-opacity=".9"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>').join('')
     + '<clipPath id="' + p + '-win"><circle r="70"/></clipPath></defs>';
   // the fixed outer ring, its ticks and the pointer
-  h += '<circle r="482" fill="none" stroke="url(#' + p + '-brass)" stroke-width="16"/><circle r="460" fill="#0a0d26" stroke="#8a6a2a" stroke-width="2"/>';
-  for (let k = 0; k < 120; k++) { const long = k % 12 === 0, [x1, y1] = at(k * 3, 458), [x2, y2] = at(k * 3, long ? 432 : 446); h += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#c9a24a" stroke-width="' + (long ? 3 : 1.4) + '" opacity=".8"/>'; }
+  // a cream rim and a lantern-red band, like the border of a travel poster
+  h += '<circle r="482" fill="none" stroke="#f3e6c8" stroke-width="18"/><circle r="471" fill="none" stroke="#1b2440" stroke-width="3"/><circle r="460" fill="#d6452c" stroke="#1b2440" stroke-width="3"/>';
+  for (let k = 0; k < 120; k++) { const long = k % 12 === 0, [x1, y1] = at(k * 3, 458), [x2, y2] = at(k * 3, long ? 432 : 446); h += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#f3e6c8" stroke-width="' + (long ? 3.4 : 1.6) + '" opacity=".9"/>'; }
   // the turning face: ten lantern windows, Roman numerals, a star map
-  h += '<g id="' + p + '-wheel" class="wheel"><circle r="428" fill="url(#' + p + '-face)" stroke="#c9a24a" stroke-width="3"/><circle r="292" fill="none" stroke="#c9a24a" stroke-width="2" opacity=".6"/>';
-  const r = rngFrom(11); for (let k = 0; k < 70; k++) { const [x, y] = at(r() * 360, 120 + r() * 300); h += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (.8 + r() * 1.8).toFixed(1) + '" fill="#fff" opacity="' + (.25 + r() * .5).toFixed(2) + '"/>'; }
+  h += '<g id="' + p + '-wheel" class="wheel"><circle r="428" fill="url(#' + p + '-face)" stroke="#f3e6c8" stroke-width="4"/>';
+  // a sunburst on the face, with a few stars
+  for (let k = 0; k < 40; k += 2) { const [x1, y1] = at(k * 9, 426), [x2, y2] = at((k + 1) * 9, 426); h += '<path d="M0 0 L' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + 'Z" fill="#222e57"/>'; }
+  h += '<circle r="292" fill="none" stroke="#f2a93b" stroke-width="2" stroke-dasharray="3 9" opacity=".8"/>';
+  const r = rngFrom(11); for (let k = 0; k < 24; k++) { const [x, y] = at(r() * 360, 220 + r() * 190); h += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (1.2 + r() * 1.6).toFixed(1) + '" fill="#f3e6c8" opacity="' + (.45 + r() * .4).toFixed(2) + '"/>'; }
   D.forEach((d, i) => { const [x, y] = at(i * STEP, 360), [nx, ny] = at(i * STEP, 252);
     // each window and numeral sits in an "up" group that turns against the face, so every world stays the right way up
     h += '<g class="lan" data-i="' + i + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><g class="up"><g class="pop">'
       + '<circle class="glowc" r="104" fill="url(#' + p + '-glow-0)" opacity="0"/>'
-      + '<g clip-path="url(#' + p + '-win)"><g transform="scale(1.17)">' + ART.mini(d.id, p) + '</g><circle class="shade" r="70" fill="#060818" opacity=".55"/></g>'
-      + '<circle class="ring" r="72" fill="none" stroke="url(#' + p + '-brass)" stroke-width="7"/>'
+      + '<g clip-path="url(#' + p + '-win)"><g transform="scale(1.17)">' + ART.mini(d.id, p) + '</g><circle class="shade" r="70" fill="#1b2440" opacity=".55"/></g>'
+      + '<circle class="ring" r="73" fill="none" stroke="#f3e6c8" stroke-width="8"/><circle r="82" fill="none" stroke="#f2a93b" stroke-width="3" stroke-dasharray="2.5 6" opacity=".9"/>'
       + '<g class="own" transform="translate(52 52)" opacity="0"></g></g></g></g>'
-      + '<g transform="translate(' + nx.toFixed(1) + ' ' + ny.toFixed(1) + ')"><g class="up"><text y="9" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-weight="700" font-size="26" fill="#d8b25a" opacity=".85">' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][i] + '</text></g></g>'; });
+      + '<g transform="translate(' + nx.toFixed(1) + ' ' + ny.toFixed(1) + ')"><g class="up"><text y="10" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-weight="600" font-size="28" letter-spacing="2" fill="#f2a93b">' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][i] + '</text></g></g>'; });
   h += '</g>';
   // the inner rings drift the other way; the hub is a button
-  h += '<g id="' + p + '-inner"' + (interactive ? ' class="inner"' : '') + '><circle r="200" fill="none" stroke="#c9a24a" stroke-width="2" stroke-dasharray="4 10" opacity=".7"/><circle r="168" fill="none" stroke="#c9a24a" stroke-width="1.5" opacity=".5"/>';
-  for (let k = 0; k < 12; k++) { const [x1, y1] = at(k * 30, 168), [x2, y2] = at(k * 30, 200); h += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#c9a24a" stroke-width="2" opacity=".6"/>'; }
+  h += '<g id="' + p + '-inner"' + (interactive ? ' class="inner"' : '') + '><circle r="200" fill="none" stroke="#f2a93b" stroke-width="2" stroke-dasharray="4 10" opacity=".75"/><circle r="168" fill="none" stroke="#f3e6c8" stroke-width="1.5" opacity=".45"/>';
+  for (let k = 0; k < 12; k++) { const [x1, y1] = at(k * 30, 168), [x2, y2] = at(k * 30, 200); h += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#f2a93b" stroke-width="2" opacity=".65"/>'; }
   h += '</g>';
   const star = Array.from({ length: 16 }, (_, k) => at(k * 22.5, k % 2 ? 46 : 112).map(v => v.toFixed(1)).join(' ')).join(' L');
-  h += '<g class="hub"' + (interactive ? ' id="hub" role="button" tabindex="0" aria-label="Spin the dial"' : '') + '><circle r="132" fill="#0d1130" stroke="url(#' + p + '-brass)" stroke-width="6"/><g id="' + p + '-star"><path d="M' + star + 'Z" fill="url(#' + p + '-brass)"/></g><circle r="22" fill="#0d1130" stroke="#f6dc8e" stroke-width="3"/>'
-    + (interactive ? '<text id="hubText" y="168" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="0" fill="#f6dc8e"> </text>' : '') + '</g>';
-  h += '<g id="' + p + '-ptr" transform="translate(0 -492)"><path d="M0 60 L-26 -4 L26 -4Z" fill="url(#' + p + '-brass)" stroke="#5a4214" stroke-width="3"/><circle r="9" fill="#f6dc8e"/></g>';
+  h += '<g class="hub"' + (interactive ? ' id="hub" role="button" tabindex="0" aria-label="Spin the dial"' : '') + '><circle r="132" fill="#1b2440" stroke="#f3e6c8" stroke-width="8"/><circle r="120" fill="none" stroke="#d6452c" stroke-width="4"/><g id="' + p + '-star"><path d="M' + star + 'Z" fill="url(#' + p + '-brass)"/></g><circle r="22" fill="#d6452c" stroke="#f3e6c8" stroke-width="4"/>'
+    + (interactive ? '<text id="hubText" y="168" text-anchor="middle" font-family="Bebas Neue,Oswald,sans-serif" font-weight="400" letter-spacing="2" font-size="0" fill="#f6c46a"> </text>' : '') + '</g>';
+  h += '<g id="' + p + '-ptr" transform="translate(0 -492)"><path d="M0 60 L-26 -4 L26 -4Z" fill="url(#' + p + '-brass)" stroke="#1b2440" stroke-width="4"/><circle r="9" fill="#f3e6c8" stroke="#1b2440" stroke-width="3"/></g>';
   return h;
 }
 $('heroDial').innerHTML = dialSvg('h', false);

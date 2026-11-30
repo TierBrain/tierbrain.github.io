@@ -314,29 +314,38 @@ WORLDS.bigtop = () => {
 
 /* ---- Smoke City: art deco towers, searchlights and an airship ---- */
 WORLDS.city = () => {
-  const defs = grad('w-city-sky', [[0, '#141634'], [.55, '#2a2550'], [1, '#6a3d5e']]) + grad('w-city-beam', [[0, '#fff6d0', 0], [1, '#fff6d0', .24]]) + radial('w-city-fog', [[0, '#c9b8d6', .9], [1, '#c9b8d6', 0]]);
-  let s = rect('url(#w-city-sky)') + stars(71, 40, 300);
-  s += [[260, -24, 0, 9], [760, 14, 2, 11], [1320, -10, 4, 10]].map(([x, a, d, dur]) => '<g transform="translate(' + x + ' 760)"><g class="beam"' + an('sweep', dur, -d, 'ease-in-out', '--a:' + a + 'deg') + '><path d="M-12 0 L-120 -860 L120 -860 L12 0Z" fill="url(#w-city-beam)"/></g></g>').join('');
+  /* the travel-poster look: flat colour, a sunburst from a low moon, teal and navy towers, a red night train */
+  const NAVY = '#1b2440', RAY = '#212d55', CREAM = '#f3e6c8', SAFFRON = '#f2a93b', RED = '#d6452c', TEAL = '#2f7f7a';
+  const defs = '';
+  let s = rect(NAVY);
+  const mx = 170, my = 270;
+  s += range(0, 22, 2).map(k => { const a1 = k * 15 * Math.PI / 180, a2 = (k + 1) * 15 * Math.PI / 180, R = 2400;
+    return '<path d="M' + mx + ' ' + my + ' L' + f(mx + R * Math.cos(a1)) + ' ' + f(my + R * Math.sin(a1)) + ' L' + f(mx + R * Math.cos(a2)) + ' ' + f(my + R * Math.sin(a2)) + 'Z" fill="' + RAY + '"/>'; }).join('');
+  s += stars(71, 26, 260, CREAM);
+  s += '<circle cx="' + mx + '" cy="' + my + '" r="118" fill="' + SAFFRON + '"/><circle cx="' + mx + '" cy="' + my + '" r="90" fill="#f6c46a"/>';
+  // searchlights sweeping the sky
+  s += [[300, -24, 0, 9], [800, 14, 2, 11], [1340, -10, 4, 10]].map(([x, a, d, dur]) => '<g transform="translate(' + x + ' 760)"><g class="beam"' + an('sweep', dur, -d, 'ease-in-out', '--a:' + a + 'deg') + '><path d="M-12 0 L-110 -860 L110 -860 L12 0Z" fill="' + CREAM + '" opacity=".09"/></g></g>').join('');
   // the airship, moored off to the right where the round's text never reaches, bobbing gently with its light blinking
   s += '<g class="vb" transform="translate(1440 318) scale(.42)"><g' + an('bob', 7, 0, 'ease-in-out', '--b:-34px') + '>'
-    + '<ellipse cx="0" cy="0" rx="230" ry="62" fill="#8f94b3"/><path d="M-230 0 H230" stroke="#6f7493" stroke-width="3"/><path d="M-190 -40 Q0 -70 190 -40" stroke="#a7acc8" stroke-width="3" fill="none"/>'
-    + '<path d="M210 -10 L270 -50 L270 50 L210 10Z" fill="#6f7493"/><rect x="-60" y="56" width="110" height="26" rx="8" fill="#4a4e6a"/>' + range(-50, 40, 18).map(x => '<rect x="' + x + '" y="62" width="10" height="12" fill="#ffd27a"/>').join('')
-    + '<circle cx="-226" cy="0" r="7" fill="#ff4d4d"' + an('blink', 1.4, 0, 'steps(1,end)') + '/></g></g>';
-  // three rows of towers; some windows blink on and off
+    + '<path d="M200 -14 L272 -62 L272 62 L200 14Z" fill="' + RED + '"/><ellipse cx="0" cy="0" rx="232" ry="64" fill="' + CREAM + '"/>'
+    + '<path d="M-150 -48 Q-170 0 -150 48 M-60 -62 Q-74 0 -60 62 M40 -62 Q52 0 40 62 M130 -52 Q146 0 130 52" stroke="#cdb98a" stroke-width="6" fill="none"/>'
+    + '<path d="M-232 0 H232" stroke="' + RED + '" stroke-width="12"/><rect x="-60" y="58" width="110" height="28" rx="6" fill="' + NAVY + '"/>' + range(-50, 40, 18).map(x => '<rect x="' + x + '" y="64" width="10" height="13" fill="' + SAFFRON + '"/>').join('')
+    + '<circle cx="-228" cy="0" r="8" fill="' + RED + '"' + an('blink', 1.4, 0, 'steps(1,end)') + '/></g></g>';
+  // three rows of art deco towers; some windows blink on and off
   const r = rng(77);
   const towers = (n, colour, base, hmin, hmax, wmin, wmax, lit) => { let t = '', x = -20; for (let i = 0; i < n && x < 1620; i++) { const w = wmin + r() * (wmax - wmin), h = hmin + r() * (hmax - hmin), top = base - h, deco = r();
       t += '<path d="M' + f(x) + ' ' + base + ' V' + f(top + 40) + ' H' + f(x + w * .15) + ' V' + f(top + 20) + ' H' + f(x + w * .3) + ' V' + f(top) + ' H' + f(x + w * .7) + ' V' + f(top + 20) + ' H' + f(x + w * .85) + ' V' + f(top + 40) + ' H' + f(x + w) + ' V' + base + 'Z" fill="' + colour + '"/>';
-      if (deco > .55) t += '<path d="M' + f(x + w / 2) + ' ' + f(top) + ' V' + f(top - 40 - r() * 50) + '" stroke="' + colour + '" stroke-width="5"/>';
-      if (lit) for (let row = top + 60; row < base - 20; row += 34) for (let c = x + 12; c < x + w - 14; c += 22) if (r() < .42) { const blink = r() < .08;
-        t += '<rect x="' + f(c) + '" y="' + f(row) + '" width="10" height="14" fill="#ffd27a" opacity="' + f(.55 + r() * .45) + '"' + (blink ? an('room', 10 + r() * 12, -r() * 20, 'linear') : '') + '/>'; }
+      if (deco > .55) t += '<path d="M' + f(x + w / 2) + ' ' + f(top) + ' V' + f(top - 40 - r() * 50) + '" stroke="' + colour + '" stroke-width="6"/>';
+      if (lit) for (let row = top + 60; row < base - 20; row += 34) for (let c = x + 12; c < x + w - 14; c += 22) if (r() < .4) { const blink = r() < .08;
+        t += '<rect x="' + f(c) + '" y="' + f(row) + '" width="10" height="14" fill="' + SAFFRON + '"' + (blink ? an('room', 10 + r() * 12, -r() * 20, 'linear') : '') + '/>'; }
       x += w + 6 + r() * 30; } return t; };
-  s += towers(16, '#1b1d3c', 760, 260, 480, 80, 140, false) + towers(14, '#22264a', 790, 200, 400, 90, 150, true) + towers(12, '#2b3058', 820, 120, 300, 110, 170, true);
-  // factory stacks on the left, smoke rolling away
-  s += '<path d="M40 820 V600 H80 V820Z M110 820 V560 H150 V820Z" fill="#1a1a2e"/>' + '<g class="fx">' + risers(19, 10, 60, 600, 20, { r: [26, 40], fill: 'url(#w-city-fog)', dur: [5, 8], dx: 260, rise: 380, op: .6, sc: 2.6, wob: 60 }) + risers(23, 10, 130, 560, 20, { r: [26, 40], fill: 'url(#w-city-fog)', dur: [5, 8], dx: 260, rise: 380, op: .6, sc: 2.6, wob: 60 }) + '</g>';
-  // the elevated railway, a lit train rattling across
-  s += '<rect x="0" y="815" width="1600" height="85" fill="#101122"/><rect x="0" y="826" width="1600" height="14" fill="#1d1f38"/>' + range(40, 1560, 120).map(x => '<rect x="' + x + '" y="840" width="12" height="60" fill="#14152a"/>').join('');
-  s += '<g transform="translate(0 800)"><g' + an('race', 14, -3, 'linear', '--from:-900px;--to:2400px') + '>' + range(0, 3, 1).map(k => '<g transform="translate(' + (k * 150) + ' 0)"><rect width="140" height="26" rx="6" fill="#3a3f68"/>' + range(10, 120, 20).map(x => '<rect x="' + x + '" y="6" width="12" height="10" fill="#ffd27a"/>').join('') + '</g>').join('') + '</g></g>';
-  s += scroll('<g opacity=".3">' + range(0, 1500, 300).map(x => '<ellipse cx="' + (x + 150) + '" cy="880" rx="320" ry="70" fill="url(#w-city-fog)"/>').join('') + '</g>', 40);
+  s += towers(16, TEAL, 760, 260, 480, 80, 140, false) + towers(14, '#226062', 790, 200, 400, 90, 150, true) + towers(12, '#14203a', 820, 120, 300, 110, 170, true);
+  // factory stacks on the left, smoke rolling away in flat puffs
+  s += '<path d="M40 820 V600 H80 V820Z M110 820 V560 H150 V820Z" fill="#14203a"/><path d="M36 600 H84 V612 H36Z M106 560 H154 V572 H106Z" fill="' + RED + '"/>'
+    + '<g class="fx">' + risers(19, 10, 60, 600, 20, { r: [24, 38], fill: CREAM, dur: [5, 8], dx: 260, rise: 380, op: .35, sc: 2.4, wob: 60 }) + risers(23, 10, 130, 560, 20, { r: [24, 38], fill: CREAM, dur: [5, 8], dx: 260, rise: 380, op: .35, sc: 2.4, wob: 60 }) + '</g>';
+  // the elevated railway, a red night train rattling across
+  s += '<rect x="0" y="815" width="1600" height="85" fill="#0f1830"/><rect x="0" y="826" width="1600" height="12" fill="' + SAFFRON + '"/>' + range(40, 1560, 120).map(x => '<rect x="' + x + '" y="838" width="14" height="62" fill="#14203a"/>').join('');
+  s += '<g transform="translate(0 800)"><g' + an('race', 14, -3, 'linear', '--from:-900px;--to:2400px') + '>' + range(0, 3, 1).map(k => '<g transform="translate(' + (k * 150) + ' 0)"><rect width="140" height="26" rx="5" fill="' + RED + '"/>' + range(10, 120, 20).map(x => '<rect x="' + x + '" y="6" width="12" height="10" fill="' + CREAM + '"/>').join('') + '</g>').join('') + '</g></g>';
   return { defs, body: s };
 };
 

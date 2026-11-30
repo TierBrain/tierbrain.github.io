@@ -95,13 +95,15 @@ const ART = {
     + '<path d="M-10 40 L0 18 L10 40Z" fill="#2a1410"/><path d="M0 -34 V-48" stroke="#e8d7b0" stroke-width="1.5"/><path d="M0 -48 l11 4 l-11 4Z" fill="#f0b44c"/>'
     + range(-40, 40, 10).map(x => '<circle cx="' + x + '" cy="' + (44 - Math.abs(x) * 0.12) + '" r="1.8" fill="#ffd96a"/>').join('')
     + '<rect x="-60" y="46" width="120" height="14" fill="#2b2014"/>',
-  city: p => sky(p, 'city')
-    + '<path d="M-30 60 L-58 -60 L-46 -60Z" fill="#fff" opacity=".1"/><path d="M28 60 L52 -60 L62 -60Z" fill="#fff" opacity=".08"/>'
-    + '<path d="M-60 60 V20 H-50 V6 H-42 V22 H-34 V60Z M34 60 V14 H40 V2 H46 V-8 H50 V2 H56 V14 H60 V60Z" fill="#14162e"/>'
-    + '<path d="M-30 60 V-4 H-26 V-14 H-22 V-4 H-18 V60Z M14 60 V8 H20 V-2 H28 V8 H32 V60Z" fill="#1d2040"/>'
-    + '<path d="M-10 60 V-8 H-7 V-20 H-4 V-34 H-1 V-46 H1 V-34 H4 V-20 H7 V-8 H10 V60Z" fill="#24284c"/>'
-    + [[-56, 28], [-46, 14], [-38, 30], [-28, 6], [-22, 22], [-7, -2], [3, 10], [-3, 26], [18, 16], [26, 30], [38, 20], [52, 26], [44, 6]].map(([x, y]) => '<rect x="' + x + '" y="' + y + '" width="2.6" height="2.6" fill="#ffd27a"/>').join('')
-    + '<ellipse cx="-20" cy="56" rx="30" ry="8" fill="#c9b8d6" opacity=".22"/><ellipse cx="26" cy="58" rx="34" ry="8" fill="#c9b8d6" opacity=".18"/>'
+  city: p => '<rect x="-60" y="-60" width="120" height="120" fill="#1b2440"/>'
+    + range(0, 10, 2).map(k => { const a1 = k * 30 * Math.PI / 180, a2 = (k + 1) * 30 * Math.PI / 180; return '<path d="M-34 18 L' + (-34 + 160 * Math.cos(a1)).toFixed(1) + ' ' + (18 + 160 * Math.sin(a1)).toFixed(1) + ' L' + (-34 + 160 * Math.cos(a2)).toFixed(1) + ' ' + (18 + 160 * Math.sin(a2)).toFixed(1) + 'Z" fill="#24305a"/>'; }).join('')
+    + '<circle cx="-34" cy="18" r="26" fill="#f2a93b"/><circle cx="-34" cy="18" r="20" fill="#f6c46a"/>'
+    + '<path d="M28 60 L52 -60 L62 -60Z" fill="#f3e6c8" opacity=".14"/>'
+    + '<path d="M-60 60 V20 H-50 V6 H-42 V22 H-34 V60Z M34 60 V14 H40 V2 H46 V-8 H50 V2 H56 V14 H60 V60Z" fill="#2f7f7a"/>'
+    + '<path d="M-30 60 V-4 H-26 V-14 H-22 V-4 H-18 V60Z M14 60 V8 H20 V-2 H28 V8 H32 V60Z" fill="#226062"/>'
+    + '<path d="M-10 60 V-8 H-7 V-20 H-4 V-34 H-1 V-46 H1 V-34 H4 V-20 H7 V-8 H10 V60Z" fill="#14203a"/>'
+    + [[-56, 28], [-46, 14], [-38, 30], [-28, 6], [-22, 22], [-7, -2], [3, 10], [-3, 26], [18, 16], [26, 30], [38, 20], [52, 26], [44, 6]].map(([x, y]) => '<rect x="' + x + '" y="' + y + '" width="2.8" height="3.4" fill="#f2a93b"/>').join('')
+    + '<rect x="-60" y="46" width="120" height="3" fill="#f2a93b"/><rect x="-36" y="40" width="30" height="6" rx="1.5" fill="#d6452c"/><rect x="-4" y="40" width="30" height="6" rx="1.5" fill="#d6452c"/>'
 };
 function mini(id, p){ return (ART[id] || ART.rome)(p || 'tl'); }
 
