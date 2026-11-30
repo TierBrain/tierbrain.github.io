@@ -246,7 +246,7 @@ body.net #opts .opt{cursor:default}
 #stealBtns{display:flex;flex-wrap:wrap;gap:8px}
 #stealBtns button{display:flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:9px 14px;font-weight:900;background:#efe3c9;color:var(--ink)}
 .rfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;margin-top:14px}
-#roundEnd{width:min(760px,calc(100% - 28px));margin:clamp(20px,6vh,60px) auto 0;text-align:center;background:rgba(10,12,34,.86);border:1px solid rgba(243,217,143,.4);border-radius:24px;padding:clamp(20px,3vw,36px)}
+#roundEnd{width:min(760px,calc(100% - 28px));margin:clamp(20px,6vh,60px) auto 0;text-align:center;background:rgba(10,12,34,.95);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 18px 50px rgba(0,0,0,.45);border:1px solid rgba(243,217,143,.4);border-radius:24px;padding:clamp(20px,3vw,36px)}
 #reLantern{display:block;width:clamp(120px,15vw,180px);height:auto;margin:-6px auto 6px;overflow:visible}
 #reLantern .rays{transform-box:fill-box;transform-origin:50% 50%;animation:rays 14s linear infinite}
 #reLantern .halo{animation:halo 2.4s ease-in-out infinite}
@@ -259,6 +259,7 @@ body.net #opts .opt{cursor:default}
 @keyframes lanternIn{from{opacity:0;transform:scale(.4)}}
 #roundEnd h3{font-family:var(--head);font-weight:800;font-size:clamp(28px,3.2vw,44px);margin:0 0 6px;line-height:1.05}
 #roundEnd p{margin:0 0 18px;color:#f6e6c4;font-size:clamp(17px,1.6vw,22px)}
+#buildTag{position:fixed;left:10px;bottom:6px;font-size:11px;opacity:.5;pointer-events:none;z-index:1;color:#e8ecff}
 #roundTally{list-style:none;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 #roundTally li{display:flex;align-items:center;gap:6px;font-weight:900;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08)}
 
@@ -470,15 +471,16 @@ body.net #opts .opt{cursor:default}
   <div id="shareBox" hidden><span class="label">Share today's dial</span><p id="shareText"></p><button class="btn small" id="shareBtn" type="button">Copy to share</button> <span class="note" id="shareNote" role="status"></span></div>
   <div class="go"><button class="btn" id="againBtn" type="button">Play again</button><button class="btn ghost" id="changeBtn" type="button">Change the setup</button></div>
 </main>
+<div id="buildTag">Build 2</div>
 <div id="fx" aria-hidden="true"></div>
 <div id="cutFlash" aria-hidden="true"></div>
 
-<script src="questions.js?v=8"></script>
-<script src="ruffled-topics.js?v=1"></script>
+<script src="questions.js?v=9"></script>
+<script src="ruffled-topics.js?v=2"></script>
 <script src="ten-lanterns-art.js?v=1"></script>
-<script src="ten-lanterns-worlds.js?v=1"></script>
+<script src="ten-lanterns-worlds.js?v=2"></script>
 <script src="ten-lanterns-sound.js?v=1"></script>
-<script src="ten-lanterns-rounds.js?v=1"></script>
+<script src="ten-lanterns-rounds.js?v=2"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -642,12 +644,16 @@ $('topic').innerHTML = TOPICS.map(t => '<option value="' + t[0] + '">' + esc(t[1
 function bankFor(topic){ if (topic === 'gk') return window.TB ? TB.bank('gk') : {}; return (window.RF_BANK || {})[topic] || {}; }
 function okQ(q){ return q && q.q && q.correct && Array.isArray(q.wrong) && q.wrong.length >= 3 && new Set([q.correct].concat(q.wrong.slice(0, 3))).size === 4; }
 function tiersFor(topic, diff){ const b = bankFor(topic), have = Object.keys(b).filter(k => (b[k] || []).length);
-  if (diff === 'mix') return have; const want = String(Math.min(Number(diff), Math.max.apply(null, have.map(Number).concat([1])))); return have.includes(want) ? [want] : have; }
-function poolFor(topic, diff){ const b = bankFor(topic), pool = []; tiersFor(topic, diff).forEach(t => (b[t] || []).forEach(q => { if (okQ(q)) pool.push(q); })); return pool; }
+  if (diff === 'mix') { const grown = have.filter(t => t !== '1'); return grown.length >= 2 ? grown : have; } const want = String(Math.min(Number(diff), Math.max.apply(null, have.map(Number).concat([1])))); return have.includes(want) ? [want] : have; }
+function poolFor(topic, diff){ const b = bankFor(topic), pool = []; tiersFor(topic, diff).forEach(t => (b[t] || []).forEach(q => { if (okQ(q)) pool.push(Object.assign({ tier: Number(t) }, q)); })); return pool; }
+/* Mixed rises through the night: medium and harder questions first, the hardest saved for the end. The easiest
+   tier is left out of Mixed; it is there when you choose Easy. */
+const riseTiers = phase => phase < 1 / 3 ? [2, 3] : phase < 2 / 3 ? [2, 3, 4] : [3, 4];
+function takeRising(list, phase){ const want = riseTiers(phase), k = list.findIndex(q => want.includes(q.tier)); return list.splice(k >= 0 ? k : 0, 1)[0]; }
 /* today's dial: the same spins, questions and answer order on every device */
 function dailyPlan(date){ const rnd = rngFrom(hash('ten-lanterns:' + date));
   const pool = poolFor('gk', 'mix').slice().sort((a, b) => a.q < b.q ? -1 : a.q > b.q ? 1 : 0);
-  const qs = shuffle(pool, rnd).slice(0, 60).map(q => ({ q: q.q, correct: q.correct, opts: shuffle([q.correct].concat(q.wrong.slice(0, 3)), rnd) }));
+  const mixed = shuffle(pool, rnd), qs = Array.from({ length: 60 }, (_, j) => takeRising(mixed, Math.floor(j / 12) / 5)).map(q => ({ q: q.q, correct: q.correct, opts: shuffle([q.correct].concat(q.wrong.slice(0, 3)), rnd) }));
   const spins = []; let left = [];
   for (let s = 0; s < 5; s++) { if (!left.length) left = Array.from({ length: N }, (_, i) => i); const k = Math.floor(rnd() * left.length); spins.push(left[k]); left.splice(k, 1); }
   return { qs, spins }; }
@@ -730,7 +736,7 @@ function newGame(roster){
 let pool = [], plan = null;
 function preparePool(){ if (S.mode === 'daily') { plan = dailyPlan(S.date); return; } const used = new Set(S.used); pool = shuffle(poolFor(S.topic, S.diff)).filter(q => !used.has(q.q)); if (pool.length < QPR * 2) pool = shuffle(poolFor(S.topic, S.diff)); }
 function drawQ(){ if (S.mode === 'daily') { const q = plan.qs[(S.spin * 12 + (R.qn++)) % plan.qs.length]; return { q: q.q, correct: q.correct, opts: q.opts.slice() }; }
-  if (!pool.length) preparePool(); const q = pool.shift(); S.used.push(q.q); if (S.used.length > 400) S.used.shift();
+  if (!pool.length) preparePool(); const q = S.diff === 'mix' ? takeRising(pool, S.spins ? S.spin / S.spins : 0) : pool.shift(); S.used.push(q.q); if (S.used.length > 400) S.used.shift();
   return { q: q.q, correct: q.correct, opts: shuffle([q.correct].concat(q.wrong.slice(0, 3))) }; }
 function save(){ if (S && S.phase !== 'over' && !S.practice) store.set(SAVE, S); }
 /* the opening: the dial gathers itself out of the stars, its windows open one by one, and the players are named */
