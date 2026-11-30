@@ -420,6 +420,49 @@ class TenLanternsBrowserTests(unittest.TestCase):
         self.assertEqual(pg.inner_text('#endHead'), 'Every lantern lit')
         self.assertIn('4 spins to spare', pg.inner_text('#endLine'))
 
+    def test_the_lantern_tour_visits_every_world_once_and_fills_the_album(self):
+        pg = self.open()
+        pg.evaluate("localStorage.setItem('tb-ten-lanterns-album', JSON.stringify({ posters: ['rome', 'zzz'], tours: 2 }))")
+        pg.click('#mode button[data-v="tour"]')
+        self.assertTrue(pg.inner_text('#summary').startswith('All ten worlds, about 20 min'))
+        pg.click('#setBtn')
+        self.assertTrue(pg.locator('#lengthField').is_hidden())
+        pg.click('#style button[data-v="simple"]'); pg.click('#auto button[data-v="tap"]'); pg.click('#timed button[data-v="relaxed"]')
+        pg.click('#beginBtn'); pg.wait_for_selector('#spinBtn:not([disabled])')
+        self.assertEqual(self.S('S.spins'), 10)
+        self.assertTrue(pg.locator('#passBox').is_visible())
+        self.assertEqual(pg.locator('#passport li').count(), 10)
+        self.assertEqual(pg.locator('#passport li.on').count(), 0)
+        seen, heads = [], []
+        for k in range(10):
+            seen.append(self.spin())
+            self.assertTrue(pg.locator('#nudges').is_hidden())   # a tour goes where the dial sends it
+            self.go()
+            for right in ((False, False, True) if k == 4 else (True, True, False)):
+                self.question(right)
+            pg.wait_for_selector('#roundEnd:not([hidden])')
+            heads.append(pg.inner_text('#reHead'))
+            pg.click('#backBtn')
+            if k == 0:
+                self.assertEqual(pg.locator('#passport li.on').count(), 1)
+                self.assertEqual(pg.inner_text('#passNote'), '1 of 10 posters stamped')
+        self.assertEqual(sorted(seen), list(range(10)))      # every world, each once
+        self.assertEqual(heads.count('Poster stamped'), 9)
+        self.assertEqual(heads[4], 'The lantern stays dark')
+        pg.wait_for_selector('#end:not([hidden])')
+        self.assertEqual(pg.inner_text('#endHead'), '9 of 10 posters stamped')
+        self.assertTrue(pg.locator('#albumBox').is_visible())
+        album = pg.evaluate("JSON.parse(localStorage.getItem('tb-ten-lanterns-album'))")
+        self.assertEqual(album['tours'], 3)
+        self.assertNotIn('zzz', album['posters'])
+        dark = self.S('__tl.S.history[4].d')
+        ids = self.S('TL_ART.DISTRICTS.map(d => d.id)')
+        expected = [i for i in ids if i != ids[dark] or i == 'rome']
+        self.assertEqual(album['posters'], expected)
+        self.assertEqual(pg.locator('#album li.on').count(), len(expected))
+        self.assertIn('of 10 posters collected over 3 tours' if len(expected) < 10 else 'The full set', pg.inner_text('#albumNote'))
+        self.assertNotIn('Ancient Rome', pg.inner_text('#endLine'))  # already in the album, so not new
+
     def test_teams_take_turns_and_steal_from_each_other(self):
         pg = self.open()
         self.setup('team')

@@ -1,4 +1,4 @@
-"""Ten Lanterns Build 4: the vintage travel-poster look, first on the start screen, the dial and Smoke City."""
+"""Ten Lanterns Builds 4 and 5: the vintage travel-poster look on the start screen, the dial and all ten worlds."""
 import re
 import unittest
 from pathlib import Path
@@ -60,6 +60,36 @@ class TenLanternsPosterLook(unittest.TestCase):
         mini = art[art.index('  city: p =>'):art.index('function mini(')]
         self.assertNotIn("sky(p, 'city')", mini)
         self.assertIn('fill="#1b2440"', mini)
+
+
+    def test_all_ten_worlds_wear_the_poster_colours(self):
+        worlds = text('ten-lanterns-worlds.js')
+        self.assertIn('const rays = (cx, cy, colour, n) =>', worlds)
+        for name in ('rome', 'flight', 'railway', 'balloon', 'manor', 'bigtop'):
+            body = worlds[worlds.index('WORLDS.%s = () => {' % name):]
+            body = body[:body.index('\n};\n')]
+            self.assertIn('rays(', body, name)
+        # every sky is one flat colour, or flat bands with hard edges
+        for sky in re.findall(r"grad\('w-[a-z]+-sky', (\[\[.*?\]\])\)", worlds):
+            stops = re.findall(r"\[([.\d]+), '(#[0-9a-f]{6})'", sky)
+            for (o1, c1), (o2, c2) in zip(stops, stops[1:]):
+                self.assertTrue(c1 == c2 or o1 == o2, sky)
+        # stars are cream, never plain white
+        self.assertEqual(re.findall(r"stars\(\d+, \d+, \d+\)", worlds), [])
+        # the submarine is red, not yellow
+        sub = worlds[worlds.index('WORLDS.submarine = () => {'):]
+        self.assertIn("grad('w-sub-hull', [[0, '#d6452c']", sub)
+        art = text('ten-lanterns-art.js')
+        for sky in re.findall(r"sky: \['(#[0-9a-f]{6})', '(#[0-9a-f]{6})'\]", art)[:9]:
+            self.assertEqual(sky[0], sky[1])
+        html = text('ten-lanterns.html')
+        build = re.search(r'<div id="buildTag">Build (\d+)</div>', html)
+        self.assertTrue(build and int(build.group(1)) >= 5)
+        for page in ('ten-lanterns.html', 'ten-lanterns-play.html'):
+            v = re.search(r'ten-lanterns-art\.js\?v=(\d+)"', text(page))
+            self.assertTrue(v and int(v.group(1)) >= 3, page)
+        v = re.search(r'ten-lanterns-worlds\.js\?v=(\d+)"', html)
+        self.assertTrue(v and int(v.group(1)) >= 4)
 
 
 if __name__ == '__main__':
