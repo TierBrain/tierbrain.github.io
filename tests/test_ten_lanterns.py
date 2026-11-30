@@ -445,7 +445,8 @@ class TenLanternsBrowserTests(unittest.TestCase):
             pg.click('#backBtn')
             if k == 0:
                 self.assertEqual(pg.locator('#passport li.on').count(), 1)
-                self.assertEqual(pg.inner_text('#passNote'), '1 of 10 posters stamped')
+                self.assertTrue(pg.inner_text('#passNote').startswith('1 of 10 posters stamped'))
+                self.assertTrue(pg.locator('#board').is_hidden())   # the passport carries the points on a tour
         self.assertEqual(sorted(seen), list(range(10)))      # every world, each once
         self.assertEqual(heads.count('Poster stamped'), 9)
         self.assertEqual(heads[4], 'The lantern stays dark')
@@ -462,6 +463,46 @@ class TenLanternsBrowserTests(unittest.TestCase):
         self.assertEqual(pg.locator('#album li.on').count(), len(expected))
         self.assertIn('of 10 posters collected over 3 tours' if len(expected) < 10 else 'The full set', pg.inner_text('#albumNote'))
         self.assertNotIn('Ancient Rome', pg.inner_text('#endLine'))  # already in the album, so not new
+
+    def test_the_night_express_runs_to_a_timetable(self):
+        pg = self.open()
+        pg.click('#mode button[data-v="tour"]')
+        self.assertTrue(pg.locator('#trainBox').is_visible())
+        pg.click('#train button[data-v="on"]')
+        self.assertIn('on the Night Express', pg.inner_text('#summary'))
+        pg.click('#setBtn')
+        pg.click('#style button[data-v="simple"]'); pg.click('#auto button[data-v="tap"]'); pg.click('#timed button[data-v="relaxed"]')
+        pg.click('#beginBtn'); pg.wait_for_selector('#spinBtn:not([disabled])')
+        self.assertTrue(self.S('S.train'))
+        self.assertTrue(pg.locator('#expressBox').is_visible())
+        self.assertIn('On time', pg.inner_text('#departures'))
+        self.assertIn('19:12', pg.inner_text('#departures'))
+        pos = self.spin()
+        station = self.S('TL_EXPRESS.STATIONS[TL_ART.DISTRICTS[%d].id]' % pos)
+        self.assertIn(station, pg.inner_text('#departures'))
+        # going in, the train runs to the next station; it can be skipped
+        pg.click('#goBtn')
+        pg.wait_for_selector('#express:not([hidden])')
+        self.assertIn(station.upper(), pg.inner_html('#expressArt'))
+        pg.click('#expressSkip')
+        pg.wait_for_selector('#qBox:not([hidden]) .opt')
+        self.assertTrue(pg.locator('#express').is_hidden())
+        for right in (False, True, True):        # a miss costs two minutes; lighting the world makes up three
+            self.question(right)
+        pg.wait_for_selector('#roundEnd:not([hidden])')
+        self.assertEqual(self.S('S.late'), 0)
+        self.assertIn('The Night Express is on time', pg.inner_text('#reLine'))
+        pg.click('#backBtn')
+        self.spin(); pg.click('#goBtn')
+        pg.wait_for_selector('#qBox:not([hidden]) .opt', timeout=10000)   # with less motion the station shows briefly, then the round
+        for right in (False, False, True):
+            self.question(right)
+        pg.wait_for_selector('#roundEnd:not([hidden])')
+        self.assertEqual(self.S('S.late'), 4)
+        self.assertIn('running 4 minutes late', pg.inner_text('#reLine'))
+        pg.click('#backBtn')
+        self.assertIn('4 min late', pg.inner_text('#departures'))
+        self.assertIn('19:36', pg.inner_text('#departures'))
 
     def test_teams_take_turns_and_steal_from_each_other(self):
         pg = self.open()
