@@ -1,4 +1,4 @@
-"""The flagship spotlight on the home page: seven games, one at a time, every game one tap away."""
+"""The flagship spotlight on the home page: eight games, one at a time, every game one tap away."""
 import functools
 import http.server
 import os
@@ -10,8 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / 'index.html'
-FLAGSHIPS = ['ten-lanterns.html', 'lxx.html', 'ruffled-feathers.html', 'full-circuit.html', 'show-gen.html', 'throne.html', 'creak.html']
-NAMES = ['Ten Lanterns', 'LXX', 'Ruffled Feathers', 'Full Circuit', 'The Big Quiz', 'Hold The Throne', 'Creak &amp; Coil']
+FLAGSHIPS = ['ten-lanterns.html', 'twelve-lamps.html', 'lxx.html', 'ruffled-feathers.html', 'full-circuit.html', 'show-gen.html', 'throne.html', 'creak.html']
+NAMES = ['Ten Lanterns', 'Twelve Lamps', 'LXX', 'Ruffled Feathers', 'Full Circuit', 'The Big Quiz', 'Hold The Throne', 'Creak &amp; Coil']
 
 
 def home():
@@ -25,14 +25,14 @@ def spotlight():
 
 
 class SpotlightPageTests(unittest.TestCase):
-    def test_seven_flagships_in_order_each_with_a_tab(self):
+    def test_eight_flagships_in_order_each_with_a_tab(self):
         spot = spotlight()
         self.assertEqual(re.findall(r'<a class="sp-link" href="([^"]+)"', spot), FLAGSHIPS)
         self.assertEqual(re.findall(r'<h3>(.*?)</h3>', spot), NAMES)
-        self.assertEqual(re.findall(r'aria-controls="(sp-\d)"', spot)[:7], ['sp-%d' % i for i in range(1, 8)])
-        self.assertEqual(len(re.findall(r'<button class="st"', spot)), 7)
+        self.assertEqual(re.findall(r'aria-controls="(sp-\d)"', spot)[:8], ['sp-%d' % i for i in range(1, 9)])
+        self.assertEqual(len(re.findall(r'<button class="st"', spot)), 8)
         self.assertEqual(spot.count('aria-current="true"'), 1)
-        self.assertEqual(spot.count('aria-roledescription="slide"'), 7)
+        self.assertEqual(spot.count('aria-roledescription="slide"'), 8)
         for href in FLAGSHIPS:
             self.assertTrue((ROOT / href).is_file(), href)
 
@@ -50,7 +50,7 @@ class SpotlightPageTests(unittest.TestCase):
         for src in re.findall(r'<img src="([^"]+)"', spot):
             if not src.startswith('data:'):
                 self.assertTrue((ROOT / src).is_file(), src)
-        self.assertEqual(len(re.findall(r'loading="lazy"', spot)), 6 + 7)
+        self.assertEqual(len(re.findall(r'loading="lazy"', spot)), 7 + 8)
 
     def test_house_style(self):
         spot = spotlight()
@@ -122,31 +122,31 @@ class SpotlightBrowserTests(unittest.TestCase):
         pg.mouse.move(5, 5)
         pg.wait_for_function('c => __spot.cur !== c', arg=at, timeout=4000)
         # it goes round: after the last game comes the first
-        pg.evaluate('__spot.go(6)')
+        pg.evaluate('__spot.go(7)')
         pg.wait_for_function('__spot.cur === 0', timeout=4000)
 
     def test_choosing_a_game_shows_it_and_stops_the_movement(self):
         pg = self.open(ms=700)
         self.bring_into_view(pg)
-        pg.click('#spotTabs .st:nth-child(3)')
-        pg.wait_for_function("Math.abs(document.getElementById('spotTrack').scrollLeft - 2 * document.getElementById('spotTrack').clientWidth) < 2")
-        self.assertEqual(pg.evaluate('__spot.cur'), 2)
+        pg.click('#spotTabs .st:nth-child(4)')
+        pg.wait_for_function("Math.abs(document.getElementById('spotTrack').scrollLeft - 3 * document.getElementById('spotTrack').clientWidth) < 2")
+        self.assertEqual(pg.evaluate('__spot.cur'), 3)
         self.assertTrue(pg.evaluate('__spot.stopped'))
         self.assertEqual(pg.inner_text('#spotPause'), 'Resume')
         pg.mouse.move(5, 5); pg.wait_for_timeout(1600)
-        self.assertEqual(pg.evaluate('__spot.cur'), 2)
-        box = pg.locator('#sp-3').bounding_box()
+        self.assertEqual(pg.evaluate('__spot.cur'), 3)
+        box = pg.locator('#sp-4').bounding_box()
         self.assertGreaterEqual(box['x'], 170); self.assertLess(box['x'], 200)
-        self.assertEqual(pg.get_attribute('#sp-3 a', 'href'), 'ruffled-feathers.html')
+        self.assertEqual(pg.get_attribute('#sp-4 a', 'href'), 'ruffled-feathers.html')
         # arrows and the keyboard
-        pg.click('#spotNext'); pg.wait_for_function('__spot.cur === 3')
-        pg.click('#spotPrev'); pg.click('#spotPrev'); pg.wait_for_function('__spot.cur === 1')
-        pg.focus('#sp-2 a'); pg.keyboard.press('ArrowRight'); pg.wait_for_function('__spot.cur === 2')
+        pg.click('#spotNext'); pg.wait_for_function('__spot.cur === 4')
+        pg.click('#spotPrev'); pg.click('#spotPrev'); pg.wait_for_function('__spot.cur === 2')
+        pg.focus('#sp-3 a'); pg.keyboard.press('ArrowRight'); pg.wait_for_function('__spot.cur === 3')
         self.assertEqual(pg.evaluate('document.activeElement.getAttribute("href")'), 'ruffled-feathers.html')
         # Resume starts it again
         pg.click('#spotPause'); self.assertEqual(pg.inner_text('#spotPause'), 'Pause')
         pg.mouse.move(5, 5)
-        pg.wait_for_function('__spot.cur === 3', timeout=4000)
+        pg.wait_for_function('__spot.cur === 4', timeout=4000)
 
     def test_holds_still_for_people_who_ask_for_less_motion(self):
         pg = self.open(motion='reduce', ms=500)
