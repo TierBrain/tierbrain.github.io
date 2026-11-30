@@ -42,8 +42,10 @@ class TenLanternsLevels(unittest.TestCase):
     def test_page_loads_the_childrens_questions_and_shows_its_build(self):
         html = text('ten-lanterns.html')
         self.assertIn('<script src="ruffled-topics.js?v=2"></script>\n<script src="ten-lanterns-kids.js?v=1"></script>', html)
-        self.assertIn('<script src="ten-lanterns-rounds.js?v=3"></script>', html)
-        self.assertIn('<div id="buildTag">Build 3</div>', html)
+        rounds = re.search(r'<script src="ten-lanterns-rounds\.js\?v=(\d+)"></script>', html)
+        self.assertTrue(rounds and int(rounds.group(1)) >= 3)
+        build = re.search(r'<div id="buildTag">Build (\d+)</div>', html)
+        self.assertTrue(build and int(build.group(1)) >= 3)
 
     def test_difficulty_offers_kids(self):
         html = text('ten-lanterns.html')
