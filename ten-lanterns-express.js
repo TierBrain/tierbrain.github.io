@@ -215,7 +215,7 @@ function board(o){
 function scene(from, to, o){
   o = o || {};
   const toName = STATIONS[to] || START;
-  let s = '<svg class="tlx" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">';
+  let s = '<svg class="tlx" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><defs><clipPath id="tlx-frame"><rect width="1600" height="900"/></clipPath></defs><g clip-path="url(#tlx-frame)">';
   // the arrival (the resting picture) underneath; the run and the tunnel play over it
   const under = UNDER[to] || NAVY;
   s += '<g class="tlx-stationl"><rect width="1600" height="900" fill="' + under + '"/><rect y="720" width="1600" height="180" fill="' + DEEP + '"/><g class="tlx-arrive">' + station(to, o.poster) + '</g></g>';
@@ -225,7 +225,7 @@ function scene(from, to, o){
   s += '<g opacity=".55">' + range(0, 1580, 80).map(x => '<rect x="' + x + '" y="760" width="44" height="12" rx="2" fill="' + NAVY2 + '"/>').join('') + '<rect x="0" y="790" width="1600" height="6" fill="' + NAVY2 + '"/></g>';
   s += '<g class="tlx-tunnel"><rect x="-5000" y="0" width="2600" height="900" fill="' + DEEP + '"/><rect x="-5040" y="0" width="48" height="900" fill="' + NAVY2 + '"/><rect x="-4996" y="0" width="10" height="900" fill="' + SAFFRON + '"/></g>';
   s += board({ toName, due: o.due, status: o.status, late: o.late });
-  return s + '</svg>';
+  return s + '</g></svg>';
 }
 
 const CSS = `

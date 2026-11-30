@@ -369,7 +369,14 @@ body.net #opts .opt{cursor:default}
 #trainBox .label{font-family:var(--head);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-size:15px;display:block;margin-bottom:6px}
 #express{position:fixed;inset:0;z-index:30;background:#0f1830;cursor:pointer}
 #expressArt{position:absolute;inset:0}
-#expressSkip{position:absolute;right:18px;bottom:18px;z-index:2}
+#expressSkip{position:absolute;right:18px;bottom:18px;z-index:2;background:#0f1830}
+#expressBoard{display:none}
+#express.tall .tlx-board{display:none}
+#express.tall #expressBoard{display:grid;grid-template-columns:1fr auto;gap:2px 16px;position:absolute;left:16px;right:16px;top:max(24px,calc(50% - 28.125vw - 150px));z-index:2;padding:14px 16px;border-radius:10px;background:#0f1830;border:3px solid var(--saffron)}
+#expressBoard span{font-family:var(--head);font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--saffron)}
+#expressBoard span:nth-of-type(2){text-align:right}
+#expressBoard b{font-family:var(--poster);font-weight:400;font-size:30px;letter-spacing:.04em;color:var(--cream);line-height:1.05}
+#expressBoard b.late{color:#ff8a6a;text-align:right}#expressBoard b.ok{color:#9fe0b0;text-align:right}
 #expressBox{background:#0f1830;border:3px solid var(--saffron)}
 #expressBox .label{font-family:var(--head);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--saffron);font-size:15px}
 #departures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:8px}
@@ -534,7 +541,7 @@ body.net #opts .opt{cursor:default}
 </main>
 
 <!-- ============ a round ============ -->
-<div id="express" hidden><div id="expressArt"></div><button class="btn ghost small" id="expressSkip" type="button">Skip</button></div>
+<div id="express" hidden><div id="expressBoard" aria-live="polite"></div><div id="expressArt"></div><button class="btn ghost small" id="expressSkip" type="button">Skip</button></div>
 <main id="round" class="screen" hidden>
   <div id="roundArt" aria-hidden="true"></div>
   <div id="roundShade" aria-hidden="true"></div>
@@ -577,7 +584,7 @@ body.net #opts .opt{cursor:default}
   <div id="shareBox" hidden><span class="label">Share today's dial</span><p id="shareText"></p><button class="btn small" id="shareBtn" type="button">Copy to share</button> <span class="note" id="shareNote" role="status"></span></div>
   <div class="go"><button class="btn" id="againBtn" type="button">Play again</button><button class="btn ghost" id="changeBtn" type="button">Change the setup</button></div>
 </main>
-<div id="buildTag">Build 8</div>
+<div id="buildTag">Build 9</div>
 <div id="fx" aria-hidden="true"></div>
 <div id="cutFlash" aria-hidden="true"></div>
 
@@ -588,7 +595,7 @@ body.net #opts .opt{cursor:default}
 <script src="ten-lanterns-worlds.js?v=4"></script>
 <script src="ten-lanterns-sound.js?v=1"></script>
 <script src="ten-lanterns-rounds.js?v=4"></script>
-<script src="ten-lanterns-express.js?v=2"></script>
+<script src="ten-lanterns-express.js?v=3"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -1434,6 +1441,10 @@ function ride(i){
       poster: '<defs>' + ART.defs('x') + '</defs>' + ART.mini(to, 'x') };
     $('expressArt').innerHTML = EXPRESS.scene(last, to, o); $('express').hidden = false; ambientStop();
     const svg = $('expressArt').querySelector('svg');
+    /* held upright, a phone shows the whole journey across its width, with the departure board above it */
+    const tall = window.innerWidth < window.innerHeight * 1.15;
+    $('express').classList.toggle('tall', tall); svg.setAttribute('preserveAspectRatio', tall ? 'xMidYMid meet' : 'xMidYMin slice'); if (tall) svg.setAttribute('viewBox', '90 0 1420 900');
+    $('expressBoard').innerHTML = '<span>Next stop</span><span>Due ' + esc(clock(12 * (S.spin + 1))) + '</span><b>' + esc(EXPRESS.STATIONS[to]) + '</b><b class="' + (S.late ? 'late' : 'ok') + '">' + (S.late ? S.late + ' min late' : 'On time') + '</b>';
     let t1 = 0, t2 = 0, finished = false;
     const end = () => { if (finished) return; finished = true; clearTimeout(t1); clearTimeout(t2); rideEnd = null; $('express').hidden = true; $('expressArt').innerHTML = ''; done(); };
     rideEnd = end;
