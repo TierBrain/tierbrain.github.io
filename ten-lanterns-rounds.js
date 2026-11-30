@@ -32,7 +32,7 @@ function liftStage(c, lifts, labels){
   return '<div class="rs-lifts" style="--n:' + lifts.length + '">' + cols + '</div>'; }
 const city = {
   title: 'The lift race',
-  rule: c => c.multi ? 'Every question is open: tap your name to answer. Right takes your lift up a floor, wrong takes it down. First to the roof wins.' : 'Right answers take your lift up a floor, wrong ones down. Reach the roof before the night porter, who sets off after three questions and rises every second one.',
+  rule: c => c.multi ? (c.turns ? 'You are playing at different levels, so the questions go round in turn, each at its player\'s own level.' : 'Every question is open: tap your name to answer.') + ' Right takes your lift up a floor, wrong takes it down. First to the roof wins.' : 'Right answers take your lift up a floor, wrong ones down. Reach the roof before the night porter, who sets off after three questions and rises every second one.',
   async play(c){
     const multi = c.multi, who = multi ? c.order() : [0], lifts = who.map(() => 0);
     const labels = who.map(i => ({ name: c.name(i), colour: c.colour(i), badge: c.symbol(i) }));
@@ -221,7 +221,7 @@ function trackStage(c, a, b, labels){
   return '<div class="rs-track">' + lane(a, labels[0]) + lane(b, labels[1]) + '</div>'; }
 const rome = {
   title: 'The chariot duel',
-  rule: c => c.multi ? 'Two chariots, one track. Each question is open to both drivers: tap your name to answer. Three right answers win the race.' : 'Race the Blues round the track. Every right answer pulls you ahead; every miss lets the Blues gain. First to three wins.',
+  rule: c => c.multi ? 'Two chariots, one track. ' + (c.turns ? 'The drivers take turns at the questions, each at their own level.' : 'Each question is open to both drivers: tap your name to answer.') + ' Three right answers win the race.' : 'Race the Blues round the track. Every right answer pulls you ahead; every miss lets the Blues gain. First to three wins.',
   async play(c){
     const me = c.me; let rival = -1;
     if (c.multi) { const others = c.order().filter(x => x !== me);
@@ -309,7 +309,7 @@ const galleon = {
 /* ======================================================================= The Ice Age cave: by torchlight */
 const cave = {
   title: 'By torchlight',
-  rule: c => 'The torch reveals each question a word at a time. Answer early for more points: ' + (c.multi ? 'tap your name as soon as you know it.' : 'up to 15 a question.'),
+  rule: c => 'The torch reveals each question a word at a time. Answer early for more points: ' + (c.multi ? (c.turns ? 'you are at different levels, so the paintings go round in turn.' : 'tap your name as soon as you know it.') : 'up to 15 a question.'),
   async play(c){ let right = 0;
     c.stage('<div class="rs-torch"><span>🔥</span><small>The torch moves along the wall…</small></div>');
     for (let k = 0; k < 3; k++) { c.count('Painting ' + (k + 1) + ' of 3');
