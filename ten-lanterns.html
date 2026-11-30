@@ -364,6 +364,19 @@ body.net #opts .opt{cursor:default}
 .panel #resumeBox{background:var(--cream-2);border:2px dashed var(--red)}
 .panel .btn.begin{font-size:clamp(30px,2.6vw,40px);padding:14px clamp(40px,4vw,64px);box-shadow:7px 7px 0 var(--navy)}
 #buildTag{color:var(--cream)}
+/* the Night Express */
+#trainBox{margin-top:14px}
+#trainBox .label{font-family:var(--head);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-size:15px;display:block;margin-bottom:6px}
+#express{position:fixed;inset:0;z-index:30;background:#0f1830;cursor:pointer}
+#expressArt{position:absolute;inset:0}
+#expressSkip{position:absolute;right:18px;bottom:18px;z-index:2}
+#expressBox{background:#0f1830;border:3px solid var(--saffron)}
+#expressBox .label{font-family:var(--head);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--saffron);font-size:15px}
+#departures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:8px}
+.dep span{display:block;font-family:var(--head);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--saffron-2)}
+.dep b{display:block;font-family:var(--poster);font-weight:400;font-size:24px;letter-spacing:.05em;color:var(--cream);line-height:1.1}
+.dep.late b{color:#ff8a6a}.dep.ok b{color:#9fe0b0}
+#goldNote{color:#8a5a00}
 /* the Lantern Tour: its card, the passport and the album */
 .panel .modes button.tourCard small{font-weight:800}
 .panel .modes button.tourCard[aria-pressed="false"]{border-color:var(--red);color:var(--red-2)}
@@ -440,6 +453,8 @@ body.net #opts .opt{cursor:default}
         </div>
         <div id="plist"></div>
         <button class="btn ghost small" id="addBtn" type="button">Add a player</button>
+        <div id="trainBox" hidden><span class="label">How you travel</span><div class="seg" id="train" role="group" aria-label="How you travel"><button type="button" data-v="off">At your own pace</button><button type="button" data-v="on">The Night Express</button></div>
+          <p class="note" id="trainNote"></p></div>
       </div>
       <div class="field step" id="goField"><span><i>3</i>Ready?</span>
         <p class="note rules" id="modeNote"></p>
@@ -512,12 +527,14 @@ body.net #opts .opt{cursor:default}
       </div>
       <p id="msg" role="status" aria-live="polite"></p>
       <div class="card"><ol id="board" aria-label="Scores"></ol></div>
+      <div class="card" id="expressBox" hidden><span class="label">The Night Express</span><div id="departures" aria-live="polite"></div></div>
       <div class="card" id="passBox" hidden><span class="label">Passport</span><ol id="passport" class="stamps" aria-label="Passport"></ol><p class="note" id="passNote"></p></div>
     </div>
   </div>
 </main>
 
 <!-- ============ a round ============ -->
+<div id="express" hidden><div id="expressArt"></div><button class="btn ghost small" id="expressSkip" type="button">Skip</button></div>
 <main id="round" class="screen" hidden>
   <div id="roundArt" aria-hidden="true"></div>
   <div id="roundShade" aria-hidden="true"></div>
@@ -556,11 +573,11 @@ body.net #opts .opt{cursor:default}
   <p id="endLine"></p>
   <ol id="endList"></ol>
   <div id="endLanterns" aria-label="The lanterns at the end"></div>
-  <div id="albumBox" hidden><span class="label">Your album</span><ol id="album" class="stamps" aria-label="Your album"></ol><p class="note" id="albumNote"></p></div>
+  <div id="albumBox" hidden><span class="label">Your album</span><ol id="album" class="stamps" aria-label="Your album"></ol><p class="note" id="albumNote"></p><p class="note gold" id="goldNote" hidden></p></div>
   <div id="shareBox" hidden><span class="label">Share today's dial</span><p id="shareText"></p><button class="btn small" id="shareBtn" type="button">Copy to share</button> <span class="note" id="shareNote" role="status"></span></div>
   <div class="go"><button class="btn" id="againBtn" type="button">Play again</button><button class="btn ghost" id="changeBtn" type="button">Change the setup</button></div>
 </main>
-<div id="buildTag">Build 6</div>
+<div id="buildTag">Build 8</div>
 <div id="fx" aria-hidden="true"></div>
 <div id="cutFlash" aria-hidden="true"></div>
 
@@ -571,6 +588,7 @@ body.net #opts .opt{cursor:default}
 <script src="ten-lanterns-worlds.js?v=4"></script>
 <script src="ten-lanterns-sound.js?v=1"></script>
 <script src="ten-lanterns-rounds.js?v=4"></script>
+<script src="ten-lanterns-express.js?v=2"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -759,7 +777,7 @@ function dailyPlan(date){ const rnd = rngFrom(hash('ten-lanterns:' + date));
   return { qs, spins }; }
 
 /* ---------- setup ---------- */
-let cfg = Object.assign({ mode: 'versus', length: 'standard', topic: 'gk', diff: 'mix', timed: 'timed', style: 'worlds', auto: 'auto', playOn: 'local', names: ['', '', ''], teams: ['Gold team', 'Blue team'], solo: '', group: '' }, store.get('tb-ten-lanterns-setup', {}));
+let cfg = Object.assign({ train: 'off', mode: 'versus', length: 'standard', topic: 'gk', diff: 'mix', timed: 'timed', style: 'worlds', auto: 'auto', playOn: 'local', names: ['', '', ''], teams: ['Gold team', 'Blue team'], solo: '', group: '' }, store.get('tb-ten-lanterns-setup', {}));
 cfg.diff = lev(cfg.diff); cfg.levels = (Array.isArray(cfg.levels) ? cfg.levels : []).map(lev); cfg.teamLevels = (Array.isArray(cfg.teamLevels) ? cfg.teamLevels : []).map(lev);
 const levelOf = (list, i) => list[i] || 'mix';
 const ownLevels = () => (cfg.mode === 'versus' && cfg.playOn !== 'phones') || cfg.mode === 'team';
@@ -772,6 +790,8 @@ function paintSetup(){
   const daily = cfg.mode === 'daily';
   ['lengthField', 'topicField', 'diffField', 'styleField'].forEach(id => { $(id).hidden = daily; });
   if (cfg.mode === 'tour') $('lengthField').hidden = true;   /* a tour is always the ten worlds */
+  $('trainBox').hidden = cfg.mode !== 'tour'; setSeg('train', cfg.train === 'on' ? 'on' : 'off');
+  $('trainNote').textContent = cfg.train === 'on' ? 'Ride the streamliner to a timetable: wrong answers make you late, a lit world makes up time. Pull into the last station on time for a gold stamp.' : 'No clock: take each world as it comes.';
   $('diffField').hidden = daily || ownLevels(); $('diffLabel').textContent = cfg.mode === 'coop' ? 'Difficulty for the group' : cfg.mode === 'tour' ? 'Difficulty for the travellers' : 'Difficulty';
   paintWho(); paintDaily();
 }
@@ -800,12 +820,12 @@ function paintDaily(){
   if (done && done.date === d) { note.textContent = 'You have played today\'s dial: ' + done.score + ' points. Practise it again, or come back tomorrow for a new one.'; $('beginBtn').textContent = 'Practise today\'s dial'; }
   else { note.textContent = 'Today\'s dial: ' + longDate(d) + '.'; $('beginBtn').textContent = 'Spin today\'s dial'; }
 }
-['mode', 'length', 'diff', 'timed', 'style', 'auto', 'playOn'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg[id] = b.dataset.v; saveSetup(); paintSetup(); }));
+['mode', 'length', 'diff', 'timed', 'style', 'auto', 'playOn', 'train'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg[id] = b.dataset.v; saveSetup(); paintSetup(); }));
 $('topic').addEventListener('change', () => { cfg.topic = $('topic').value; saveSetup(); paintSummary(); });
 /* everything most people leave alone, in one line; Change settings opens the full list */
 function paintSummary(){
   const daily = cfg.mode === 'daily', topic = (TOPICS.find(t => t[0] === cfg.topic) || TOPICS[0])[1];
-  const parts = daily ? ['Today\'s five spins', 'World games'] : [cfg.mode === 'tour' ? 'All ten worlds, about 20 min' : { standard: 'Standard, 20 min', long: 'Long, 40 min', evening: 'Whole evening, 90 min' }[cfg.length], topic,
+  const parts = daily ? ['Today\'s five spins', 'World games'] : [cfg.mode === 'tour' ? 'All ten worlds, about 20 min' + (cfg.train === 'on' ? ' on the Night Express' : '') : { standard: 'Standard, 20 min', long: 'Long, 40 min', evening: 'Whole evening, 90 min' }[cfg.length], topic,
     levelSummary(), cfg.style === 'simple' ? 'Simple quiz' : 'World games'];
   parts.push(cfg.timed === 'timed' ? '20 seconds to answer' : 'Relaxed answering', cfg.auto === 'tap' ? 'Tap to move on' : 'Moves on by itself');
   $('summary').textContent = parts.join(' · ');
@@ -844,7 +864,8 @@ function newGame(roster){
   const base = m === 'daily' ? 5 : m === 'tour' ? N : LENGTHS[cfg.length].spins + (m === 'coop' ? 4 : 0), n = (m === 'versus' || m === 'team') ? players.length : 1;
   S = { mode: m, length: cfg.length, topic: m === 'daily' ? 'gk' : cfg.topic, diff: m === 'daily' ? 'mix' : cfg.diff, timed: cfg.timed === 'timed', style: m === 'daily' ? 'worlds' : cfg.style, auto: cfg.auto !== 'tap',
         date: m === 'daily' ? today() : null, practice: false, players, spins: Math.ceil(base / n) * n, spin: 0, turn: 0,
-        owner: Array(N).fill(-1), visited: [], pos: 0, phase: 'spin', nudged: false, used: [], history: [], phones: !!roster };
+        owner: Array(N).fill(-1), visited: [], pos: 0, phase: 'spin', nudged: false, used: [], history: [], phones: !!roster,
+        train: m === 'tour' && cfg.train === 'on', late: 0 };
   if (m === 'daily') { const done = store.get('tb-ten-lanterns-daily', null); S.practice = !!(done && done.date === S.date); }
   startPlay(true);
 }
@@ -888,7 +909,7 @@ function startPlay(fresh){
 const spinner = () => S.players[S.mode === 'versus' || S.mode === 'team' ? S.turn : 0];
 const isLast = () => S.spin === S.spins - 1;
 const mult = () => isLast() ? 2 : 1;
-function paintAll(){ paintLanterns(); paintBoard(); paintPassport(); $('spinCount').textContent = 'Spin ' + Math.min(S.spin + 1, S.spins) + ' of ' + S.spins; $('spinCount').classList.toggle('last', isLast()); }
+function paintAll(){ paintLanterns(); paintBoard(); paintPassport(); paintExpress(); $('spinCount').textContent = 'Spin ' + Math.min(S.spin + 1, S.spins) + ' of ' + S.spins; $('spinCount').classList.toggle('last', isLast()); }
 let shown = {};
 function paintBoard(){
   const order = S.players.map((p, i) => i), board = $('board');
@@ -956,7 +977,7 @@ function showLanding(){
   $('nudgeL').textContent = 'Nudge back' + (free ? ' (free)' : ' (' + NUDGE + ' points)');
   $('nudgeR').textContent = 'Nudge on' + (free ? ' (free)' : ' (' + NUDGE + ' points)');
   $('msg').textContent = !canNudge ? '' : free ? 'Catching up: a free nudge this turn.' : afford ? 'Not keen? Nudge the dial one window, once.' : 'A nudge costs ' + NUDGE + ' points. Score some to unlock it.';
-  paintLanterns(); setTimeout(() => { if (!$('landBox').hidden) $('goBtn').focus({ preventScroll: true }); }, 50);
+  paintLanterns(); paintExpress(); setTimeout(() => { if (!$('landBox').hidden) $('goBtn').focus({ preventScroll: true }); }, 50);
 }
 function nudge(dir){
   if (busy || S.phase !== 'landed' || S.nudged || S.mode === 'daily' || S.mode === 'tour') return;
@@ -985,6 +1006,11 @@ function iris(c, open){ const far = Math.hypot(Math.max(c.x, innerWidth - c.x), 
   return $('round').animate([{ clipPath: open ? small : big }, { clipPath: open ? big : small }], { duration: open ? 1050 : 800, easing: open ? 'cubic-bezier(.65,0,.25,1)' : 'cubic-bezier(.5,0,.75,0)' }); }
 let introT = 0;
 function goIn(){
+  if (busy || S.phase !== 'landed') return;
+  if (S.train) { busy = true; return ride(S.pos).then(() => { busy = false; enterWorld(); }); }
+  enterWorld();
+}
+function enterWorld(){
   if (busy || S.phase !== 'landed') return; busy = true; S.phase = 'round';
   if (!S.visited.includes(S.pos)) S.visited.push(S.pos);
   const c = STILL ? null : lanternCircle(S.pos);
@@ -1240,6 +1266,7 @@ function answer(i){
   }
   if (i >= 0) { btns[i].classList.add('wrong', 'shake'); btns[i].disabled = true; }
   SFX.wrong(); if (R.qo.onWrong && who >= 0) R.qo.onWrong(who);
+  if (S.train) S.late += LATE_MISS;
   if (R.open) { const left = R.pool.filter(k => !R.tried.includes(k));
     if (i >= 0 && left.length) { $('rmsg').textContent = 'Not ' + R.q.opts[i] + '.'; return openBuzz(); }
     $('rmsg').textContent = (i < 0 ? 'Time\'s up.' : 'Not this time.') + ' The answer: ' + R.q.correct + '.'; return settle(false, -1, false); }
@@ -1348,6 +1375,7 @@ function endRound(res){
   } else if (taker >= 0) { head = S.mode === 'tour' ? 'Poster stamped' : before >= 0 ? 'Lit again' : 'Lantern lit'; line = (res.line || 'Done') + (bonus ? ', and ' + bonus + ' bonus points.' : '.'); }
   else { head = 'The lantern stays dark'; line = (res.line || 'Not this time') + (res.need ? ': ' + res.need + '.' : '.'); }
   if (taker >= 0 && taker !== before) SFX.light();
+  if (S.train) { if (taker >= 0) S.late = Math.max(0, S.late - MAKE_UP); line += ' ' + lateLine() + '.'; }
   S.history.push({ d: i, taker, before, kind: R.kind, got: R.got });
   $('reHead').textContent = head; $('reLine').textContent = line;
   $('roundTally').innerHTML = Object.keys(R.got).length ? Object.keys(R.got).map(k => { const p = S.players[k]; return '<li>' + symSvg(p.sym, COLOURS[p.colour]) + esc(p.name) + ': +' + R.got[k] + '</li>'; }).join('') : '<li>No points this round</li>';
@@ -1386,6 +1414,38 @@ function finale(head, line){
   T.push(setTimeout(done, 3600 + lit.length * 260));
   el.addEventListener('click', done); window.addEventListener('keydown', done, true);
 }
+/* ---------- the Night Express: the Lantern Tour to a timetable ----------
+   Each stop is due twelve minutes after the last, from 19:00. A wrong answer costs two minutes; lighting a world
+   makes up three. Between worlds the streamliner runs from one station to the next. */
+const LATE_MISS = 2, MAKE_UP = 3, EXPRESS = window.TL_EXPRESS;
+const clock = mins => { const t = 19 * 60 + mins; return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+const lateLine = () => S.late ? 'The Night Express is running ' + S.late + (S.late === 1 ? ' minute' : ' minutes') + ' late' : 'The Night Express is on time';
+function paintExpress(){
+  const on = !!S && !!S.train && !!EXPRESS; $('expressBox').hidden = !on; if (!on) return;
+  const next = S.phase === 'landed' || S.phase === 'round' ? EXPRESS.STATIONS[D[S.pos].id] : 'Spin to choose';
+  $('departures').innerHTML = '<div class="dep"><span>Next stop</span><b>' + esc(next) + '</b></div><div class="dep"><span>Due</span><b>' + clock(12 * (S.spin + 1)) + '</b></div>'
+    + '<div class="dep"><span>Stop</span><b>' + Math.min(S.spin + 1, S.spins) + ' of ' + S.spins + '</b></div><div class="dep ' + (S.late ? 'late' : 'ok') + '"><span>Status</span><b>' + (S.late ? S.late + ' min late' : 'On time') + '</b></div>';
+}
+let rideEnd = null;
+function ride(i){
+  return new Promise(done => {
+    const last = S.history.length ? D[S.history[S.history.length - 1].d].id : null, to = D[i].id;
+    const o = { due: 'DUE ' + clock(12 * (S.spin + 1)), status: S.late ? S.late + ' MIN LATE' : 'ON TIME', late: S.late,
+      poster: '<defs>' + ART.defs('x') + '</defs>' + ART.mini(to, 'x') };
+    $('expressArt').innerHTML = EXPRESS.scene(last, to, o); $('express').hidden = false; ambientStop();
+    const svg = $('expressArt').querySelector('svg');
+    let t1 = 0, t2 = 0, finished = false;
+    const end = () => { if (finished) return; finished = true; clearTimeout(t1); clearTimeout(t2); rideEnd = null; $('express').hidden = true; $('expressArt').innerHTML = ''; done(); };
+    rideEnd = end;
+    if (STILL) { t1 = setTimeout(end, 1800); }
+    else { void svg.getBoundingClientRect(); svg.classList.add('run'); SFX.whoosh(); t2 = setTimeout(() => SFX.land(), 3700); t1 = setTimeout(end, EXPRESS.RUN_MS + 200); }
+    setTimeout(() => { if (!finished) $('expressSkip').focus({ preventScroll: true }); }, 40);
+  });
+}
+$('expressSkip').addEventListener('click', e => { e.stopPropagation(); if (rideEnd) rideEnd(); });
+$('express').addEventListener('click', () => { if (rideEnd) rideEnd(); });
+document.addEventListener('keydown', e => { if (rideEnd && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); rideEnd(); } });
+
 /* ---------- the Lantern Tour: a passport for tonight, an album kept on this device ---------- */
 const ALBUM = 'tb-ten-lanterns-album';
 const litIds = () => D.filter((d, i) => S.owner[i] >= 0).map(d => d.id);
@@ -1399,11 +1459,11 @@ function stamps(pre, lit, seen, fresh){
         : '<circle r="46" fill="' + (was ? 'rgba(27,36,64,.14)' : 'none') + '" stroke="#1b2440" stroke-width="3" stroke-dasharray="5 6" opacity=".55"/><text y="11" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-weight="600" font-size="30" fill="#1b2440" opacity="' + (was ? '.35' : '.55') + '">' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][i] + '</text>')
       + '</svg><span class="vh">' + esc(d.name) + (on ? ': stamped' : was ? ': missed' : ': not yet') + '</span></li>'; }).join(''); }
 function paintPassport(){
-  const tour = !!S && S.mode === 'tour'; $('passBox').hidden = !tour; if (!tour) return;
+  const tour = !!S && S.mode === 'tour'; $('passBox').hidden = !tour; const boardCard = $('board').parentElement; if (boardCard) boardCard.hidden = tour; if (!tour) return;
   const lit = litIds(), seen = S.history.map(h => D[h.d].id);
   $('passport').innerHTML = stamps('p', lit, seen);
   $('passport').setAttribute('aria-label', 'Passport: ' + lit.length + ' of ' + N + ' posters stamped');
-  $('passNote').textContent = lit.length + ' of ' + N + ' posters stamped';
+  const pts = S.players[0].pts; $('passNote').textContent = lit.length + ' of ' + N + ' posters stamped · ' + pts + (pts === 1 ? ' point' : ' points');
 }
 function finish(){
   S.phase = 'over'; store.del(SAVE); if (STILL) SFX.end(); show('end'); if (S.phones) netFinish();
@@ -1421,10 +1481,12 @@ function finish(){
     const lit = S.owner.filter(o => o >= 0).length, pts = P[0].pts;
     if (S.mode === 'tour') { const album = store.get(ALBUM, { posters: [], tours: 0 }), had = Array.isArray(album.posters) ? album.posters.filter(id => D.some(d => d.id === id)) : [];
       const got = litIds(), fresh = got.filter(id => !had.includes(id)), all = D.map(d => d.id).filter(id => had.includes(id) || got.includes(id)), tours = (album.tours || 0) + 1;
-      store.set(ALBUM, { posters: all, tours });
+      store.set(ALBUM, { posters: all, tours, gold: (album.gold || 0) + (S.train && S.late === 0 ? 1 : 0) });
       head = lit === N ? 'The full tour: all ten posters' : lit + ' of ' + N + ' posters stamped';
-      line = pts + ' points. ' + (fresh.length ? 'New in your album: ' + fresh.map(id => D.find(d => d.id === id).name).join(', ') + '.' : 'No new posters for the album this time.');
+      const onTime = S.train && S.late === 0, gold = (album.gold || 0) + (onTime ? 1 : 0);
+      line = pts + ' points. ' + (S.train ? (onTime ? 'The Night Express pulled in on time: a gold stamp for your album. ' : 'The Night Express pulled in ' + S.late + ' minutes late. ') : '') + (fresh.length ? 'New in your album: ' + fresh.map(id => D.find(d => d.id === id).name).join(', ') + '.' : 'No new posters for the album this time.');
       $('album').innerHTML = stamps('a', all, [], fresh);
+      $('goldNote').hidden = !gold; $('goldNote').textContent = gold === 1 ? '1 gold stamp for arriving on time.' : gold + ' gold stamps for arriving on time.';
       $('albumNote').textContent = all.length === N ? 'The full set: every poster collected, over ' + tours + (tours === 1 ? ' tour.' : ' tours.') : all.length + ' of ' + N + ' posters collected over ' + tours + (tours === 1 ? ' tour' : ' tours') + '. Take another tour to fill the gaps.'; }
     else if (S.mode === 'coop') { const won = lit === N; head = won ? 'Every lantern lit' : lit + ' of ' + N + ' lanterns lit'; line = won ? 'With ' + (S.spins - S.spin) + ' spins to spare.' : 'The night ran out. Ten lights the whole dial.'; }
     else { head = pts + ' points'; const key = 'tb-ten-lanterns-best-' + (S.mode === 'daily' ? 'daily' : S.length), best = store.get(key, 0);
