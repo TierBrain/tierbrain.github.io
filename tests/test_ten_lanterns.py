@@ -424,7 +424,7 @@ class TenLanternsBrowserTests(unittest.TestCase):
         pg = self.open()
         pg.evaluate("localStorage.setItem('tb-ten-lanterns-album', JSON.stringify({ posters: ['rome', 'zzz'], tours: 2 }))")
         pg.click('#mode button[data-v="tour"]')
-        self.assertTrue(pg.inner_text('#summary').startswith('All ten worlds, about 20 min'))
+        self.assertTrue(pg.inner_text('#summary').startswith('All ten worlds, about 15 min'))
         pg.click('#setBtn')
         self.assertTrue(pg.locator('#lengthField').is_hidden())
         pg.click('#style button[data-v="simple"]'); pg.click('#auto button[data-v="tap"]'); pg.click('#timed button[data-v="relaxed"]')
