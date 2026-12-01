@@ -25,7 +25,7 @@ OVERRIDES = {
     "full-circuit.html": ("Full Circuit: explore a house, wake a machine | TierBrain",
                           "Explore a strange house, win the parts of a dormant machine, and bring it to life. Play alone or as a team on the big screen. Free, no sign-up."),
     "show-gen.html": ("The Big Quiz: a live game show for two teams | TierBrain",
-                      "A full game show with an animated host: Rapid-Fire, Fill the Gap, Five Clues and a Buzzer finale. One big screen hosts, and everyone plays on their phones."),
+                      "A full game show with an animated host: Rapid-Fire, Gaps and Riddles, Five Clues and a Buzzer finale. One big screen hosts, and everyone plays on their phones."),
     "wheel.html": ("Smudged: a message-in-a-bottle word puzzle | TierBrain",
                    "A message in a bottle, smudged by the sea. Spin the helm, answer to earn letters, and read the message before your ship sinks."),
     "daily.html": ("Daily Ascent: a daily quiz ladder | TierBrain",
