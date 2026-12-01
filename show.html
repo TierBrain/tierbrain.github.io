@@ -140,11 +140,12 @@
   body.compact .roster{display:none;}
   body.compact .team{min-height:0;}
   body.compact .boards{gap:clamp(10px,1.4vw,18px);}
-  #opsToggle{display:none; position:fixed; bottom:16px; right:16px; z-index:30; width:42px; height:42px; border-radius:50%;
+  #opsToggle{display:none; position:fixed; top:14px; right:14px; z-index:30; width:42px; height:42px; border-radius:50%;
     border:1px solid var(--board-line); background:rgba(20,24,52,.85); color:var(--ink-dim); font-size:19px; cursor:pointer; line-height:1;}
   #opsToggle:hover{color:var(--ink); background:rgba(20,24,52,.95);}
   body.playing #opsToggle{display:inline-flex; align-items:center; justify-content:center;}
   body.playing .ops{display:none;}
+  body.playing .status{margin-right:48px;}   /* room for the gear beside the live status */
   body.playing.ops-open .ops{display:flex;}
 
   /* question panel */
@@ -397,6 +398,10 @@
   .qtext .blank{border-bottom-color:var(--red); color:var(--red);}
   .qtext .blank.filled{border-bottom-color:#2a7550; color:#2a7550;}
   .answered{color:var(--inkm);} .answered b{color:var(--inkd);}
+  /* between rounds on the parchment: dark ink, a red button */
+  #qPanel .breaknext .btn{background:var(--red); color:#fbf1e2!important; border-color:var(--red)!important;}
+  #qPanel .breaknext .btn:hover{background:#8f3526;}
+  #qPanel .breaknext .cd{color:var(--inkm);} #qPanel .breaknext .cd b{color:var(--inkd);}
 
   /* answers are bookmarks: paper slips with a coloured ribbon */
   .opt{background:rgba(255,252,244,.72); border:1px solid rgba(122,42,31,.18); color:var(--inkd); border-radius:6px 12px 12px 6px; box-shadow:0 2px 0 rgba(90,60,30,.15);}
@@ -476,6 +481,18 @@
   }
   @media (max-width:900px){ .host{height:38vh;} }
   @media (prefers-reduced-motion:reduce){ .timerbar .fill::after{animation:none;} }
+  /* between rounds: a clear next step on the stage itself, counting down */
+  .breaknext{display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:6px;}
+  .breaknext .btn{font-size:clamp(16px,1.6vw,20px); padding:12px 22px;}
+  .breaknext .cd{color:var(--ink-dim); font-weight:800; font-size:clamp(14px,1.5vw,19px);}
+  .breaknext .cd b{color:var(--ink);}
+  /* asking before a new room: on the page, not a browser pop-up */
+  #sure{position:fixed; inset:0; z-index:95; display:grid; place-items:center; padding:20px; background:rgba(12,6,5,.72);}
+  #sure[hidden]{display:none;}
+  #sure .box{width:min(460px,100%); background:#2a1a17; color:var(--ink); border:1px solid var(--board-line); border-radius:16px; padding:24px; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.55);}
+  #sure h2{font-family:'Fraunces',serif; font-size:26px; margin:0 0 8px;}
+  #sure p{margin:0 0 18px; color:var(--ink-dim); font-weight:700; line-height:1.45;}
+  #sure .go{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
@@ -495,6 +512,7 @@
   </div>
 
   <div class="banner" id="banner"></div>
+  <div id="sure" hidden role="dialog" aria-modal="true" aria-labelledby="sureHead"><div class="box"><h2 id="sureHead">Start a brand-new room?</h2><p id="sureText">Players in the current room will need to rejoin with the new code.</p><div class="go"><button class="btn" id="sureNo" type="button">Keep this room</button><button class="btn warn" id="sureYes" type="button">New room</button></div></div></div>
 
   <div class="stage">
     <div class="host">
@@ -608,7 +626,7 @@
   <div class="ops">
     <span class="admin"><label for="roundPick">Play</label><select id="roundPick"></select></span>
     <span class="admin"><label for="themePick">Theme</label><select id="themePick"></select></span>
-    <label class="admin livetog"><input type="checkbox" id="liveToggle"> Living-room</label>
+    <label class="admin livetog" title="Show each question and its clues on the players’ phones as well as the big screen"><input type="checkbox" id="liveToggle"> Questions on phones</label>
     <label class="admin livetog"><input type="checkbox" id="cutsToggle" checked> Cutscenes</label>
     <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
     <span class="admin hostpick"><span>Host</span><span data-host-picker></span></span>
@@ -621,7 +639,7 @@
     <button class="btn go-btn hide" id="closingBtn">Closing word ▸</button>
     <button class="btn" id="copyBtn">Copy join link</button>
     <button class="btn warn" id="newBtn">New room</button>
-    <span class="hint">The show runs itself once it starts, this desk is just here if you need it.</span>
+    <span class="hint">The show runs itself once it starts, rounds included. This desk is just here if you need it.</span>
   </div>
 </div>
 <button id="opsToggle" title="Show controls">⚙</button>
@@ -705,27 +723,42 @@ async function poll(){
     const players=await access.members(room.code);
     if(request!==pollRequest)return;pollFailures=0;
     renderBoards(players||[]);
-    if(!hostIssue){setStatus('Live · room '+room.code, true);hideBanner();}
+    if(!hostIssue){setStatus('Live · room '+room.code, true);if(Date.now()>noteUntil)hideBanner();}
   }catch(e){if(request!==pollRequest)return;setStatus('Reconnecting…',false);pollFailures++;if(!hostIssue&&(pollFailures>=3||e.status===401||e.status===403)){const b=$('banner');b.textContent=access.message(e)+' Reload this page if the connection does not return.';b.classList.add('show');}}
 }
 
+let staleRoom=false, noteUntil=0;   /* a short note (such as a replaced room) stays up for a few polls */
 async function start(){
   setStatus('Connecting…', false);
   try{
-    let r=await resumeRoom();
+    let r=null;
+    try{ r=await resumeRoom(); }
+    catch(e){ if(!(e&&(e.code==='42501'||e.status===403)))throw e;
+      /* the saved room has expired or belongs to another browser: start afresh rather than stall */
+      access.forgetHost(); room=null; r=null; staleRoom=true; }
     if(!r) r=await createRoom();
+    if(staleRoom){ staleRoom=false; noteUntil=Date.now()+12000; showBanner('Your last room had expired, so here is a new one. Players join with the code above.'); }
     renderCode(room.code);
     await poll();
     clearInterval(polling); polling=setInterval(poll, 1500);
   }catch(e){setStatus('Not connected',false);const b=$('banner');b.textContent=access.message(e)+' Reload this page to retry, or choose New room to start again.';b.classList.add('show');}
 }
 
-$('newBtn').addEventListener('click', async ()=>{
-  if(!canOpenNewRoom()){showBanner('Please finish the current update before opening a new room.');return;}
-  if(!confirm('Start a brand-new room? Players in the current room will need to rejoin with the new code.')) return;
+async function openNewRoom(){
   access.forgetHost();room=null;
-  try{ await createRoom(); renderCode(room.code); await poll(); }catch(e){}
+  try{ await createRoom(); renderCode(room.code); hideBanner(); await poll(); clearInterval(polling); polling=setInterval(poll, 1500); }
+  catch(e){ setStatus('Not connected',false); const b=$('banner'); b.textContent='A new room could not be opened. '+access.message(e)+' Reload this page to try again.'; b.classList.add('show'); }
+}
+let sureBack=null;
+function closeSure(go){ $('sure').hidden=true; if(go) openNewRoom(); else if(sureBack&&sureBack.focus) sureBack.focus(); }
+$('newBtn').addEventListener('click', ()=>{
+  if(!canOpenNewRoom()){showBanner('Please finish the current update before opening a new room.');return;}
+  if(!room){ openNewRoom(); return; }   /* nothing to lose: no need to ask */
+  sureBack=document.activeElement; $('sure').hidden=false; $('sureNo').focus();
 });
+$('sureNo').addEventListener('click', ()=>closeSure(false)); $('sureYes').addEventListener('click', ()=>closeSure(true));
+$('sure').addEventListener('click', e=>{ if(e.target===$('sure')) closeSure(false); });
+document.addEventListener('keydown', e=>{ if(!$('sure').hidden&&e.key==='Escape'){ e.preventDefault(); closeSure(false); } });
 $('copyBtn').addEventListener('click', ()=>{
   const base=location.href.replace(/show\.html.*$/,'').replace(/\/$/,'');
   const url=(base||'https://tierbrain.co')+'/play.html?c='+(room?room.code:'');
@@ -1331,7 +1364,9 @@ function versionedRefs(){
       clearTimeout(hostSay._t); hostSay._t=setTimeout(function(){ b.classList.add('hide'); }, 2600); }
     if(mood) SFX.voice(mood); }
 
-  const INTRO=5200, REVEAL=4600;
+  const INTRO=5200, REVEAL=6000, ROUND_BREAK=15000;   /* the scores stay up for 15 seconds, then the next round starts by itself */
+  /* the rules stay up for at least 5.2 seconds, longer for the wordier rounds (about 0.18 s a word) */
+  function rulesTime(rules){ return Math.max(INTRO, Math.round(String(rules||'').split(/\s+/).length*180)); }
   const POOL=['rapidfire','verse','fiveclues'];   /* middle-round pool */
   const FINALE='buzzer';              /* buzzer is the pinned finale */
   let SHOW_ORDER=[];
@@ -1340,7 +1375,7 @@ function versionedRefs(){
   let QPR=parseInt(localStorage.getItem(QPR_KEY),10)||8;
   let PICK=localStorage.getItem(PICK_KEY)||'random';
   let THEME=localStorage.getItem(THEME_KEY)||'all';
-  const LIVE_KEY='cv_live'; let LIVE=localStorage.getItem(LIVE_KEY)==='1'; const REF_PROMPT='Which reference is this?';
+  const LIVE_KEY='cv_live'; let LIVE=localStorage.getItem(LIVE_KEY)!=='0';   /* questions on phones: on unless the host turns it off */ const REF_PROMPT='Which reference is this?';
   function liveState(q){ if(!q) return {live:LIVE}; var o={live:LIVE, qkind:q.kind}; if(q.kind==='verse-blank'){ o.qtext=q.text; o.prompt='Fill in the missing word'; } else if(q.kind==='verse-ref'){ o.qtext=q.text; o.prompt=REF_PROMPT; } else { o.qtext=q.q; } return o; }
   const THEME_NAMES={all:'All topics', christmas:'Christmas', easter:'Easter'};
 
@@ -1425,7 +1460,7 @@ function applyTeamNames(){
   const RMETA={ rapidfire:{title:'Rapid-Fire', win:8000, build:buildRapid, intro:'Welcome, everyone! First up: Rapid-Fire.', rules:'Everyone answers every question. Four choices, one right, tap fast, because quicker correct answers score bonus points!'},
                 verse:{title:'Chapter & Verse', win:20000, build:buildVerse, intro:'Round 2, Chapter & Verse.', rules:'A Bible verse appears on the screen. Either fill in the missing word, or name its reference. Four choices, pick the right one.'},
                 buzzer:{title:'The Buzzer', win:10000, build:buildBuzzer, intro:'Final round: The Buzzer!', rules:'When the buzzers open, hit BUZZ! The first in each team gets to answer. Get it wrong and your team\u2019s buzzer reopens for everyone else. The two teams race separately.'},
-                fiveclues:{title:'Five Clues', win:6500, build:buildClues, intro:'Five Clues!', rules:'Clues appear one at a time. Lock in your guess whenever you\u2019re sure, the earlier you\u2019re right, the more points you score (5 down to 1).'} };
+                fiveclues:{title:'Five Clues', win:6500, build:buildClues, intro:'Five Clues!', rules:'Clues appear one at a time. Lock in when you\u2019re sure: 5 points on the first clue, one less with each new clue. Early clues can fit more than one answer.'} };
   const G={phase:'lobby', ptr:-1, type:null, win:15000, label:'', qi:0, questions:[], curId:'', deadline:0, introUntil:0, revealUntil:0, paused:false, scored:false, lastAnsPoll:0};
 
   function rng(seed){ let s=(seed>>>0)||1; s=(s^0x9e3779b9)>>>0; s=(Math.imul(s^(s>>>16),0x45d9f3b))>>>0; s=(Math.imul(s^(s>>>15),0x119de1f3))>>>0;
@@ -1478,7 +1513,7 @@ function applyTeamNames(){
       const k=document.createElement('span'); k.className='k'; k.style.background=m.c; k.textContent=m.k;
       const t=document.createElement('span'); t.className='t'; t.textContent=opt;
       d.appendChild(k); d.appendChild(t); box.appendChild(d); });
-    $('ansCount').textContent='0'; const f=$('timerFill'); f.style.width='100%'; f.classList.remove('low');
+    $('ansCount').textContent='0'; showAnswered(true); const f=$('timerFill'); f.style.width='100%'; f.classList.remove('low');
   }
   function renderReveal(q){ const cards=$('opts').children;
     for(let i=0;i<cards.length;i++){ cards[i].classList.add(i===q.correct?'correct':'dim'); }
@@ -1505,10 +1540,12 @@ function applyTeamNames(){
     G.gameSeed=(Math.random()*4294967296)>>>0; G.usedTags=new Set(); SHOW_ORDER=buildShowOrder((room.seed|0)||1); /* the order the lobby announced */ G.ptr=0; document.body.classList.add('playing'); SFX.on(); SFX.theme(); hostSay(pick(QUIPS.welcome),'delight'); startRoundByPtr(); }
   function startRoundByPtr(){ const type=SHOW_ORDER[G.ptr], meta=RMETA[type];
     G.type=type; G.win=meta.win; if(!G.usedTags) G.usedTags=new Set(); G.questions=meta.build(((G.gameSeed||(room.seed|0))+G.ptr*7)>>>0, QPR, THEME, G.usedTags); G.questions.forEach(function(q){ if(q.tag) G.usedTags.add(q.tag); }); G.qi=0;
-    G.label='Round '+(G.ptr+1)+' \u00b7 '+meta.title; G.phase='round_intro'; G.introUntil=Date.now()+INTRO; if(G.ptr>0){ SFX.sting(); hostSay(pick(QUIPS.round),'huh'); if(window.CVStudy) CVStudy.roundBreak(meta.title, G.ptr); }
+    G.label='Round '+(G.ptr+1)+' \u00b7 '+meta.title; G.phase='round_intro'; G.introUntil=Date.now()+rulesTime(meta.rules);
+    /* the round's cutscene covers the stage, so the rules' reading time starts once it ends (and at worst 12 seconds later) */
+    if(G.ptr>0){ SFX.sting(); hostSay(pick(QUIPS.round),'huh'); if(window.CVStudy){ const ptr=G.ptr; G.introUntil=Date.now()+12000+rulesTime(meta.rules); CVStudy.roundBreak(meta.title, ptr, function(){ if(G.ptr===ptr&&G.phase==='round_intro') G.introUntil=Date.now()+rulesTime(meta.rules); }); } }
     showPanel('q'); $('rLabel').textContent=G.label; $('qNum').textContent='';
     $('qPrompt').textContent=(G.ptr===0? lineupSentence(SHOW_ORDER) : 'How this round works');
-    $('qText').classList.remove('verse'); $('qText').textContent=meta.rules; $('opts').innerHTML=''; $('timerFill').style.width='100%';
+    $('qText').classList.remove('verse'); $('qText').textContent=meta.rules; $('opts').innerHTML=''; $('timerFill').style.width='100%'; showAnswered(false);
     if(window.HOST) window.HOST.set('welcome');
     $('startShow').classList.add('hide'); $('nextRoundBtn').classList.add('hide');
     $('pauseBtn').classList.remove('hide'); $('skipBtn').classList.remove('hide');
@@ -1536,7 +1573,19 @@ function applyTeamNames(){
     $('pauseBtn').classList.add('hide'); $('skipBtn').classList.add('hide');
     $('qText').textContent='Round '+(G.ptr+1)+' complete! Scores on the boards below.';
     const nb=$('nextRoundBtn'); nb.textContent='Next: Round '+(G.ptr+2)+': '+RMETA[SHOW_ORDER[G.ptr+1]].title+' \u25b8'; nb.classList.remove('hide');
+    armBreak();
     setRoom({phase:'round_scores', q_id:'', state:{round:G.label+' complete'}}); poll(); }
+  /* between rounds: a countdown and a start-now button on the stage, so nobody has to find the desk */
+  function armBreak(){ G.nextAt=Date.now()+ROUND_BREAK; const box=$('opts'); box.innerHTML=''; showAnswered(false);
+    const w=document.createElement('div'); w.className='breaknext';
+    const go=document.createElement('button'); go.type='button'; go.className='btn go-btn'; go.id='breakGo'; go.textContent='Start Round '+(G.ptr+2)+': '+RMETA[SHOW_ORDER[G.ptr+1]].title+' now \u25b8';
+    go.addEventListener('click', goNextRound);
+    const cd=document.createElement('div'); cd.className='cd'; cd.id='breakCount';
+    w.appendChild(go); w.appendChild(cd); box.appendChild(w); renderBreak(Date.now()); }
+  function showAnswered(on){ const a=$('ansCount'); if(a&&a.parentElement) a.parentElement.style.visibility=on?'':'hidden'; }
+  function renderBreak(now){ const cd=$('breakCount'); if(!cd||!G.nextAt) return; const secs=Math.max(0,Math.ceil((G.nextAt-now)/1000));
+    cd.innerHTML='Round '+(G.ptr+2)+' starts in <b>'+secs+'</b>\u2026'; }
+  function goNextRound(){ if(access.busy()||G.phase!=='round_scores')return; G.nextAt=0; G.ptr++; startRoundByPtr(); }
   const CLOSERS={   /* each closing verse in both versions; showClosing() uses the host's choice */
     all:[
       {ref:"Numbers 6:24-26", KJV:"The LORD bless thee, and keep thee: The LORD make his face shine upon thee, and be gracious unto thee: The LORD lift up his countenance upon thee, and give thee peace.", NIV:"The LORD bless you and keep you; the LORD make his face shine on you and be gracious to you; the LORD turn his face toward you and give you peace."},
@@ -1551,7 +1600,7 @@ function applyTeamNames(){
       {ref:"1 Corinthians 15:57", KJV:"But thanks be to God, which giveth us the victory through our Lord Jesus Christ.", NIV:"But thanks be to God! He gives us the victory through our Lord Jesus Christ."}
     ]
   };
-  const CLOSE_LINES=['Thank you for playing, go in peace.','Until next time, God bless you all!','Well played, everyone, see you soon!'];
+  const CLOSE_LINES=['Until next time, God bless you all!','Give yourselves a round of applause!','What a game, well played, everyone!'];   /* the host’s line, kept different from the closing footer */
   function showClosing(){ if(G.starting||G.finalizing||access.busy())return;G.phase='closing'; showPanel('closing');
     const pool=CLOSERS[THEME]||CLOSERS.all; const c=pool[Math.floor(Math.random()*pool.length)]; const v={ref:c.ref, text:c[BIBLE_VERSION]||c.KJV};
     if($('closeText')) $('closeText').textContent='\u201c'+v.text+'\u201d';
@@ -1677,7 +1726,7 @@ function applyTeamNames(){
     return pickDistinct(list, used, n, tf).map(o=>{ const opts=shuf([o.correct].concat(o.wrong),r); return {kind:'buzz', q:o.q, opts, correct:opts.indexOf(o.correct), tag:tf(o)}; }); }
 
 
-  const BUZZ_ARM=3000, BUZZ_WINDOW=700, BUZZ_ANSWER=10000, BUZZ_REVEAL=4600, BUZZ_OPEN_MAX=20000;
+  const BUZZ_ARM=3000, BUZZ_WINDOW=700, BUZZ_ANSWER=10000, BUZZ_REVEAL=6000, BUZZ_OPEN_MAX=20000;
   let bzActx=null;
   function stageAudio(){ if(!bzActx){ try{ bzActx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return bzActx; }
   function playStageBuzz(){ SFX.buzz(); }
@@ -1862,11 +1911,11 @@ function applyTeamNames(){
     const list=(theme&&theme!=='all')? shuf(THEMED.clues.filter(x=>x.th===theme),r).concat(shuf(CLUES_BANK.slice(),r)) : shuf(CLUES_BANK.slice(),r);
     return pickDistinct(list, used, n, tf).map(function(o){ const opts=shuf([o.answer].concat(o.wrong),r); return {kind:'clues', cat:o.cat, clues:o.clues, answer:o.answer, opts:opts, correct:opts.indexOf(o.answer), tag:tf(o)}; }); }
 
-  const CLUE_TIME=6500, CLUES_REVEAL=5000;
+  const CLUE_TIME=6500, CLUES_REVEAL=6000;   /* reveals stay up long enough for every phone to show the answer */
   function awardN(id,n){return access.award(G.curId,id,n);}
   function startCluesQuestion(){ const q=G.questions[G.qi]; G.curId=access.questionKey('p'+G.ptr+'q'+G.qi); const now=Date.now();
     G.fc={ phase:'clue', clueIdx:0, clueTimes:[now], clueDeadline:now+CLUE_TIME, revealUntil:0, scored:false, lastPoll:0, answered:0, playerCount:0 };
-    G.phase='fc'; showPanel('fc'); setCompact(true); renderCluesStage(); if(window.HOST) window.HOST.set('ask'); writeCluesRoom(); }
+    G.phase='fc'; showPanel('fc'); setCompact(true); if($('fcAns')) $('fcAns').textContent='0'; renderCluesStage(); if(window.HOST) window.HOST.set('ask'); writeCluesRoom(); }
   function writeCluesRoom(){ const fc=G.fc; const q=G.questions[G.qi]; return setRoom({phase:'fiveclues', q_id:G.curId, q_index:G.qi,
     state:{ round:G.label, qnum:G.qi+1, qtotal:G.questions.length,
       fc:{ phase:fc.phase, opts:q.opts, clueIdx:fc.clueIdx, pointsNow:5-fc.clueIdx, correct:(fc.phase==='reveal'?q.correct:null), live:LIVE, cat:q.cat, clues:(q.clues||[]).slice(0,fc.clueIdx+1) } } }); }
@@ -1896,7 +1945,7 @@ function applyTeamNames(){
     const cl=$('fcClues'); if(cl){ cl.innerHTML=''; for(let i=0;i<=fc.clueIdx;i++){ const d=document.createElement('div'); d.className='clue';
       const n=document.createElement('span'); n.className='clueno'; n.textContent=(i+1); const t=document.createElement('span'); t.className='cluetx'; t.textContent=q.clues[i];
       d.appendChild(n); d.appendChild(t); cl.appendChild(d); } }
-    const pts=5-fc.clueIdx; if($('fcPts')) $('fcPts').textContent = (fc.phase==='reveal') ? ('The answer: '+q.answer) : ('Answer now for '+pts+' point'+(pts>1?'s':'')+'!');
+    const pts=5-fc.clueIdx; if($('fcPts')) $('fcPts').textContent = (fc.phase==='reveal') ? ('The answer: '+q.answer) : ('Answer now for '+pts+' point'+(pts>1?'s':'')+(pts>1?', one less with each new clue':', the last chance')+'!');
     const box=$('fcOpts'); if(box){ box.innerHTML='';
       q.opts.forEach(function(opt,i){ const m=OPTMETA[i]; const d=document.createElement('div'); d.className='opt'+(fc.phase==='reveal'?(i===q.correct?' correct':' dim'):'');
         const k=document.createElement('span'); k.className='k'; k.style.background=m.c; k.textContent=m.k; const t=document.createElement('span'); t.className='t'; t.textContent=opt;
@@ -1904,12 +1953,13 @@ function applyTeamNames(){
   function renderCluesTimer(now){ const fc=G.fc; const bar=$('fcBar'); if(!bar||!fc) return; const frac=Math.max(0,Math.min(1,(fc.clueDeadline-now)/CLUE_TIME)); bar.style.width=(frac*100).toFixed(1)+'%'; }
 
   function gameTick(){ const now=Date.now();
-    if(G.paused||access.busy()||(G.phase==='bz'&&G.buzz&&(G.buzz.resolving||G.buzz.closing))){ if(G.phase==='question') G.deadline+=250; if(G.phase==='round_intro') G.introUntil+=250; if(G.phase==='reveal') G.revealUntil+=250;
+    if(G.paused||access.busy()||(G.phase==='bz'&&G.buzz&&(G.buzz.resolving||G.buzz.closing))){ if(G.phase==='question') G.deadline+=250; if(G.phase==='round_intro') G.introUntil+=250; if(G.phase==='reveal') G.revealUntil+=250; if(G.phase==='round_scores'&&G.nextAt) G.nextAt+=250;
       if(G.phase==='bz'&&G.buzz){ const b=G.buzz; b.armAt+=250; if(b.revealUntil) b.revealUntil+=250; if(b.lanes.youth.adl) b.lanes.youth.adl+=250; if(b.lanes.adult.adl) b.lanes.adult.adl+=250; }
       if(G.phase==='fc'&&G.fc){ G.fc.clueDeadline+=250; if(G.fc.revealUntil) G.fc.revealUntil+=250; } return; }
     if(G.phase==='round_intro'){ if(now>=G.introUntil){ if(G.type==='buzzer') startBuzzerQuestion(); else if(G.type==='fiveclues') startCluesQuestion(); else presentQuestion(); } }
     else if(G.phase==='question'){ renderTimer(now); pollAnsCount(); if(now>=G.deadline) closeQuestion(); }
     else if(G.phase==='reveal'){ if(now>=G.revealUntil) nextQuestion(); }
+    else if(G.phase==='round_scores'&&G.nextAt){ if(now>=G.nextAt) goNextRound(); else renderBreak(now); }
     else if(G.phase==='bz'){ buzzerTick(); }
     else if(G.phase==='fc'){ cluesTick(); } }
   setInterval(gameTick, 250);
@@ -2099,7 +2149,7 @@ $('startShow').addEventListener('click', function(){ if(!room){ alert('Still con
     if(qpB) qpB.addEventListener('click', function(){ QPR+=1; updateAdminUI(); }); }
   populatePick(); populateTheme(); updateAdminUI();
   { const lt=$('liveToggle'); if(lt){ lt.checked=LIVE; lt.addEventListener('change', function(){ LIVE=lt.checked; localStorage.setItem(LIVE_KEY, LIVE?'1':'0'); }); } }
-  $('nextRoundBtn').addEventListener('click', function(){if(access.busy())return;G.ptr++;startRoundByPtr();});
+  $('nextRoundBtn').addEventListener('click', goNextRound);
   $('pauseBtn').addEventListener('click', function(){ G.paused=!G.paused; $('pauseBtn').textContent=G.paused?'Resume':'Pause'; });
   $('skipBtn').addEventListener('click', function(){if(access.busy()||(G.buzz&&G.buzz.resolving))return;if(G.phase==='question') closeQuestion(); else if(G.phase==='reveal') nextQuestion(); else if(G.phase==='round_intro'){ if(G.type==='buzzer') startBuzzerQuestion(); else if(G.type==='fiveclues') startCluesQuestion(); else presentQuestion(); } else if(G.phase==='bz'){ if(G.buzz&&G.buzz.phase==='reveal') nextBuzzerQuestion(); else buzzerReveal(); } else if(G.phase==='fc'){ if(G.fc&&G.fc.phase==='reveal') nextCluesQuestion(); else closeClues(); } });
   const _waitRoom=setInterval(function(){
@@ -2170,7 +2220,7 @@ $('startShow').addEventListener('click', function(){ if(!room){ alert('Still con
     TBScenes.play(st, 'verse', kind, Object.assign({ person:host, onEnd:function(){ if(st.parentNode) st.parentNode.removeChild(st); if(done) done(); } }, opts || {}));
   }
   window.CVStudy = {
-    roundBreak: function(title, ptr){ playScene('break', { round:'Chapter ' + (ptr + 1), name:title }); }
+    roundBreak: function(title, ptr, done){ playScene('break', { round:'Chapter ' + (ptr + 1), name:title }, done); }
   };
 
   document.addEventListener('DOMContentLoaded', function(){
