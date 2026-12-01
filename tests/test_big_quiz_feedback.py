@@ -58,7 +58,7 @@ class BigQuizFeedbackFiles(unittest.TestCase):
         host = text('show-gen.html')
         self.assertIn("verse:{title:'Gaps and Riddles'", host)
         self.assertNotIn('Fill the Gap', host)
-        self.assertIn('right on the first clue scores 5, and each new clue knocks a point off', host)
+        self.assertIn('5 points on the first clue, one less with each new clue. Early clues can fit more than one answer.', host)
         self.assertIn("if($('fcAns')) $('fcAns').textContent='0';", host)
         closers = re.findall(r"text:'([^']*)'\}", host[host.index('const CLOSERS={'):host.index('const CLOSE_LINES')])
         lines = re.findall(r"'([^']*)'", host[host.index('const CLOSE_LINES=['):].split('];', 1)[0])
@@ -69,6 +69,13 @@ class BigQuizFeedbackFiles(unittest.TestCase):
         for line in lines:
             self.assertNotIn(line, closers)
             self.assertNotIn('see you next time', line.lower())
+
+    def test_the_rules_get_their_full_reading_time_after_the_cutscene(self):
+        host = text('show-gen.html')
+        self.assertIn("function rulesTime(rules){ return Math.max(INTRO, Math.round(String(rules||'').split(/\\s+/).length*180)); }", host)
+        self.assertIn("BQStage.roundBreak(meta.title, ptr, function(){ if(G.ptr===ptr&&G.phase==='round_intro') G.introUntil=Date.now()+rulesTime(meta.rules); });", host)
+        self.assertIn("roundBreak: function(title, ptr, done){ playScene('break', { round:'Round ' + (ptr + 1), name:title }, done); }", host)
+        self.assertIn('#opsToggle{display:none; position:fixed; top:14px; right:14px;', host)
 
     def test_loose_questions(self):
         host, q = text('show-gen.html'), text('questions.js')
@@ -232,6 +239,23 @@ class BigQuizFeedbackBrowser(unittest.TestCase):
         h.evaluate("G.nextAt=Date.now()+400")
         h.wait_for_function("G.phase==='round_intro'&&G.type==='verse'", timeout=5000)
         self.assertEqual(h.evaluate("G.nextAt"), 0)
+
+    def test_round_rules_stay_up_after_the_cutscene(self):
+        h = self.host(HOST_INIT.replace("localStorage.setItem('tb-cutscenes-quiz','0');", "localStorage.setItem('tb-cutscenes-quiz','1');"))
+        code = h.evaluate('room.code')
+        p = self.join(code, 'Tips', 'youth'); p.wait_for_function('me&&latestRoom')
+        h.wait_for_function("document.querySelector('#count').textContent==='1'")
+        h.evaluate("SHOW_ORDER=null"); h.locator('#startShow').click()
+        h.wait_for_function("G.phase==='round_intro'&&!access.busy()")
+        h.evaluate("G.qi=G.questions.length; endRound()")
+        h.wait_for_function("G.phase==='round_scores'&&!access.busy()")
+        h.evaluate("window.__marks={};goNextRound();(function watch(){const s=!!document.querySelector('.tb-scene-stage');"
+                   "if(s&&!__marks.on)__marks.on=performance.now();if(!s&&__marks.on&&!__marks.off)__marks.off=performance.now();"
+                   "if(G.phase!=='round_intro'){__marks.end=performance.now();return;}requestAnimationFrame(watch);})()")
+        h.wait_for_function("window.__marks.end", timeout=25000)
+        m = h.evaluate('__marks')
+        self.assertIn('on', m, 'the round cutscene played')
+        self.assertGreaterEqual(m['end'] - m['off'], 5000, 'the rules stay up for about five seconds after the cutscene')
 
     def test_the_end_screen_gives_a_team_total_with_one_team(self):
         h = self.host(); code = h.evaluate('room.code')
