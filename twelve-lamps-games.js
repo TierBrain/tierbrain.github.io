@@ -461,6 +461,7 @@ const ADVISER={redsea:'Who judges the pace with you?',jacob:'Who keeps time for 
       else if(others.length===1)adv=others[0];}
     /* going back for a dark lamp is a second chance: three easier questions, and two right answers light it */
     const S0=window.__tl&&window.__tl.S, ret=!!(S0&&S0.carry&&(S0.carry.tried[S0.pos]||0)>1&&T.classic), seen=new Set();
+    if(ret){const rr=document.getElementById('rRule'); if(rr)rr.innerHTML='<b>Second chance.</b> Three easier questions, one at a time. Two right answers light the lamp.';}   /* say so, rather than the usual rule for this story */
     const c2=Object.create(c); c2.count=x=>c.count((ret?'Second chance \u00b7 ':'')+x+' \u00b7 '+who+' answers'+(adv?', '+adv+' advises':''));
     if(ret){const bank=window.RF_BANK&&window.RF_BANK[S0.topic],pool=bank?(S0.diff==='kids'&&bank.K?[].concat(bank.K):[].concat(bank[1]||[],bank[2]||[])):[];
       c2.drawQ=()=>{ if(!pool.length)return c.drawQ(); let q=null; for(let k=0;k<8;k++){q=pool[Math.floor(c.rng()*pool.length)]; if(!seen.has(q.q))break;} seen.add(q.q);

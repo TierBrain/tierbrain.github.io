@@ -125,7 +125,7 @@ function candleStage(c, list){
   return '<div class="rs-candles">' + list.map(x => '<div class="rs-candle' + (x.lit ? '' : ' out') + (x.now ? ' now' : '') + '"><div class="rs-wax" style="--c:' + x.colour + '"><i class="rs-flame"></i><i class="rs-smoke"></i></div><b>' + x.badge + esc(x.name) + '</b></div>').join('') + '</div>'; }
 const manor = {
   title: 'The last candle',
-  rule: c => c.multi ? 'Questions go round in turn. A wrong answer snuffs your candle. The last flame burning takes the lantern.' : 'Three candles. Six questions. Each wrong answer snuffs a candle. Keep one burning to light the lantern.',
+  rule: c => c.multi ? 'Questions go round in turn, 5 points for each right answer. A wrong answer snuffs your candle. The last flame burning takes the lantern and 15 more.' : 'Three candles. Six questions, 5 points for each right answer. Each wrong answer snuffs a candle. Keep one burning to light the lantern and earn 15 more.',
   async play(c){
     if (!c.multi) {
       let lit = 3, right = 0; const paint = () => c.stage(candleStage(c, [0, 1, 2].map(k => ({ lit: k < lit, colour: '#f3e6c8', badge: '', name: '' }))));
@@ -135,7 +135,7 @@ const manor = {
         if (r.right) right++; else { lit--; c.sfx('snuff'); }
         paint(); await c.next(k < 5 && lit > 0 ? 'Next question' : 'See the lantern', r.right ? 'right' : 'miss', r); }
       if (lit > 0) c.award(0, 15);
-      return { lit: lit > 0, line: lit > 0 ? plural(lit, 'candle') + ' still burning' : 'Every candle snuffed', need: 'keep one burning to light it' };
+      return { lit: lit > 0, line: lit > 0 ? plural(lit, 'candle') + ' still burning: ' + right * 5 * c.mult + ' for the answers, ' + 15 * c.mult + ' for the flame' : 'Every candle snuffed', need: 'keep one burning to light it' };
     }
     const order = c.order(), alive = order.slice(), cap = Math.max(8, order.length + 4);
     const paint = now => c.stage(candleStage(c, order.map(i => ({ lit: alive.includes(i), now: i === now, colour: c.colour(i), badge: c.symbol(i), name: c.name(i) }))));
@@ -146,7 +146,7 @@ const manor = {
       if (!r.right) { alive.splice(alive.indexOf(who), 1); c.sfx('snuff'); c.status(c.name(who) + '\'s candle went out.'); } else turn++;
       q++; paint(-1); await c.next(alive.length > 1 && q < cap ? 'Next question' : 'See the lantern', r.right ? 'right' : 'miss', r);
     }
-    if (alive.length === 1) { c.award(alive[0], 15); return { taker: alive[0], line: c.name(alive[0]) + ' had the last flame' }; }
+    if (alive.length === 1) { c.award(alive[0], 15); return { taker: alive[0], line: c.name(alive[0]) + ' had the last flame, worth ' + 15 * c.mult }; }
     return { min: 5, among: alive, line: alive.length ? 'Still burning: ' + alive.map(i => c.name(i)).join(', ') : 'Every candle went out' };
   }
 };

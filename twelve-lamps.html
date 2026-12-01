@@ -340,6 +340,21 @@ button#introHint{display:inline-block;white-space:nowrap;pointer-events:none;lef
 #reStory{font-family:var(--flour);font-style:italic;opacity:.85;margin:4px 0 14px;font-size:clamp(15px,1.9vw,20px)}
 #buildTag{position:fixed;left:10px;bottom:6px;font-size:11px;opacity:.5;pointer-events:none;z-index:1;color:#f6e6c4}
 @media (max-width:900px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.modes button:last-child{grid-column:auto}}
+/* readable over pale scenery (a cream sail, tan bricks): a soft dark plate behind the intro, a halo round the stage text */
+#round.intro.first #rTale{max-width:calc(30ch + 2.6em);margin-top:4px;padding:.3em 1.3em .4em;border-radius:28px;background:radial-gradient(farthest-side,rgba(18,10,6,.88),rgba(18,10,6,.8) 78%,rgba(18,10,6,0));text-shadow:0 0 3px rgba(14,8,5,.95),0 2px 14px rgba(0,0,0,.8)}
+#round.intro .rhead h2{text-shadow:0 0 4px rgba(14,8,5,.9),0 3px 18px rgba(0,0,0,.75)}
+#rStage{text-shadow:0 0 2px rgba(14,8,5,1),0 0 5px rgba(14,8,5,.92),0 1px 12px rgba(0,0,0,.75)}
+#rStage button,#rStage .btn{text-shadow:none}
+#rStage svg text{paint-order:stroke;stroke:#1a0e08;stroke-width:3.5px;stroke-linejoin:round}
+/* leaving or starting over: asked on the page, not in a browser pop-up */
+#sure{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(10,5,3,.7)}
+#sure[hidden]{display:none}
+#sure .box{width:min(440px,100%);background:#2a170d;color:#fbeed0;border:1px solid rgba(255,205,140,.35);border-radius:16px;padding:26px 24px 22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#sure h2{font-family:var(--head);font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px}
+#sure p{margin:0 0 18px;font-family:var(--flour);font-style:italic;font-size:19px;color:#f6e6c4}
+#sure .go{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#sure .btn{animation:none}
+#roundTally small{font-weight:600;opacity:.8}
 </style>
 </head>
 <body>
@@ -509,6 +524,7 @@ button#introHint{display:inline-block;white-space:nowrap;pointer-events:none;lef
 <div id="fx" aria-hidden="true"></div>
 <div id="cutFlash" aria-hidden="true"></div>
 
+<div id="sure" hidden role="dialog" aria-modal="true" aria-labelledby="sureHead"><div class="box"><h2 id="sureHead">Leave this game?</h2><p id="sureText"></p><div class="go"><button class="btn" id="sureNo" type="button">Keep playing</button><button class="btn ghost" id="sureYes" type="button">Leave</button></div></div></div>
 <script src="questions.js?v=8"></script>
 <script src="ruffled-topics.js?v=1"></script>
 <script src="twelve-lamps-bible.js?v=4"></script>
@@ -518,7 +534,7 @@ button#introHint{display:inline-block;white-space:nowrap;pointer-events:none;lef
 <script src="twelve-lamps-rounds.js?v=5"></script>
 <script src="twelve-lamps-scenes.js?v=4"></script>
 <script src="twelve-lamps-worlds.js?v=9"></script>
-<script src="twelve-lamps-games.js?v=13"></script>
+<script src="twelve-lamps-games.js?v=14"></script>
 <script src="twelve-lamps-carry.js?v=17"></script>
 <script>
 'use strict';
@@ -539,7 +555,7 @@ const MODES = {
   team: 'Teams take turns to spin. A wrong answer can be stolen by the other team. The team with more points in a round takes its lamp. Most points wins; lamps earn bonuses and break ties.',
   versus: 'Take turns to spin. Win a round to light its lamp in your colour; land on a rival\'s lamp to try to steal it. Most points wins; lamps earn bonuses and break ties.',
   coop: 'The twelve-lamp challenge: everyone plays as one against the dial. Light all twelve lamps before the night runs out.',
-  carry: 'The whole room carries one light through three to five Bible stories, drawn from all twelve. Choose where to go, pass the lamp to someone new each time, and go back for a lamp that stays dark.'
+  carry: 'The whole room carries one light through three to five Bible stories, drawn from all twelve. Choose where to go, pass the lamp to someone new each time, and go back for a lamp that stays dark. The whole room shares one score; for separate scores, choose Versus.'
 };
 const COLOURS = ['#f0b44c', '#56b4e9', '#2fbf8f', '#ef7aa0', '#a98bff', '#ff8a3d', '#ece4cf', '#5fd0c8', '#c9e265', '#ff6b6b'];
 const MAXP = 10;
@@ -554,7 +570,15 @@ function today(){ try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Eur
 function longDate(iso){ const [y, m, d] = iso.split('-').map(Number); return d + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + y; }
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k){ try { localStorage.removeItem(k); } catch (e) {} } };
 function show(id){ ['setup', 'play', 'round', 'end'].forEach(s => { $(s).hidden = s !== id; }); if (id !== 'round') { $('roundArt').innerHTML = ''; ambientStop(); } window.scrollTo(0, 0); }
-function confirmLeave(text){ return window.__noConfirm || window.confirm(text); }
+/* asking before leaving or starting over: a card on the page, not a browser pop-up */
+let sureGo = null, sureBack = null;
+function askFirst(head, text, yes, no, go){
+  if (window.__noConfirm) return go();
+  sureGo = go; sureBack = document.activeElement;
+  $('sureHead').textContent = head; $('sureText').textContent = text; $('sureYes').textContent = yes; $('sureNo').textContent = no;
+  $('sure').hidden = false; setTimeout(() => $('sureNo').focus({ preventScroll: true }), 30); }
+function closeSure(go){ const g = sureGo; $('sure').hidden = true; sureGo = null;
+  if (go && g) g(); else if (sureBack && sureBack.focus) sureBack.focus({ preventScroll: true }); }
 
 /* ---------- sound (the site-wide switch applies) ---------- */
 let soundOn = !window.tbMuted, ac = null, master = null, noiseBuf = null;
@@ -902,7 +926,7 @@ function lanternCircle(i){ const w = document.querySelector('#dial .lan[data-i="
   const r = w.getBoundingClientRect(); if (!r.width) return null; return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; }
 function iris(c, open){ const far = Math.hypot(Math.max(c.x, innerWidth - c.x), Math.max(c.y, innerHeight - c.y)) + 20,
   small = 'circle(' + c.r.toFixed(0) + 'px at ' + c.x.toFixed(0) + 'px ' + c.y.toFixed(0) + 'px)', big = 'circle(' + far.toFixed(0) + 'px at ' + c.x.toFixed(0) + 'px ' + c.y.toFixed(0) + 'px)';
-  return $('round').animate([{ clipPath: open ? small : big }, { clipPath: open ? big : small }], { duration: open ? 1050 : 800, easing: open ? 'cubic-bezier(.65,0,.25,1)' : 'cubic-bezier(.5,0,.75,0)' }); }
+  return $('round').animate([{ clipPath: open ? small : big }, { clipPath: open ? big : small }], { duration: open ? 1050 : 650, easing: open ? 'cubic-bezier(.65,0,.25,1)' : 'cubic-bezier(.3,0,.25,1)' }); }
 let introT = 0;
 function goIn(){
   if (busy || S.phase !== 'landed') return; busy = true; S.phase = 'round';
@@ -1072,7 +1096,7 @@ function startIntro(){
   const svg = $('roundArt').querySelector('svg');
   if (first && svg && svg.animate) { R.cam = svg.animate([{ transform: 'scale(1.9)', transformOrigin: a[0] }, { transform: 'scale(1)', transformOrigin: a[0] }], { duration: 5000, easing: 'cubic-bezier(.3,0,.2,1)' });
     if (a[2]) R.flashT = setTimeout(() => { $('cutFlash').animate([{ opacity: 0 }, { opacity: .85, offset: .1 }, { opacity: 0, offset: .3 }, { opacity: .5, offset: .4 }, { opacity: 0 }], { duration: 900 }); SFX.thunder(); }, a[2]); }
-  clearTimeout(introT); introT = setTimeout(endIntro, STILL ? 700 : first ? 5200 : 2700);
+  clearTimeout(introT); if (S.auto) introT = setTimeout(endIntro, STILL ? 1500 : first ? 11000 : 3500);   /* when we tap, the intro waits for the tap */
 }
 function endIntro(){ if (!R || R.phase !== 'intro') return; clearTimeout(introT); clearTimeout(R.flashT); if (R.cam) { try { R.cam.finish(); } catch (e) {} } $('round').classList.remove('intro', 'first'); ambientLevel(.28); runRound(); }
 $('round').addEventListener('click', e => { if (R && R.phase === 'intro') endIntro(); });
@@ -1091,7 +1115,7 @@ const C = {
   order(){ const me = this.me, n = S.players.length; return multiMode() ? Array.from({ length: n }, (_, k) => (me + k) % n) : [0]; },
   drawQ(){ return drawQ(); },
   stage(h){ $('rStage').innerHTML = h; return $('rStage'); },
-  count(t){ $('qCount').textContent = t; }, status(t){ $('rmsg').textContent = t; },
+  count(t){ $('qCount').textContent = t; }, status(t){ const m = $('rmsg').textContent, a = R && R.phase === 'reveal' ? m.indexOf('The answer: ') : -1; $('rmsg').textContent = t + (a >= 0 && t.indexOf('The answer') < 0 ? ' ' + m.slice(a) : ''); },
   award(i, p){ const v = p * mult(); S.players[i].pts += v; R.got[i] = (R.got[i] || 0) + v; return v; },
   sfx(n){ (SFX[n] || SFX.nudge)(); },
   question: (q, o) => question(q, o), choose: o => choose(o), buzz: o => buzz(o), next: (l, k) => next(l, k), watch: (ms, l) => watch(ms, l)
@@ -1271,7 +1295,8 @@ function endRound(res){
   if (taker >= 0 && taker !== before) SFX.light();
   S.history.push({ d: i, taker, before, kind: R.kind, got: R.got });
   $('reHead').textContent = head; $('reLine').textContent = line; $('reStory').textContent = STORY[D[S.pos].id] ? 'Read the story: ' + STORY[D[S.pos].id] : '';
-  $('roundTally').innerHTML = Object.keys(R.got).length ? Object.keys(R.got).map(k => { const p = S.players[k]; return '<li>' + symSvg(p.sym, COLOURS[p.colour]) + esc(p.name) + ': +' + R.got[k] + '</li>'; }).join('') : '<li>No points this round</li>';
+  const tally = Object.assign({}, R.got); if (bonus) tally[taker] = (tally[taker] || 0) + bonus;   /* the "+N" includes the lamp's bonus, so it matches the scores */
+  $('roundTally').innerHTML = Object.keys(tally).length ? Object.keys(tally).map(k => { const p = S.players[k]; return '<li>' + symSvg(p.sym, COLOURS[p.colour]) + esc(p.name) + ': +' + tally[k] + (bonus && +k === taker ? ' <small>with ' + bonus + ' for the lamp</small>' : '') + '</li>'; }).join('') : '<li>No points this round</li>';
   paintReLantern(i, taker >= 0 ? taker : before);
   $('qCount').textContent = 'Round over'; $('qBox').hidden = true; $('roundEnd').hidden = false; $('roundEnd').classList.remove('show'); void $('roundEnd').offsetWidth; $('roundEnd').classList.add('show'); $('backBtn').textContent = S.spin + 1 >= S.spins || (S.mode === 'coop' && (S.carry ? (window.TL_CARRY && TL_CARRY.done(S)) : S.owner.every(o => o >= 0))) ? 'See the night\'s results' : 'Back to the dial';
   S.spin++; S.phase = 'between';
@@ -1351,9 +1376,13 @@ $('changeBtn').addEventListener('click', () => { S = null; show('setup'); paintS
 $('beginBtn').addEventListener('click', () => {
   if (cfg.mode === 'versus' && cfg.playOn === 'phones') return netBegin();
   if (cfg.mode === 'versus' && cfg.names.length < 2) return;
-  if (store.get(SAVE, null) && !confirmLeave('Start a new game? The one in progress will be lost.')) return;
-  store.del(SAVE); newGame(); });
-$('quitBtn').addEventListener('click', () => { if (!confirmLeave('Leave this game? You can carry on later from the start screen.')) return; stopTimer(); if (S && S.phones) netWatch(false); S = null; show('setup'); paintSetup(); paintResume(); });
+  const fresh = () => { store.del(SAVE); newGame(); };
+  if (store.get(SAVE, null)) return askFirst('Start a new game?', 'The one in progress will be lost.', 'Start a new game', 'Go back', fresh);
+  fresh(); });
+$('quitBtn').addEventListener('click', () => askFirst('Leave this game?', 'You can carry on later from the start screen.', 'Leave', 'Keep playing', () => { stopTimer(); if (S && S.phones) netWatch(false); S = null; show('setup'); paintSetup(); paintResume(); }));
+$('sureNo').addEventListener('click', () => closeSure(false)); $('sureYes').addEventListener('click', () => closeSure(true));
+$('sure').addEventListener('click', e => { if (e.target === $('sure')) closeSure(false); });
+window.addEventListener('keydown', e => { if ($('sure').hidden) return; if (e.key === 'Escape') { e.preventDefault(); closeSure(false); } e.stopImmediatePropagation(); }, true);
 $('fsBtn').addEventListener('click', () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {}); });
 
 /* carrying on after a refresh: a game resumes at the start of the spin it was on */
@@ -1375,7 +1404,7 @@ paintSetup(); paintResume();
 window.__tl = { get S(){ return S; }, get R(){ return R; }, get NET(){ return NET; }, force(i){ forced = i; }, today, dailyPlan, D, C, rules: { QPR, PTS, STEAL, LAMP, NUDGE }, get amb(){ return amb; } };
 </script>
 <script src="tb-shell.js" data-tone="dark" data-hide-when="#play,#round,#end" defer></script>
-<div id="buildTag">Build 22</div>
+<div id="buildTag">Build 23</div>
 </body>
 </html>
 

@@ -49,7 +49,8 @@ WORLDS.rome = () => {
     + grad('w-rome-sand', [[0, '#d9a35f'], [1, '#d9a35f']]) + radial('w-rome-dust', [[0, '#f3e6c8', .55], [.98, '#f3e6c8', .55], [1, '#f3e6c8', 0]]);
   let s = rect('url(#w-rome-sky)') + rays(1470, 230, '#f6c46a', 28);
   s += '<circle cx="1470" cy="230" r="124" fill="#f6c46a"/><circle cx="1470" cy="230" r="96" fill="#f3e6c8"/>';
-  s += '<g' + an('cross', 46, -12, 'linear', '--from:300px;--to:-1900px') + '>' + flier(1500, 120, 1, '#1b2440', .7) + flier(1550, 150, .8, '#1b2440', .6) + flier(1590, 110, .7, '#1b2440', .65) + '</g>';
+  // the birds fly low, under the title and the rule
+  s += '<g' + an('cross', 46, -12, 'linear', '--from:300px;--to:-1900px') + '>' + flier(1500, 262, 1, '#1b2440', .7) + flier(1550, 284, .8, '#1b2440', .6) + flier(1590, 252, .7, '#1b2440', .65) + '</g>';
   s += '<path d="M0 360 Q200 300 420 340 T860 320 T1300 340 T1600 320 V420 H0Z" fill="#e58a3c"/>';
   // the arena wall: two tiers of arches, banners on top
   s += '<rect x="0" y="330" width="1600" height="330" fill="#a8321e"/><rect x="0" y="322" width="1600" height="14" fill="#8a2a18"/><rect x="0" y="476" width="1600" height="10" fill="#8a2a18"/>';
