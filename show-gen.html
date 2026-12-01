@@ -140,11 +140,12 @@
   body.compact .roster{display:none;}
   body.compact .team{min-height:0;}
   body.compact .boards{gap:clamp(10px,1.4vw,18px);}
-  #opsToggle{display:none; position:fixed; bottom:16px; right:16px; z-index:30; width:42px; height:42px; border-radius:50%;
+  #opsToggle{display:none; position:fixed; top:14px; right:14px; z-index:30; width:42px; height:42px; border-radius:50%;
     border:1px solid var(--board-line); background:rgba(20,24,52,.85); color:var(--ink-dim); font-size:19px; cursor:pointer; line-height:1;}
   #opsToggle:hover{color:var(--ink); background:rgba(20,24,52,.95);}
   body.playing #opsToggle{display:inline-flex; align-items:center; justify-content:center;}
   body.playing .ops{display:none;}
+  body.playing .status{margin-right:48px;}   /* room for the gear beside the live status */
   body.playing.ops-open .ops{display:flex;}
 
   /* question panel */
@@ -836,6 +837,8 @@ start();
     if(mood) SFX.voice(mood); }
 
   const INTRO=5200, REVEAL=6000, ROUND_BREAK=15000;   /* the scores stay up for 15 seconds, then the next round starts by itself */
+  /* the rules stay up for at least 5.2 seconds, longer for the wordier rounds (about 0.18 s a word) */
+  function rulesTime(rules){ return Math.max(INTRO, Math.round(String(rules||'').split(/\s+/).length*180)); }
   const POOL=['rapidfire','verse','fiveclues'];   /* middle-round pool */
   const FINALE='buzzer';              /* buzzer is the pinned finale */
   let SHOW_ORDER=[];
@@ -858,7 +861,7 @@ start();
   const RMETA={ rapidfire:{title:'Rapid-Fire', win:8000, build:buildRapid, intro:'Welcome, everyone! First up: Rapid-Fire.', rules:'Everyone answers every question. Four choices, one right, tap fast, because quicker correct answers score bonus points!'},
                 verse:{title:'Gaps and Riddles', win:20000, build:buildVerse, intro:'Round: Gaps and Riddles!', rules:'Some questions are a saying or fact with a word missing; others are a riddle describing something. Pick the right answer from four.'},
                 buzzer:{title:'The Buzzer', win:10000, build:buildBuzzer, intro:'Final round: The Buzzer!', rules:'When the buzzers open, hit BUZZ! The first in each team gets to answer. Get it wrong and your team\u2019s buzzer reopens for everyone else. Each team races separately.'},
-                fiveclues:{title:'Five Clues', win:6500, build:buildClues, intro:'Five Clues!', rules:'Clues appear one at a time. Lock in your guess whenever you\u2019re sure: right on the first clue scores 5, and each new clue knocks a point off, down to 1 on the last. Early clues can fit more than one answer, so guessing early is a gamble.'} };
+                fiveclues:{title:'Five Clues', win:6500, build:buildClues, intro:'Five Clues!', rules:'Clues appear one at a time. Lock in when you\u2019re sure: 5 points on the first clue, one less with each new clue. Early clues can fit more than one answer.'} };
   const G={phase:'lobby', ptr:-1, type:null, win:15000, label:'', qi:0, questions:[], curId:'', deadline:0, introUntil:0, revealUntil:0, paused:false, scored:false, lastAnsPoll:0};
   const SHOW_CHECKPOINT='tb_bigquiz_show_v1';
   function roomPhase(){return G.phase==='bz'?'buzzer':(G.phase==='fc'?'fiveclues':G.phase);}
@@ -972,10 +975,12 @@ start();
     G.gameSeed=(Math.random()*4294967296)>>>0; G.usedTags=new Set(); SHOW_ORDER=buildShowOrder((room.seed|0)||1); /* the order the lobby announced */ G.ptr=0; document.body.classList.add('playing'); SFX.on(); SFX.theme(); hostSay(pick(QUIPS.welcome),'delight'); startRoundByPtr(); }
   function startRoundByPtr(){ const type=SHOW_ORDER[G.ptr], meta=RMETA[type];
     G.type=type; G.win=meta.win; if(!G.usedTags) G.usedTags=new Set(); G.questions=meta.build(((G.gameSeed||(room.seed|0))+G.ptr*7)>>>0, QPR, THEME, G.usedTags); G.questions.forEach(function(q){ if(q.tag) G.usedTags.add(q.tag); }); G.qi=0;
-    G.label='Round '+(G.ptr+1)+' \u00b7 '+meta.title; G.phase='round_intro'; G.introUntil=Date.now()+INTRO; if(G.ptr>0){ SFX.sting(); hostSay(pick(QUIPS.round),'huh'); if(window.BQStage) BQStage.roundBreak(meta.title, G.ptr); }
+    G.label='Round '+(G.ptr+1)+' \u00b7 '+meta.title; G.phase='round_intro'; G.introUntil=Date.now()+rulesTime(meta.rules);
+    /* the round's cutscene covers the stage, so the rules' reading time starts once it ends (and at worst 12 seconds later) */
+    if(G.ptr>0){ SFX.sting(); hostSay(pick(QUIPS.round),'huh'); if(window.BQStage){ const ptr=G.ptr; G.introUntil=Date.now()+12000+rulesTime(meta.rules); BQStage.roundBreak(meta.title, ptr, function(){ if(G.ptr===ptr&&G.phase==='round_intro') G.introUntil=Date.now()+rulesTime(meta.rules); }); } }
     showPanel('q'); $('rLabel').textContent=G.label; $('qNum').textContent='';
     $('qPrompt').textContent=(G.ptr===0? lineupSentence(SHOW_ORDER) : 'How this round works');
-    $('qText').classList.remove('verse'); $('qText').textContent=meta.rules; $('opts').innerHTML=''; $('timerFill').style.width='100%';
+    $('qText').classList.remove('verse'); $('qText').textContent=meta.rules; $('opts').innerHTML=''; $('timerFill').style.width='100%'; showAnswered(false);
     if(window.HOST) window.HOST.set('welcome');
     $('startShow').classList.add('hide'); $('nextRoundBtn').classList.add('hide');
     $('pauseBtn').classList.remove('hide'); $('skipBtn').classList.remove('hide');
@@ -1762,7 +1767,7 @@ $('startShow').addEventListener('click', function(){ if(!room){ alert('Still con
       const next=$('nextRoundBtn');next.textContent='Next: Round '+(G.ptr+2)+': '+RMETA[SHOW_ORDER[G.ptr+1]].title+' \u25b8';next.classList.remove('hide');
       armBreak();
     }else if(G.phase==='round_intro'){
-      showPanel('q');$('rLabel').textContent=G.label;$('qNum').textContent='';$('qPrompt').textContent='How this round works';$('qText').textContent=RMETA[G.type].rules;$('opts').innerHTML='';
+      showPanel('q');$('rLabel').textContent=G.label;$('qNum').textContent='';$('qPrompt').textContent='How this round works';$('qText').textContent=RMETA[G.type].rules;$('opts').innerHTML='';showAnswered(false);
     }else {showPanel('q');setCompact(G.phase==='question');renderQuestion(G.questions[G.qi]);if(G.phase==='reveal')renderReveal(G.questions[G.qi]);}
     return true;
   }
@@ -1863,7 +1868,7 @@ $('startShow').addEventListener('click', function(){ if(!room){ alert('Still con
     TBScenes.play(st, 'quiz', kind, Object.assign({ person:host, onEnd:function(){ if(st.parentNode) st.parentNode.removeChild(st); if(done) done(); } }, opts || {}));
   }
   window.BQStage = {
-    roundBreak: function(title, ptr){ playScene('break', { round:'Round ' + (ptr + 1), name:title }); }
+    roundBreak: function(title, ptr, done){ playScene('break', { round:'Round ' + (ptr + 1), name:title }, done); }
   };
 
   document.addEventListener('DOMContentLoaded', function(){
