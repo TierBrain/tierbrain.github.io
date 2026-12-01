@@ -1,4 +1,4 @@
-/* An offline stand-in for js/big-quiz-access.js, used only by local browser tests and preview pictures.
+/* An offline stand-in for js/big-quiz-access.js (and, served as js/show-access.js, for Chapter & Verse), used only by local browser tests and preview pictures.
    It keeps one synthetic room database in localStorage, so a host page and phone pages in the same
    test browser share it, and gives each page its own guest identity (sessionStorage) unless the
    test asks two pages to share one. It mirrors the server's rules that the pages rely on: the
@@ -6,7 +6,8 @@
    the finale totals. It is not the real security boundary and is never served to the live site. */
 (function(global){
   'use strict';
-  const DB_KEY='tb_bigquiz_fake_db', HOST_KEY='tb_bigquiz_host_room_v1', PLAYER_KEY='tb_bigquiz_player_room_v1';
+  const SHOW=/show-access\.js/.test((global.document&&global.document.currentScript&&global.document.currentScript.src)||'');
+  const P=SHOW?'tb_show_':'tb_bigquiz_', DB_KEY=P+'fake_db', HOST_KEY=P+'host_room_v1', PLAYER_KEY=P+'player_room_v1';
   const ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   function uuid(){return global.crypto.randomUUID();}
   function copy(v){return v==null?v:JSON.parse(JSON.stringify(v));}
@@ -17,8 +18,8 @@
   function uid(){
     const shared=new URLSearchParams(global.location.search).get('fakeuid');
     if(shared)return shared;
-    let u=global.sessionStorage.getItem('tb_bigquiz_fake_uid');
-    if(!u){u=uuid();global.sessionStorage.setItem('tb_bigquiz_fake_uid',u);}
+    let u=global.sessionStorage.getItem(P+'fake_uid');
+    if(!u){u=uuid();global.sessionStorage.setItem(P+'fake_uid',u);}
     return u;
   }
   function fail(message,code,status){const e=new Error(message);e.code=code||'42501';e.status=status||403;return e;}
@@ -46,6 +47,7 @@
   }
   function clean(db,r,ph,s){
     s=s||{};const o={teams:{youth:(s.teams||{}).youth,adult:(s.teams||{}).adult}};
+    if(SHOW){ if(s.bible!=='KJV'&&s.bible!=='NIV')throw fail('Invalid Bible version','22023',400); o.bible=s.bible; }
     if(ph==='lobby')return o;
     o.round=s.round;
     if(ph==='round_intro')return Object.assign(o,{rules:s.rules});
@@ -75,7 +77,7 @@
     async host_resume(a){return roomJson(roomFor(load(),a.p_code,true));},
     async begin_run(a){const db=load(),r=roomFor(db,a.p_code,true);if(r.version!==a.p_expected_version)throw fail('Stale host version','PT409',409);
       for(const q of Object.values(db.questions))if(q.room===r.id)q.closed=true;
-      Object.assign(r,{run_id:uuid(),phase:'lobby',round_type:null,round_index:null,q_index:null,q_id:'',cur:null,deadline:null,state:{teams:r.state.teams},version:r.version+1});save(db);return roomJson(r);},
+      Object.assign(r,{run_id:uuid(),phase:'lobby',round_type:null,round_index:null,q_index:null,q_id:'',cur:null,deadline:null,state:SHOW?{teams:r.state.teams,bible:r.state.bible}:{teams:r.state.teams},version:r.version+1});save(db);return roomJson(r);},
     async host_publish(a){const db=load(),r=roomFor(db,a.p_code,true),p=a.p_patch||{};
       if(r.version!==a.p_expected_version)throw fail('Stale host version','PT409',409);
       const ph=p.phase||r.phase,typ=p.round_type||r.round_type,ri='round_index' in p?p.round_index:r.round_index,qi='q_index' in p?p.q_index:r.q_index,key='q_id' in p?(p.q_id||''):r.q_id;
@@ -141,7 +143,7 @@
   }
   function create(){
     let hostRoom=null,busyCount=0,tail=Promise.resolve();
-    async function rpc(name,args){await wait();const f=API[name.replace(/^bigquiz_/,'')];if(global.__fakeCalls)global.__fakeCalls.push(name);return f(copy(args||{}));}
+    async function rpc(name,args){await wait();const f=API[name.replace(/^(bigquiz|show)_/,'')];if(global.__fakeCalls)global.__fakeCalls.push(name);return f(copy(args||{}));}
     function adopt(n){if(n&&n.code&&(!hostRoom||hostRoom.id!==n.id||n.version>=hostRoom.version))hostRoom=n;}
     function host(name,base,versioned,pick){busyCount++;const task=tail.then(async()=>{const req=copy(base||{});if(versioned)req.p_expected_version=hostRoom.version;req.p_request_id=uuid();
       const res=await rpc(name,req);if(pick)adopt(pick(res));return res;});tail=task.catch(()=>{});return task.finally(()=>{busyCount--;});}
@@ -170,5 +172,5 @@
       buzz(code,q){return rpc('bigquiz_buzz',{p_code:code,p_question_key:q});}
     };
   }
-  global.BigQuizAccess=Object.freeze({create});
+  global[SHOW?'ShowAccess':'BigQuizAccess']=Object.freeze({create});
 })(window);
