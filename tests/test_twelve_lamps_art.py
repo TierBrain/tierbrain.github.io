@@ -45,9 +45,9 @@ class TwelveLampsArtFiles(unittest.TestCase):
 
     def test_scripts_are_versioned(self):
         html = text('twelve-lamps.html')
-        for name, v in (('scenes', 4), ('worlds', 9), ('games', 14), ('carry', 17)):
+        for name, v in (('scenes', 4), ('worlds', 9), ('games', 15), ('carry', 17)):
             self.assertIn('twelve-lamps-%s.js?v=%d' % (name, v), html)
-        self.assertIn('<div id="buildTag">Build 23</div>', html)
+        self.assertIn('<div id="buildTag">Build 24</div>', html)
 
 
 try:
