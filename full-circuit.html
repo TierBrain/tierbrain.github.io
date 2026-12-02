@@ -54,6 +54,8 @@ button{font:inherit;color:inherit;}
 .app{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;padding:14px 14px 12px;}
 .screen{flex:1;display:flex;flex-direction:column;min-height:0;}
 .screen[hidden]{display:none;}
+/* the hallway and the cards grow with their content, so the last doors never run under the site footer on a phone */
+.app:has(> .screen.hall:not([hidden])),.app:has(> .screen.card:not([hidden])){height:auto;min-height:100%;}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 
 /* shared pieces */
@@ -741,7 +743,10 @@ var H = null;
 function newHouse(){ return { done:{}, items:[], depth:0, finalePenalty:0, keyUsed:false, fuse:false, t0:performance.now() }; }
 
 function show(id){
+  var was = document.querySelector('.screen:not([hidden])');
   document.querySelectorAll('.screen').forEach(function(s){ s.hidden = (s.id !== id); });
+  /* a new screen starts at its top: the last doors sit low in the hallway, and a room opened from there used to begin scrolled past its title */
+  if((!was || was.id !== id) && window.scrollY) window.scrollTo(0, 0);
   $('controls').hidden = !/^room-/.test(id);
 }
 function paintHall(){
