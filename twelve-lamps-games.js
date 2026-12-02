@@ -161,7 +161,7 @@ function netStage(fish,note){
    +'<path d="M150 98Q196 90 262 94Q274 132 236 150Q188 158 166 136Q150 120 150 98Z" fill="url(#gc-m)" stroke="#e8d49a" stroke-width="2"/>'+[160,184,208,232,256].map(x=>'<circle cx="'+x+'" cy="'+(95-(x-150)*.01)+'" r="3.4" fill="#d8a040" stroke="#5a3a1c"/>').join('')+f+'</svg><p>'+note+'</p></div>';
 }
 T.galilee={title:'The great catch',
- rule:c=>c.multi?'Fill the net with three questions. Then a rival boat decides: share the catch, or try to take the lot with one question.':'Fill the net with three questions. Then ride out the storm to double the catch, or make for shore and keep it.',
+ rule:c=>c.multi?'Fill the net with three questions. Then a rival boat decides: share the catch, or try to take the lot with one question.':'Fill the net with three questions. Then ride out the storm for one question: right doubles the catch, wrong loses half. Or make for shore and keep it.',
  async play(c){
   const me=c.multi?c.me:0;let gold=0;const fishN=g=>Math.round(g*c.mult/10);
   c.stage(netStage(0,'The net is empty.'));
@@ -172,7 +172,7 @@ T.galilee={title:'The great catch',
    await c.next(k<2?'Next question':'The storm',r.right?'right':'miss',r);}
   if(!gold){c.status('Nothing to share.');return c.multi?{taker:-1,line:'The net stayed empty'}:{lit:false,line:'The net stayed empty',need:'bring home 20 or more to light it'};}
   if(!c.multi){
-   const w=await c.choose({who:-1,title:plural(fishN(gold),'fish')+' in the net. Ride out the storm to double the catch (one question), or make for shore?',options:['Ride out the storm','Make for shore']});
+   const w=await c.choose({who:-1,title:plural(fishN(gold),'fish')+' in the net. Ride out the storm? One question: right doubles the catch, wrong loses half. Or make for shore and keep it.',options:['Ride out the storm','Make for shore']});
    if(w===0){c.count('The storm');const r=await c.question(c.drawQ(),{who:0,pts:0,steal:false,noAward:true,label:'Double or half'});
     gold=r.right?gold*2:Math.floor(gold/2);c.stage(netStage(fishN(gold),r.right?'The catch is doubled!':'Half the catch is lost overboard.'));await c.next('See the lamp',r.right?'right':'miss',r);}
    c.award(0,gold);return {lit:gold>=20,line:'Home with '+plural(fishN(gold),'fish'),need:'bring home 20 or more to light it'};}

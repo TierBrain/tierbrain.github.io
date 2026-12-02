@@ -534,7 +534,7 @@ button#introHint{display:inline-block;white-space:nowrap;pointer-events:none;lef
 <script src="twelve-lamps-rounds.js?v=5"></script>
 <script src="twelve-lamps-scenes.js?v=4"></script>
 <script src="twelve-lamps-worlds.js?v=9"></script>
-<script src="twelve-lamps-games.js?v=14"></script>
+<script src="twelve-lamps-games.js?v=15"></script>
 <script src="twelve-lamps-carry.js?v=17"></script>
 <script>
 'use strict';
@@ -1298,7 +1298,7 @@ function endRound(res){
   const tally = Object.assign({}, R.got); if (bonus) tally[taker] = (tally[taker] || 0) + bonus;   /* the "+N" includes the lamp's bonus, so it matches the scores */
   $('roundTally').innerHTML = Object.keys(tally).length ? Object.keys(tally).map(k => { const p = S.players[k]; return '<li>' + symSvg(p.sym, COLOURS[p.colour]) + esc(p.name) + ': +' + tally[k] + (bonus && +k === taker ? ' <small>with ' + bonus + ' for the lamp</small>' : '') + '</li>'; }).join('') : '<li>No points this round</li>';
   paintReLantern(i, taker >= 0 ? taker : before);
-  $('qCount').textContent = 'Round over'; $('qBox').hidden = true; $('roundEnd').hidden = false; $('roundEnd').classList.remove('show'); void $('roundEnd').offsetWidth; $('roundEnd').classList.add('show'); $('backBtn').textContent = S.spin + 1 >= S.spins || (S.mode === 'coop' && (S.carry ? (window.TL_CARRY && TL_CARRY.done(S)) : S.owner.every(o => o >= 0))) ? 'See the night\'s results' : 'Back to the dial';
+  $('qCount').textContent = 'Round over'; $('qBox').hidden = true; $('roundEnd').hidden = false; $('roundEnd').classList.remove('show'); void $('roundEnd').offsetWidth; $('roundEnd').classList.add('show'); $('backBtn').textContent = S.spin + 1 >= S.spins || (S.mode === 'coop' && (S.carry ? (window.TL_CARRY && TL_CARRY.done(S)) : S.owner.every(o => o >= 0))) ? 'See the night\'s results' : (S.carry ? 'Back to the lamps' : 'Back to the dial');   /* Carry the Light has a shelf of lamps, not a dial */
   S.spin++; S.phase = 'between';
   if (multi) S.turn = (S.turn + 1) % S.players.length;
   save(); setTimeout(() => $('backBtn').focus({ preventScroll: true }), 30);
@@ -1404,7 +1404,7 @@ paintSetup(); paintResume();
 window.__tl = { get S(){ return S; }, get R(){ return R; }, get NET(){ return NET; }, force(i){ forced = i; }, today, dailyPlan, D, C, rules: { QPR, PTS, STEAL, LAMP, NUDGE }, get amb(){ return amb; } };
 </script>
 <script src="tb-shell.js" data-tone="dark" data-hide-when="#play,#round,#end" defer></script>
-<div id="buildTag">Build 23</div>
+<div id="buildTag">Build 24</div>
 </body>
 </html>
 

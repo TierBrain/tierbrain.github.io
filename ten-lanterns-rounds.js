@@ -385,7 +385,9 @@ const bigtop = {
     c.stage(platesStage(plates, MAX));
     for (let k = 0; k < 6; k++) { c.count('Plate question ' + (k + 1) + ' of 6');
       const r = await c.question(c.drawQ(), { who: me, pts: 0, steal: false, noAward: true, time: 12000, label: plural(plates, 'plate') + ' spinning' });
-      plates = r.right ? Math.min(MAX, plates + 1) : Math.max(0, plates - 1); c.sfx(r.right ? 'plate' : 'smash');
+      plates = r.right ? Math.min(MAX, plates + 1) : Math.max(0, plates - 1); c.status(r.right ? 'Another plate up: ' + plural(plates, 'plate') + ' spinning.' : 'Crash! ' + plural(plates, 'plate') + ' still spinning.');
+      { const badge = document.getElementById('rPts'); if (badge) badge.textContent = plural(plates, 'plate') + ' spinning'; }   /* the new count, straight away, in the badge too */
+      c.sfx(r.right ? 'plate' : 'smash');
       c.stage(platesStage(plates, MAX)); await c.next(k < 5 ? 'Next question' : 'See the lantern', r.right ? 'right' : 'miss', r); }
     if (plates) c.award(me, plates * 6);
     const ok = plates >= 4;
