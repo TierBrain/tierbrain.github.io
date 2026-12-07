@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Game Night, Sorted | TierBrain Packs</title>
-<meta name="description" content="Put TierBrain on the big screen and everyone joins on their phone. Party games, Bible game nights, football and music packs, mysteries and quick games. All free, no app, no sign-up.">
+<title>Game Night, Sorted | TierBrain Game Night Plans</title>
+<meta name="description" content="Put TierBrain on the big screen and everyone joins on their phone. Party games, Bible game nights, football and music nights, mysteries and quick games. All free, no app, no sign-up.">
 <link rel="canonical" href="https://tierbrain.co/packs.html">
 <script>
 /* Anyone arriving on the old github.io address is moved to the real domain,
@@ -19,7 +19,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tierbrain.co/packs.html">
 <meta property="og:title" content="Game Night, Sorted">
-<meta property="og:description" content="One screen, everyone's phone. Free game night packs for friends, church groups, football fans and quiet evenings in.">
+<meta property="og:description" content="One screen, everyone's phone. Free game night plans for friends, church groups, football fans and quiet evenings in.">
 <meta property="og:image" content="https://tierbrain.co/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +46,17 @@
   .lede{margin-top:13px;color:#e8d9c8;font-weight:600;font-size:clamp(15px,2.4vw,17.5px);line-height:1.6;}
   .how{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;}
   .how span{border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-weight:700;font-size:13px;color:var(--mut);}
+  .kick{font-weight:800;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+  .shop{margin-top:40px;padding:22px;border-radius:18px;border:1px solid rgba(230,182,85,.45);background:rgba(230,182,85,.07);}
+  .shop h2{font-family:'Baloo 2';font-weight:700;font-size:22px;}
+  .shop .pn{margin-top:6px;}
+  .shop .gs{margin-top:14px;}
+  .shop .sg{display:flex;flex-direction:column;}
+  .shop .pr{margin-top:auto;padding-top:9px;color:var(--gold);font-family:'Baloo 2';font-weight:700;font-size:16px;}
+  .shop .sg[hidden]{display:none;}
+  .shop-go{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:16px;font-weight:700;font-size:14px;color:var(--mut);}
+  .shop-go a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--gold);color:#1c1013;font-weight:800;font-size:15px;}
+  .shop-go a.alt{color:#e8d9c8;text-decoration:underline;text-underline-offset:3px;}
   .pack{margin-top:46px;}
   .ph{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;
     padding-bottom:9px;border-bottom:1px solid var(--line);}
@@ -53,10 +64,10 @@
   .when{color:var(--gold);font-weight:700;font-size:13px;}
   .pn{color:var(--mut);font-weight:600;font-size:14px;line-height:1.6;margin-top:11px;max-width:60ch;}
   .gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:11px;margin-top:15px;}
-  .g{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:14px;
+  .g,.sg{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:14px;
     display:flex;flex-direction:column;transition:border-color .16s,transform .16s;}
-  .g:hover{border-color:rgba(230,182,85,.45);transform:translateY(-2px);}
-  .g:focus-visible{outline:3px solid var(--gold);outline-offset:3px;}
+  .g:hover,.sg:hover{border-color:rgba(230,182,85,.45);transform:translateY(-2px);}
+  .g:focus-visible,.sg:focus-visible{outline:3px solid var(--gold);outline-offset:3px;}
   .gt{font-family:'Baloo 2';font-weight:700;font-size:15.5px;}
   .gb{color:var(--mut);font-weight:600;font-size:12.6px;line-height:1.5;margin-top:5px;}
   .tail{margin-top:54px;padding-top:22px;border-top:1px solid var(--line);text-align:center;}
@@ -69,7 +80,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
-<a class="skip" href="#main">Skip to the packs</a>
+<a class="skip" href="#main">Skip to the plans</a>
 <div class="wrap">
   <header>
     <a class="word" href="/">Tier<b>Brain</b></a>
@@ -77,9 +88,10 @@
 
   <main id="main" tabindex="-1">
   <div class="hero">
+    <p class="kick">Game Night Plans</p>
     <h1>Game night, sorted.</h1>
     <p class="lede">Put TierBrain on the telly or a laptop. Everyone else joins on their phone.
-      Nobody downloads anything, nobody signs up, and nobody has to pay.</p>
+      Nobody downloads anything, nobody signs up, and every game here is free.</p>
     <div class="how">
       <span>Open a game on the big screen</span>
       <span>Everyone scans the code</span>
@@ -87,12 +99,25 @@
     </div>
   </div>
 
+    <section class="shop" id="shop" aria-labelledby="shopTitle">
+      <h2 id="shopTitle">Want it on slides or paper?</h2>
+      <p class="pn">The games above are free. If you&rsquo;re hosting properly, our shop has ready-made quizzes to download.</p>
+      <div class="gs">
+        <a class="sg xm" href="https://www.etsy.com/uk/listing/4607374205/christmas-quiz-powerpoint-and-printable" target="_blank" rel="noopener"><span class="gt">Christmas Quiz</span><span class="gb">60 questions on TV slides, with PowerPoint and printable versions.</span><span class="pr">&pound;7.19</span></a>
+        <a class="sg xm" href="https://www.etsy.com/uk/listing/4607401238/christmas-bible-quiz-powerpoint-and" target="_blank" rel="noopener"><span class="gt">Christmas Bible Quiz</span><span class="gb">The church edition, on TV slides with PowerPoint and printable versions.</span><span class="pr">&pound;7.19</span></a>
+        <a class="sg" href="https://www.etsy.com/uk/listing/4609352388/personalised-quiz-custom-birthday-quiz" target="_blank" rel="noopener"><span class="gt">A quiz made for them</span><span class="gb">Send us the facts and we&rsquo;ll make a printable pack and TV slides, checked by hand.</span><span class="pr">&pound;15.59</span></a>
+        <a class="sg" href="https://www.etsy.com/uk/listing/4609363760/custom-office-christmas-party-quiz-with" target="_blank" rel="noopener"><span class="gt">Office or club quiz</span><span class="gb">Your own rounds, logo and colours.</span><span class="pr">&pound;23.99</span></a>
+      </div>
+      <p class="shop-go"><a class="btn" href="https://www.etsy.com/uk/shop/TierBrain" target="_blank" rel="noopener">Visit the shop on Etsy</a><span>Also on <a class="alt" href="https://payhip.com/TierBrain" target="_blank" rel="noopener">Payhip</a></span></p>
+      <script>(function(){if(Date.now()>=Date.UTC(2026,11,26)){document.querySelectorAll('#shop .xm').forEach(function(e){e.hidden=true;});}})();</script>
+    </section>
+
     <section class="pack" id="party">
       <div class="ph">
-        <h2>Party Pack</h2>
+        <h2>Party Night</h2>
         <p class="when">Friends round, drinks in hand</p>
       </div>
-      <p class="pn">One screen, everyone's phone. No app, no sign-up, nobody has to buy anything.</p>
+      <p class="pn">One screen, everyone's phone. No app, no sign-up, and every game is free.</p>
       <div class="gs">
         <a class="g" href="show-gen.html">
           <span class="gt">The Big Quiz</span>
@@ -158,7 +183,7 @@
 
     <section class="pack" id="football">
       <div class="ph">
-        <h2>Sport Pack</h2>
+        <h2>Sport Night</h2>
         <p class="when">Before the match, or instead of it</p>
       </div>
       <p class="pn">Club legends, match-day memories and sporting greats.</p>
@@ -188,7 +213,7 @@
 
     <section class="pack" id="music">
       <div class="ph">
-        <h2>Music Pack</h2>
+        <h2>Music Night</h2>
         <p class="when">Anyone who claims to know their stuff</p>
       </div>
       <p class="pn">Four decades of argument, settled.</p>
@@ -331,7 +356,7 @@
     </section>
 
   <div class="tail">
-    <p>That is <span id="packCount">43</span> of them. There are <a href="/" id="catalogueCount">73</a> in total, including the ones that did not fit a pack.</p>
+    <p>That is <span id="packCount">43</span> of them. There are <a href="/" id="catalogueCount">73</a> in total, including the ones that did not fit a plan.</p>
   </div>
   </main>
 </div>

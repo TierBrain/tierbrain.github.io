@@ -33,8 +33,8 @@
       + '<g clip-path="url(#tbsc)"><rect y="5" width="48" height="11.07" fill="#f2d27a"/><rect y="19.47" width="48" height="9.07" fill="#d9694f"/><rect y="31.93" width="48" height="10.07" fill="#86bf9d"/></g></svg>';
     var f = document.createElement('footer'); f.id = 'tb-shell'; f.className = 'tb-foot tb-' + (tone === 'light' ? 'light' : 'dark');
     f.innerHTML = '<a class="tb-home" href="./" aria-label="All TierBrain games">' + mark + '<span class="tb-w"><span>Tier</span><b>Brain</b></span><span class="tb-sub">All games</span></a>'
-      + '<p class="tb-shop">Hosting a quiz night? <a href="https://payhip.com/TierBrain" target="_blank" rel="noopener">Printable quiz packs in the shop</a></p>'
-      + '<nav class="tb-links" aria-label="About and legal"><a href="https://payhip.com/TierBrain" target="_blank" rel="noopener">Shop</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html#report">Report a question</a></nav>'
+      + '<p class="tb-shop">Hosting a quiz night? <a href="https://www.etsy.com/uk/shop/TierBrain" target="_blank" rel="noopener">Printable quiz packs on Etsy</a> (also on <a href="https://payhip.com/TierBrain" target="_blank" rel="noopener">Payhip</a>)</p>'
+      + '<nav class="tb-links" aria-label="About and legal"><a href="https://www.etsy.com/uk/shop/TierBrain" target="_blank" rel="noopener">Shop</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html#report">Report a question</a></nav>'
       + (notice === 'quiz' ? '<p class="tb-fine">TierBrain is an independent site. It is not affiliated with, endorsed by or sponsored by any club, league, broadcaster, programme or brand named in a quiz.</p>' : '');
     var host = (target && document.querySelector(target)) || document.body; host.appendChild(f);
   }
