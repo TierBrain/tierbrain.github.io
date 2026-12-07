@@ -1,4 +1,4 @@
-"""The home page footer links to both shops: Payhip and Etsy."""
+"""The home page footer links to both shops, Etsy first and Payhip second."""
 import re
 import unittest
 from html.parser import HTMLParser
@@ -60,9 +60,11 @@ class ShopLinks(unittest.TestCase):
         payhip = [l for l in footer_links() if l[0] == PAYHIP]
         self.assertEqual(len(payhip), 2)
 
-    def test_etsy_button_sits_after_print_packs_button(self):
+    def test_etsy_comes_first(self):
         hrefs = [l[0] for l in footer_links() if l[1].get("class") == "support"]
-        self.assertEqual(hrefs[:2], [PAYHIP, ETSY])
+        self.assertEqual(hrefs[:2], [ETSY, PAYHIP])
+        nav = [l for l in footer_links() if l[1].get("class") is None and l[0] in (ETSY, PAYHIP)]
+        self.assertEqual([(l[0], l[2]) for l in nav], [(ETSY, "Shop"), (PAYHIP, "Payhip")])
 
     def test_no_stray_shop_urls(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")

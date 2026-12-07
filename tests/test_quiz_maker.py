@@ -77,7 +77,7 @@ class QuizMakerPageTests(unittest.TestCase):
         html = page_text()
         for url in (LISTING, OFFICE):
             links = re.findall(r'<a [^>]*href="' + re.escape(url) + r'"[^>]*>', html)
-            self.assertEqual(len(links), 2, url)
+            self.assertEqual(len(links), 3, url)  # on arrival, after making a quiz, and at the end
             for link in links:
                 self.assertIn('target="_blank"', link)
                 self.assertIn('rel="noopener"', link)
