@@ -92,6 +92,21 @@ button,input{font:inherit;color:inherit}
     grid-template-areas:"head head" "goal goal" "chips chips" "stage turn" "stage q";column-gap:24px;row-gap:14px;align-items:start}
   html.tv #vLevel .lvlhead{grid-area:head} html.tv #lvGoal{grid-area:goal;margin:0} html.tv #gloryChips{grid-area:chips}
   html.tv #stage{grid-area:stage} html.tv #turn{grid-area:turn} html.tv #qBox{grid-area:q}
+  /* the Senate in the narrower right-hand column: the claim uses the full width, the stamp lands beneath it, and a group's votes sit two to a row, the thumbs showing just their icons (each keeps its spoken label) */
+  html.tv #qBox .claim .q{padding-right:0} html.tv #qBox .seal-stamp{position:static;display:inline-block;margin:8px 0 2px;font-size:26px}
+  html.tv #qBox .votes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} html.tv #qBox .vrow{padding:6px 8px}
+  html.tv #qBox .votes .thumb{font-size:0;gap:0;padding:6px 10px;min-height:42px}
+}
+/* any wide, landscape screen (a laptop, or a TV without the TV button) gets the same side-by-side level, at normal size, so the scene and the question are seen together */
+@media (min-width:1000px) and (min-aspect-ratio:4/3) and (min-height:560px){
+  html:not(.tv) #vLevel{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;
+    grid-template-areas:"head head" "goal goal" "chips chips" "stage turn" "stage q";column-gap:24px;row-gap:14px;align-items:start}
+  html:not(.tv) #vLevel .lvlhead{grid-area:head} html:not(.tv) #lvGoal{grid-area:goal;margin:0} html:not(.tv) #gloryChips{grid-area:chips}
+  html:not(.tv) #stage{grid-area:stage} html:not(.tv) #turn{grid-area:turn} html:not(.tv) #qBox{grid-area:q}
+  /* as above: the Senate in the narrower right-hand column: the claim uses the full width, the stamp lands beneath it, and a group's votes sit two to a row, the thumbs showing just their icons (each keeps its spoken label) */
+  html:not(.tv) #qBox .claim .q{padding-right:0} html:not(.tv) #qBox .seal-stamp{position:static;display:inline-block;margin:8px 0 2px;font-size:26px}
+  html:not(.tv) #qBox .votes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} html:not(.tv) #qBox .vrow{padding:6px 8px}
+  html:not(.tv) #qBox .votes .thumb{font-size:0;gap:0;padding:6px 10px;min-height:42px}
 }
 .goal{margin:-6px 0 0;font-weight:800;color:var(--stone);font-size:16px;line-height:1.4}
 .goal b{color:var(--ink);font-family:var(--inscribe);letter-spacing:.06em;font-size:13px;margin-right:6px}

@@ -50,7 +50,7 @@ h1{font-size:clamp(28px,3.4vw,44px);line-height:1.15;margin:18px 0 10px;}
 .lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:18px;align-items:start;}
 @media (max-width:800px){ .lobby{grid-template-columns:1fr;} }
 .panel{background:var(--panel);border:2px solid var(--panel-edge);border-radius:16px;padding:22px;}
-.code{font-family:var(--type);font-size:clamp(46px,7vw,84px);letter-spacing:.14em;color:var(--brass-hi);text-align:center;}
+.code{font-family:var(--type);font-size:clamp(46px,7vw,84px);letter-spacing:.14em;color:var(--glyph);text-align:center;}
 .panel .codelabel{text-align:center;font-family:var(--type);color:var(--ink-soft);font-size:16px;}
 .qr{display:block;width:190px;height:190px;margin:14px auto 8px;background:#fff;border-radius:10px;}
 .url{display:block;text-align:center;font-family:var(--type);font-size:16px;color:var(--ink-soft);word-break:break-all;}
@@ -109,6 +109,29 @@ h1{font-size:clamp(28px,3.4vw,44px);line-height:1.15;margin:18px 0 10px;}
 .machine .glow{fill:#9fe8ff;opacity:0;transition:opacity 1.2s;}
 .machine.awake .glow{opacity:.9;}
 .machine.awake{animation:hum 1.6s ease-in-out infinite;}
+/* the big screen's pictures: the house in the lobby, the room just played, the machine at the end */
+.tv-art{position:relative;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 82% 22%,#f4ecd0 0 14px,rgba(244,236,208,.22) 15px,rgba(244,236,208,0) 50px),
+    radial-gradient(1.5px 1.5px at 18% 22%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 36% 12%,#fff 99%,transparent),radial-gradient(1px 1px at 52% 30%,#fff 99%,transparent),
+    radial-gradient(1.5px 1.5px at 66% 14%,#fff 99%,transparent),radial-gradient(1px 1px at 10% 44%,#fff 99%,transparent),radial-gradient(1px 1px at 90% 50%,#fff 99%,transparent),
+    linear-gradient(180deg,#0b1022,#1b2442);box-shadow:inset 0 0 0 2px rgba(201,164,106,.45);}
+.ed-bible .tv-art{background:radial-gradient(ellipse at 50% 30%,rgba(255,174,61,.28),rgba(255,174,61,0) 60%),linear-gradient(180deg,#1a120b,#2a1d12);}
+.lobby-head{display:grid;grid-template-columns:minmax(0,1fr) 26%;gap:28px;align-items:stretch;}
+.lobby-head .lead{margin-bottom:0;}
+.lobby-art{margin-top:18px;min-height:140px;align-items:flex-end;}
+.lobby-art svg{height:88%;width:auto;max-width:84%;display:block;}
+.ed-bible .lobby-art{align-items:center;} .ed-bible .lobby-art svg{height:78%;}
+@media (max-width:900px),(max-height:560px){ .lobby-head{grid-template-columns:1fr;} .lobby-art{display:none;} }
+.scene-art{flex:1;min-height:170px;max-height:52vh;margin-top:26px;}
+.scene-art .halo{position:absolute;inset:0;margin:auto;width:min(46vh,420px);height:min(46vh,420px);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,196,92,.42),rgba(255,196,92,0) 66%);animation:tvHalo 3.4s ease-in-out infinite;}
+@keyframes tvHalo{50%{opacity:.55;transform:scale(.92);}}
+.scene-art .glyph{position:relative;width:clamp(90px,22vh,220px);height:auto;}
+.scene-art .glyph *{stroke:#f2cf86;}
+.scene-art.lost .glyph{opacity:.5;} .scene-art.lost .halo{display:none;}
+.scene-art .machine{position:relative;height:min(40vh,380px);width:auto;max-width:90%;padding:0;transform:none;animation:none;}
+.scene-art .machine .msock,.scene-art .machine text{display:none;}
+@media (prefers-reduced-motion: reduce){ .scene-art .halo{animation:none;} }
 @keyframes hum{50%{transform:translate(-50%,calc(-50% - 4px));}}
 .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .wires line{stroke:var(--panel-edge);stroke-width:2;}
@@ -206,8 +229,13 @@ h1{font-size:clamp(28px,3.4vw,44px);line-height:1.15;margin:18px 0 10px;}
 
   <section class="screen" id="lobby">
     <div class="bar"><div class="plate">Full Circuit</div><span class="meta" id="status">Opening the house&hellip;</span></div>
-    <h1>Something in this house is asleep</h1>
-    <p class="lead">Join on your phones. One of you goes into each room while everyone else watches up here and shouts. What you win in one room helps in another, and the parts you collect wake the machine in the finale.</p>
+    <div class="lobby-head">
+      <div>
+      <h1>Something in this house is asleep</h1>
+      <p class="lead">Join on your phones. One of you goes into each room while everyone else watches up here and shouts. What you win in one room helps in another, and the parts you collect wake the machine in the finale.</p>
+      </div>
+      <div class="tv-art lobby-art" id="lobbyArt" aria-hidden="true"></div>
+    </div>
     <div class="lobby">
       <div class="panel">
         <div class="codelabel">Tonight&rsquo;s code</div>
@@ -250,6 +278,7 @@ h1{font-size:clamp(28px,3.4vw,44px);line-height:1.15;margin:18px 0 10px;}
     <h1 id="aTitle"></h1>
     <p class="lead" id="aText"></p>
     <div><button class="go" id="aBtn" type="button">Back to the hallway</button></div>
+    <div class="tv-art scene-art" id="aArt" aria-hidden="true"></div>
   </section>
 
   <section class="screen" id="finale" hidden>
@@ -291,6 +320,7 @@ h1{font-size:clamp(28px,3.4vw,44px);line-height:1.15;margin:18px 0 10px;}
     <h1 id="endTitle"></h1>
     <p class="lead" id="endText"></p>
     <div><button class="go" id="againBtn" type="button">Play again</button></div>
+    <div class="tv-art scene-art" id="eArt" aria-hidden="true"></div>
   </section>
 </div>
 
@@ -346,7 +376,18 @@ var ORDER = ['switchboard','glasshouse','orrery','strongroom','darkroom'];
 var G = { code:'', phase:'lobby', players:[], done:{}, items:[], depth:0, finalePenalty:0, fuse:false, keyUsed:false,
           room:null, player:null, roomSeq:0, playedBy:{}, seen:{}, poll:0 };
 
-function show(id){ document.querySelectorAll('.screen').forEach(function(s){ s.hidden = (s.id !== id); }); }
+function show(id){ document.querySelectorAll('.screen').forEach(function(s){ s.hidden = (s.id !== id); }); paintArt(id); }
+/* the big screen's pictures (see .tv-art): painted whenever a screen is shown */
+function paintArt(id){
+  try{
+    if(id==='after'){ var R=ROOMS[G.room], won=G.done[G.room]==='won', a=$('aArt'); if(!R||!a)return;
+      a.className='tv-art scene-art'+(won?'':' lost'); a.innerHTML='<div class="halo"></div>'+R.glyph; }
+    if(id==='ending'){ var e=$('eArt'), m=$('machine'); if(!e||!m)return;
+      var c=m.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(function(n){ n.removeAttribute('id'); });
+      c.classList.toggle('awake',!!G.awake); e.className='tv-art scene-art'+(G.awake?'':' lost'); e.innerHTML=G.awake?'<div class="halo"></div>':''; e.appendChild(c); }
+  }catch(err){}
+}
+document.addEventListener('DOMContentLoaded',function(){ var l=document.getElementById('lobbyArt'); if(l&&typeof HOUSE_SVG==='string')l.innerHTML=HOUSE_SVG; });
 function nameOf(id){ var p = G.players.filter(function(x){ return x.id === id; })[0]; return p ? p.name : 'Someone'; }
 function hostIssue(detail){
   var box=$('connectionIssue');
