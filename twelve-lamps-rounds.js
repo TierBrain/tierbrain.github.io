@@ -15,7 +15,7 @@ const plural = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'))
 /* ======================================================================= the classic round (Simple quiz) */
 const classic = {
   title: 'Three questions',
-  rule: c => c.multi ? 'Three questions. A miss can be stolen. The most points in the round takes the lamp.' : 'Three questions. Two right lights the lamp.',
+  rule: c => c.multi ? 'A miss can be stolen. The most points in the round takes the lamp.' : 'Two right answers light the lamp.',
   async play(c){ let right = 0;
     for (let k = 0; k < 3; k++) { c.count('Question ' + (k + 1) + ' of 3');
       const r = await c.question(c.drawQ(), { who: c.me, pts: 10, steal: true });

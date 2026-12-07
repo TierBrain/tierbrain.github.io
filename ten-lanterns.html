@@ -210,6 +210,11 @@ body.net #opts .opt{cursor:default}
 .opt.picked{border-color:var(--brass);background:#fff6dc}
 #round.intro #introHint{opacity:1;transition-delay:1s}
 .rhead{text-align:center;padding:4px 16px 0}
+/* a soft plaque behind the world's title and line, so they read over the busiest part of any picture */
+.rhead{position:relative;isolation:isolate}
+.rhead::before{content:'';position:absolute;left:50%;top:50%;z-index:-1;width:min(820px,94vw);height:calc(100% + 34px);transform:translate(-50%,-50%);border-radius:999px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(8,10,28,.7),rgba(8,10,28,.5) 62%,rgba(8,10,28,0));opacity:.8;transition:opacity .6s}
+#round.intro .rhead::before{opacity:1}
 .rhead h2{font-family:var(--head);font-weight:800;font-size:clamp(28px,3.4vw,48px);margin:0;line-height:1;text-shadow:0 3px 18px rgba(0,0,0,.65),0 0 2px rgba(0,0,0,.5)}
 .rhead p{font-family:var(--flour);font-style:italic;margin:6px 0 0;color:#fbeed0;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .qcard{width:min(980px,calc(100% - 28px));margin:clamp(14px,3vh,34px) auto 0;background:var(--paper);color:var(--ink);border-radius:22px;padding:clamp(16px,2.6vw,30px);box-shadow:0 20px 50px rgba(0,0,0,.45)}
@@ -601,7 +606,7 @@ body.net #opts .opt{cursor:default}
   <div class="go"><button class="btn" id="againBtn" type="button">Play again</button><button class="btn ghost" id="changeBtn" type="button">Change the setup</button></div>
 </main>
 <div id="sure" hidden role="dialog" aria-modal="true" aria-labelledby="sureHead"><div class="box"><h2 id="sureHead">Leave this game?</h2><p id="sureText"></p><div class="go"><button class="btn" id="sureNo" type="button">Keep playing</button><button class="btn ghost" id="sureYes" type="button">Leave</button></div></div></div>
-<div id="buildTag">Build 11</div>
+<div id="buildTag">Build 12</div>
 <div id="fx" aria-hidden="true"></div>
 <div id="cutFlash" aria-hidden="true"></div>
 
