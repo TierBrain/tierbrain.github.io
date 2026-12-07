@@ -121,7 +121,17 @@ WORLDS.flight = () => {
   const defs = grad('w-fl-sky', [[0, '#1b2440'], [1, '#1b2440']]) + radial('w-fl-moon', [[0, '#fff6d6', .5], [1, '#fff6d6', 0]])
     + grad('w-fl-body', [[0, '#d6452c'], [.6, '#d6452c'], [.6, '#a8321e'], [1, '#a8321e']]);
   let s = rect('url(#w-fl-sky)') + rays(1320, 150, '#212d55', 32) + stars(21, 60, 560, '#f3e6c8');
+  s += '<circle cx="1320" cy="150" r="150" fill="#f6c46a" opacity=".05"/><circle cx="1320" cy="150" r="110" fill="#f6c46a" opacity=".07"/>';
   s += '<circle cx="1320" cy="150" r="74" fill="#f2a93b"/><circle cx="1320" cy="150" r="58" fill="#f6c46a"/><circle cx="1346" cy="134" r="52" fill="#1b2440"/>';
+  // far below, the land at night: dark fields and the lights of towns and roads, gliding by slowly
+  const lr = rng(77); let land = '<path d="M0 724 Q400 708 800 720 T1600 714 V900 H0Z" fill="#111a33"/>';
+  for (let t = 0; t < 5; t++) { const tx = 120 + t * 320 + lr() * 80, ty = 756 + lr() * 40;
+    land += '<ellipse cx="' + f(tx) + '" cy="' + f(ty) + '" rx="90" ry="22" fill="#f2a93b" opacity=".12"/>';
+    for (let i = 0; i < 16; i++) land += '<circle cx="' + f(tx + (lr() - .5) * 130) + '" cy="' + f(ty + (lr() - .5) * 26) + '" r="' + f(2 + lr() * 2.2) + '" fill="#f6c46a" opacity="' + f(.6 + lr() * .4) + '"/>';
+    land += '<path d="M' + f(tx) + ' ' + f(ty) + ' q' + f(140 + lr() * 60) + ' ' + f(10 + lr() * 20) + ' ' + f(300) + ' ' + f(lr() * 20 - 10) + '" stroke="#f2a93b" stroke-width="1.6" stroke-dasharray="2 7" fill="none" opacity=".6"/>'; }
+  s += scroll(land, 120);
+  // another aircraft far off, its lights blinking
+  s += '<g transform="translate(0 300)"><g' + an('cross', 60, -25, 'linear', '--from:1700px;--to:-200px') + '><circle r="2.5" fill="#fff"' + an('blink', 1.4, 0, 'steps(1,end)') + '/><circle cx="10" r="2" fill="#d6452c"/></g></g>';
   s += '<g class="fx"' + an('shoot', 11, -3, 'linear', '--from:0px') + '><path d="M300 80 l-180 70" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/></g>';
   const clouds = (seed, y, n, rx, colour, op) => { const r = rng(seed); let c = ''; for (let i = 0; i < n; i++) { const x = 60 + (i + r() * .6) * (1480 / n), w = rx * (.7 + r() * .6);
     c += '<g opacity="' + op + '"><ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(w) + '" ry="' + f(w * .22) + '" fill="' + colour + '"/><ellipse cx="' + f(x - w * .3) + '" cy="' + f(y - w * .12) + '" rx="' + f(w * .45) + '" ry="' + f(w * .2) + '" fill="' + colour + '"/><ellipse cx="' + f(x + w * .25) + '" cy="' + f(y - w * .16) + '" rx="' + f(w * .4) + '" ry="' + f(w * .22) + '" fill="' + colour + '"/></g>'; } return c; };
@@ -145,16 +155,23 @@ WORLDS.railway = () => {
   const defs = grad('w-rw-sky', [[0, '#1b2440'], [1, '#1b2440']]) + radial('w-rw-moon', [[0, '#f4ecd0', .45], [1, '#f4ecd0', 0]])
     + grad('w-rw-lamp', [[0, '#f3e6c8', .45], [1, '#f3e6c8', .45]], 1, 0) + radial('w-rw-mist', [[0, '#d9d4ea', .8], [1, '#d9d4ea', 0]]);
   let s = rect('url(#w-rw-sky)') + rays(290, 150, '#212d55', 32) + stars(41, 50, 420, '#f3e6c8');
+  s += '<circle cx="290" cy="150" r="150" fill="#f3e6c8" opacity=".05"/><circle cx="290" cy="150" r="106" fill="#f3e6c8" opacity=".07"/>';
   s += '<circle cx="290" cy="150" r="66" fill="#f2a93b"/><circle cx="290" cy="150" r="50" fill="#f3e6c8"/>';
   const peaks = (seed, base, amp, colour, snow) => { const r = rng(seed); let pts = [[0, base]], x = 0; while (x < 1600) { x = Math.min(1600, x + 120 + r() * 160); pts.push([x - 80, base - amp * (.5 + r() * .5)], [x, base]); }
     pts[pts.length - 1] = [1600, base];
     let p = '<path d="M' + pts.map(([a, b]) => f(a) + ' ' + f(b)).join(' L') + ' V900 H0Z" fill="' + colour + '"/>';
     if (snow) pts.forEach(([a, b], k) => { if (k % 2 === 1) p += '<path d="M' + f(a) + ' ' + f(b) + ' l-22 ' + f(amp * .14) + ' l14 -6 l8 10 l10 -8 l14 6Z" fill="#f3e6c8" opacity=".8"/>'; });
     return p; };
-  s += scroll(peaks(2, 520, 300, '#2f7f7a', true), 160) + scroll(peaks(3, 600, 220, '#226062', true), 80);
+  s += scroll(peaks(2, 520, 300, '#2f7f7a', true), 160);
+  // mist lying in the valley between the ranges
+  s += '<g opacity=".11"><ellipse cx="380" cy="540" rx="520" ry="26" fill="#d9d4ea"/><ellipse cx="1220" cy="526" rx="580" ry="22" fill="#d9d4ea"/></g>';
+  s += scroll(peaks(3, 600, 220, '#226062', true), 80);
+  s += '<g opacity=".12"><ellipse cx="800" cy="640" rx="900" ry="30" fill="#d9d4ea"/></g>';
   const tr = rng(4); let pines = '<rect x="0" y="690" width="1600" height="210" fill="#14203a"/>';
   for (let i = 0; i < 26; i++) { const x = i * 62 + tr() * 30, h = 70 + tr() * 70; pines += '<path d="M' + f(x) + ' 700 l' + f(h * .28) + ' -' + f(h) + ' l' + f(h * .28) + ' ' + f(h) + 'Z" fill="#14203a"/>'; }
   s += scroll(pines, 30);
+  // a river far below the arches, catching the moon
+  s += '<rect x="0" y="846" width="1600" height="54" fill="#1f3a5a"/>' + range(60, 1540, 120).map((x, k) => '<path d="M' + x + ' ' + (862 + (k % 3) * 12) + ' h' + (30 + (k % 4) * 12) + '" stroke="#f3e6c8" stroke-width="3" stroke-linecap="round" opacity=".35"/>').join('');
   // the viaduct races past under the train
   let via = '<rect x="0" y="726" width="1600" height="26" fill="#24305a"/><rect x="0" y="720" width="1600" height="8" fill="#f2a93b"/>';
   via += range(0, 1440, 160).map(x => '<path d="M' + x + ' 752 H' + (x + 160) + ' V900 H' + (x + 140) + ' V820 a60 60 0 0 0 -120 0 V900 H' + x + 'Z" fill="#1b2440"/>').join('');
@@ -298,14 +315,21 @@ WORLDS.balloon = () => {
 WORLDS.manor = () => {
   const defs = grad('w-man-sky', [[0, '#1b2440'], [1, '#1b2440']]) + radial('w-man-moon', [[0, '#fff0c8', .55], [1, '#fff0c8', 0]]) + radial('w-man-win', [[0, '#f2a93b', .9], [1, '#f2a93b', 0]]) + radial('w-man-fog', [[0, '#f3e6c8', .5], [.98, '#f3e6c8', .5], [1, '#f3e6c8', 0]]);
   let s = rect('url(#w-man-sky)') + rays(1240, 190, '#212d55', 32) + stars(51, 50, 460, '#f3e6c8');
+  s += '<circle cx="1240" cy="190" r="220" fill="#f3e6c8" opacity=".04"/><circle cx="1240" cy="190" r="160" fill="#f3e6c8" opacity=".06"/>';
   s += '<circle cx="1240" cy="190" r="112" fill="#f2a93b"/><circle cx="1240" cy="190" r="92" fill="#f3e6c8"/>';
   const cl = (seed, y, op) => { const r = rng(seed); let c = ''; for (let i = 0; i < 5; i++) { const x = i * 330 + r() * 120, w = 160 + r() * 140; c += '<ellipse cx="' + f(x) + '" cy="' + f(y + r() * 70) + '" rx="' + f(w) + '" ry="' + f(w * .18) + '" fill="#14203a" opacity="' + op + '"/>'; } return c; };
   s += scroll(cl(4, 150, .75), 60) + scroll(cl(5, 260, .6), 90);
   s += '<g class="fx"' + an('lightning', 13, -6, 'linear') + '><rect width="1600" height="900" fill="#f3e6c8" opacity=".22"/></g>';
   // hills, the manor and its windows
+  s += '<path d="M0 700 Q260 630 520 660 T1040 600 T1600 610 V900 H0Z" fill="#1f2a50"/>';
   s += '<path d="M0 760 Q300 690 600 720 T1100 640 T1600 660 V900 H0Z" fill="#14203a"/>';
   s += '<path d="M1010 760 V420 L1060 340 L1110 420 V380 L1180 250 L1250 380 V420 H1320 L1370 300 L1420 420 V450 L1470 390 L1520 450 V760Z" fill="#0f1830"/><path d="M1180 250 V200 M1370 300 V262" stroke="#0f1830" stroke-width="6"/>'
-    + '<rect x="1290" y="356" width="18" height="40" fill="#0f1830"/><rect x="1440" y="410" width="16" height="30" fill="#0f1830"/>';
+    + '<rect x="1290" y="356" width="18" height="40" fill="#0f1830"/><rect x="1440" y="410" width="16" height="30" fill="#0f1830"/>'
+    // moonlight catching the roofs and towers
+    + '<path d="M1010 760 V420 L1060 340 L1110 420 V380 L1180 250 L1250 380 V420 H1320 L1370 300 L1420 420 V450 L1470 390 L1520 450 V760" fill="none" stroke="#3c4c80" stroke-width="4" stroke-linejoin="round" opacity=".85"/>'
+    // the front door open, lamplight spilling down the path
+    + '<path d="M1226 762 C1150 800 980 822 860 900 H990 C1066 842 1186 806 1256 762Z" fill="#26315c"/>'
+    + '<path d="M1222 760 V718 a18 18 0 0 1 36 0 V760Z" fill="#f2a93b"/><path d="M1222 760 H1258 L1300 812 H1180Z" fill="#f2a93b" opacity=".16"/>';
   const wins = [[1040, 460], [1080, 460], [1150, 430], [1200, 430], [1150, 520], [1200, 520], [1290, 480], [1350, 470], [1400, 470], [1350, 560], [1460, 500], [1480, 600], [1040, 600], [1250, 640]];
   s += wins.map(([x, y], k) => { const lit = k % 3 !== 1; return '<g transform="translate(' + x + ' ' + y + ')"><rect x="-10" y="-22" width="20" height="36" rx="10" fill="#24305a"/>'
     + (lit ? '<g' + an(k % 4 === 0 ? 'room' : 'flicker', k % 4 === 0 ? 12 : 2 + (k % 5) * .4, k % 4 === 0 ? -k * 1.5 : -k * .3, 'linear') + '>' + (k % 4 === 0 ? '<circle r="30" fill="url(#w-man-win)" opacity=".7"/>' : '') + '<rect x="-10" y="-22" width="20" height="36" rx="10" fill="#f2a93b"/></g>' : '') + '</g>'; }).join('');
