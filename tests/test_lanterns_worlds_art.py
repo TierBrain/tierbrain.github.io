@@ -1,7 +1,9 @@
-"""Ten Lanterns artwork, first set: the Ice Age cave's mouth is a clear night (snow, hills, pines, stars) that the
+"""Ten Lanterns artwork. First set: the Ice Age cave's mouth is a clear night (snow, hills, pines, stars) that the
 firelight no longer tints, the cave has depth behind the fire, and the mammoth sits clear of the title; the
 submarine has the surface far above, a passing whale and rock spires in the distance; the galleon has a lighthouse
-on a rocky point, rigging, a lit stern and spray at the bow."""
+on a rocky point, rigging, a lit stern and spray at the bow. Second set: the night flight has town lights far below and another aircraft far off;
+the mountain railway has valley mist and a river under the viaduct; the manor has a far hill, moonlit roofs and an
+open door with lamplight down the path."""
 import re
 import unittest
 from pathlib import Path
@@ -38,8 +40,18 @@ class LanternWorldsArt(unittest.TestCase):
         self.assertNotIn('filter', self.js)
         self.assertNotIn(chr(0x2014), self.js)
         page = (ROOT / 'ten-lanterns.html').read_text(encoding='utf-8')
-        self.assertIn('ten-lanterns-worlds.js?v=6', page)
-        self.assertIn('<div id="buildTag">Build 13</div>', page)
+        self.assertIn('ten-lanterns-worlds.js?v=7', page)
+        self.assertIn('<div id="buildTag">Build 14</div>', page)
+
+    def test_second_set_has_depth(self):
+        self.assertIn('the lights of towns and roads', world(self.js, 'flight'))
+        self.assertIn('another aircraft far off', world(self.js, 'flight'))
+        rail = world(self.js, 'railway')
+        self.assertIn('mist lying in the valley', rail)
+        self.assertIn('a river far below the arches', rail)
+        manor = world(self.js, 'manor')
+        self.assertIn('moonlight catching the roofs', manor)
+        self.assertIn('the front door open', manor)
 
 
 if __name__ == '__main__':
