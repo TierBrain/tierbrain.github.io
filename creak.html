@@ -35,6 +35,19 @@
   .wrap{width:100%;max-width:560px;padding:8px 16px 30px;display:flex;flex-direction:column;align-items:center;}
   .boardwrap{width:100%;position:relative;}
   @media (min-width:900px) and (min-height:700px){ .wrap{max-width:min(760px,calc(100vh - 275px));} }
+  /* a television or a wide laptop: the board takes the screen's full height and the controls sit beside it */
+  @media (min-width:1000px) and (min-aspect-ratio:4/3) and (min-height:560px){
+    .wrap{max-width:none;width:auto;display:grid;grid-template-columns:min(calc(100vh - 140px),62vw) minmax(280px,340px);grid-template-rows:auto auto auto 1fr;
+      column-gap:34px;align-items:start;align-content:center;justify-items:stretch;padding-top:0;}
+    .boardwrap{grid-column:1;grid-row:1 / span 4;}
+    .hud,#roll,#newgame,.soloopts{grid-column:2;}
+    .hud{margin-top:0;flex-direction:column;align-items:flex-start;} .hud .die{align-self:center;width:72px;height:72px;}
+    #newgame{justify-self:center;}
+    .qcard{zoom:1.3;}
+  }
+  @media (min-width:1700px) and (min-height:950px) and (min-aspect-ratio:4/3){ .qcard{zoom:1.6;}
+    .wrap{grid-template-columns:min(calc(100vh - 150px),62vw) minmax(360px,440px);} .status{font-size:21px;} #roll{font-size:24px;padding:20px 26px;}
+    .btn.small{font-size:17px;padding:11px 18px;} }
   canvas{width:100%;height:auto;display:block;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.4);}
   .hud{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:10px 12px 10px 16px;border-radius:16px;background:rgba(22,11,15,.74);border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
   .status{font-weight:800;color:var(--dim);font-size:15px;flex:1;min-height:22px;}
@@ -366,18 +379,30 @@ function genBoard(){
   const ladders=[], snakes=[];
   const nLad=Math.max(4,Math.round(TOP*0.09)), nSnk=Math.max(4,Math.round(TOP*0.09));
   const spanLo=Math.max(5,Math.round(TOP*0.08)), spanHi=Math.max(spanLo+2,Math.round(TOP*0.28));
+  /* Keep the board readable on a phone: ladders climb fairly upright, and nothing is laid on top of another piece.
+     The first tries insist on clear space; if a board cannot be filled that way, the last tries allow it as before. */
+  function gp(n){ const i=n-1, row=Math.floor(i/COLS), k=i%COLS; return [(row%2===0?k:COLS-1-k)+.5, row+.5]; }
+  function segGap(a,b,c,d){
+    function pt(p,q,r){ const vx=r[0]-q[0], vy=r[1]-q[1], L=vx*vx+vy*vy||1; let t=((p[0]-q[0])*vx+(p[1]-q[1])*vy)/L; t=t<0?0:t>1?1:t; const dx=q[0]+t*vx-p[0], dy=q[1]+t*vy-p[1]; return Math.sqrt(dx*dx+dy*dy); }
+    function cross(p,q,r){ return (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]); }
+    const d1=cross(a,b,c), d2=cross(a,b,d), d3=cross(c,d,a), d4=cross(c,d,b);
+    if(((d1>0&&d2<0)||(d1<0&&d2>0)) && ((d3>0&&d4<0)||(d3<0&&d4>0))) return 0;
+    return Math.min(pt(a,c,d),pt(b,c,d),pt(c,a,b),pt(d,a,b)); }
+  function clear(from,to,list,gap){ const a=gp(from), b=gp(to); return list.every(function(o){ return segGap(a,b,gp(o.from),gp(o.to))>=gap; }); }
   let guard=0;
-  while(ladders.length<nLad && guard++<800){
+  while(ladders.length<nLad && guard++<1600){
     const from=freeSquare(2, TOP-spanLo-1); if(from<0) continue;
     const to=from+rint(spanLo,spanHi); if(to>=TOP || used.has(to)) continue;
+    if(guard<1200 && (Math.abs(gp(to)[0]-gp(from)[0])>3.5 || !clear(from,to,ladders,.9))) continue;
     used.add(from); used.add(to);
     const life=Math.max(6, Math.round(TOP*0.34 - (from/TOP)*(TOP*0.17)));
     ladders.push({from,to,health:life,maxHealth:life,alive:true});
   }
   guard=0;
-  while(snakes.length<nSnk && guard++<800){
+  while(snakes.length<nSnk && guard++<1600){
     const from=freeSquare(Math.round(TOP*0.10), TOP-1); if(from<0) continue;
     const to=from-rint(spanLo,spanHi); if(to<2 || used.has(to)) continue;
+    if(guard<1200 && !(clear(from,to,snakes,.9) && clear(from,to,ladders,.6))) continue;
     used.add(from); used.add(to); const thr=(from>TOP*0.6)?2:3; snakes.push({from,to,stir:0,threshold:thr,alive:true});
   }
   // Craters: holes torn in the board itself. A couple exist from the start,
@@ -443,7 +468,7 @@ function squareCenter(n){ // n: 1..TOP, boustrophedon from bottom-left
 
 // ---------- sizing ----------
 function resize(){
-  const wrapW=Math.min(cv.parentElement.clientWidth, 760);
+  const wrapW=Math.min(cv.parentElement.clientWidth, 1100);
   CELL=Math.floor(wrapW/COLS);
   W=CELL*COLS; H=CELL*ROWS;
   cv.style.width=W+'px'; cv.style.height=H+'px';
