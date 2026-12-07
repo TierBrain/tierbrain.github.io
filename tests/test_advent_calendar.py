@@ -107,7 +107,7 @@ class AdventCalendarBrowser(unittest.TestCase):
           today: (document.querySelector('#adventDoors .today') || {}).getAttribute ? document.querySelector('#adventDoors .today').getAttribute('href') : null,
           feature: (document.querySelector('#adventToday a.btn') || {}).getAttribute ? document.querySelector('#adventToday a.btn').getAttribute('href') : null,
           question: !!document.querySelector('#adventQ #qotd'),
-          offer: !!document.querySelector('#adventMore #xmasOffer'),
+          offer: !!document.querySelector('#adventShop #xmasOffer'),
           wide: document.documentElement.scrollWidth > innerWidth })""")
 
     def test_normal_page_before_december(self):
