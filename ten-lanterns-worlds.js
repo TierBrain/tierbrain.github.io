@@ -79,6 +79,11 @@ WORLDS.submarine = () => {
   const defs = grad('w-sub-sea', [[0, '#2f7f7a'], [.34, '#2f7f7a'], [.34, '#226062'], [.68, '#226062'], [.68, '#1b2440'], [1, '#1b2440']]) + grad('w-sub-hull', [[0, '#d6452c'], [.55, '#d6452c'], [.55, '#a8321e'], [1, '#a8321e']])
     + grad('w-sub-beam', [[0, '#f3e6c8', .4], [1, '#f3e6c8', .4]], 1, 0) + grad('w-sub-shaft', [[0, '#f3e6c8', 0.1], [1, '#f3e6c8', 0.1]]);
   let s = rect('url(#w-sub-sea)');
+  // the surface far above, rippling with light
+  s += '<path d="M0 0 H1600 V40 Q1500 58 1400 40 T1200 40 T1000 40 T800 40 T600 40 T400 40 T200 40 T0 40Z" fill="#5aa89d" opacity=".55"/>';
+  s += range(60, 1540, 140).map((x, k) => '<path d="M' + x + ' ' + (70 + (k % 3) * 16) + ' q30 -10 60 0" stroke="#bfe3da" stroke-width="3" fill="none" stroke-linecap="round" opacity=".35"' + an('glow', 3 + (k % 4) * .7, -k * .6, 'ease-in-out', '--g:.15') + '/>').join('');
+  // a whale far off, crossing slowly in the blue
+  s += '<g transform="translate(0 190)"><g' + an('cross', 90, -20, 'linear', '--from:1700px;--to:-700px') + ' opacity=".5"><path d="M0 0 C50 -46 200 -58 330 -26 C380 -14 410 -4 440 -26 L486 -62 L474 0 L486 52 L440 22 C400 36 320 50 210 48 C100 46 24 34 0 0Z" fill="#1d5a5c"/><circle cx="70" cy="-6" r="5" fill="#2f7f7a"/></g></g>';
   s += [[160, 120], [760, 120], [1300, 100]].map(([x, w]) => '<g transform="translate(' + x + ' 0)"><g class="shaft"><path d="M0 0 L' + w + ' 0 L' + (w + 160) + ' 900 L80 900Z" fill="url(#w-sub-shaft)"/></g></g>').join('');
   s += '<g class="fx">' + risers(3, 14, 800, 900, 1600, { r: [1.2, 2.6], fill: '#f3e6c8', dur: [10, 18], rise: 900, op: .5, sc: 1, wob: 80 }) + '</g>';
   // fish passing
@@ -86,7 +91,8 @@ WORLDS.submarine = () => {
   const r = rng(5); let shoal = ''; for (let i = 0; i < 14; i++) shoal += fish(r() * 220, r() * 90, .7 + r() * .5);
   s += '<g transform="translate(0 210)"><g' + an('cross', 34, -8, 'linear', '--from:1700px;--to:-500px') + '><g transform="scale(-1 1)">' + shoal + '</g></g></g>';
   s += '<g transform="translate(0 120)"><g' + an('cross', 52, -30, 'linear', '--from:1800px;--to:-400px') + ' opacity=".6"><g transform="scale(-.8 .8)">' + shoal + '</g></g></g>';
-  // the seabed slides by: far ridge, then rocks and swaying kelp
+  // the seabed slides by: rock spires far off, the far ridge, then rocks and swaying kelp
+  s += scroll('<path d="M60 900 L90 640 L120 600 L150 660 L180 900Z M380 900 L420 560 L450 520 L470 580 L520 900Z M700 900 C720 700 760 640 820 640 C880 640 920 700 940 900 H880 C870 760 850 720 820 720 C790 720 770 760 760 900Z M1120 900 L1150 620 L1190 590 L1210 650 L1250 900Z M1420 900 L1440 680 L1470 650 L1500 700 L1520 900Z" fill="#1c4a52"/>', 150);
   s += scroll('<path d="M0 760 Q120 700 260 740 T520 720 T800 750 T1060 710 T1320 740 T1600 760 V900 H0Z" fill="#14203a"/>', 90);
   const kr = rng(9); let kelp = '<path d="M0 840 Q200 800 400 830 T800 820 T1200 836 T1600 840 V900 H0Z" fill="#0f1830"/>';
   for (let i = 0; i < 12; i++) { const x = 40 + i * 132 + kr() * 40, h = 120 + kr() * 160;
@@ -100,6 +106,8 @@ WORLDS.submarine = () => {
     + '<path d="M40 80 C40 30 140 20 380 20 C620 20 760 40 770 80 C760 120 620 140 380 140 C140 140 40 130 40 80Z" fill="url(#w-sub-hull)"/>'
     + '<path d="M320 22 L340 -40 L470 -40 L500 22Z" fill="#f2a93b"/><path d="M420 -40 V-100 H460" stroke="#f2a93b" stroke-width="9" fill="none" stroke-linecap="round"/>'
     + '<path d="M70 80 H740" stroke="#8a2a18" stroke-width="3" opacity=".7"/>'
+    + range(160, 640, 80).map(x => '<circle cx="' + x + '" cy="74" r="26" fill="#f6c46a" opacity=".16"/>').join('')
+    + '<path d="M120 24 C220 18 520 18 640 28" stroke="#f2a93b" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/>'
     + range(160, 640, 80).map((x, k) => '<circle cx="' + x + '" cy="74" r="13" fill="#f3e6c8"' + an('glow', 2.5 + (k % 3) * .6, -k * .5, 'ease-in-out', '--g:.55') + '/>').join('')
     + '<path d="M40 80 L0 40 L10 80 L0 120Z" fill="#f2a93b"/>'
     + '<g transform="translate(-8 80)"><g class="prop"' + an('prop', .18, 0, 'linear') + '><ellipse rx="10" ry="38" fill="#f3e6c8"/></g></g>'
@@ -175,16 +183,28 @@ WORLDS.galleon = () => {
   // lightning: a bolt and a flash across the sky
   s += '<g class="fx"' + an('lightning', 9, -2, 'linear') + '><rect width="1600" height="900" fill="#f3e6c8" opacity=".35"/><path d="M1220 0 L1180 120 L1215 120 L1160 260 L1200 255 L1130 420" stroke="#f6c46a" stroke-width="7" fill="none" stroke-linejoin="round"/></g>';
   const waves = (y, colour, amp, len) => { let d = 'M0 ' + y; for (let x = 0; x < 1600; x += len) d += ' Q' + (x + len / 4) + ' ' + (y - amp) + ' ' + (x + len / 2) + ' ' + y + ' T' + (x + len) + ' ' + y; return '<path d="' + d + ' V900 H0Z" fill="' + colour + '"/>'; };
+  // a rocky point on the horizon, its lighthouse sweeping the storm
+  s += '<path d="M0 380 V318 Q50 292 120 304 Q170 312 210 336 Q250 356 290 380Z" fill="#0c1428"/>';
+  s += '<path d="M121 236 L540 204 L540 282Z" fill="#f6e6b0" opacity=".09"/><path d="M121 236 L380 220 L380 262Z" fill="#f6e6b0" opacity=".1"/>';
+  s += '<path d="M110 306 L114 246 L128 246 L132 306Z" fill="#f3e6c8"/><path d="M112 284 H130 M113 264 H129" stroke="#d6452c" stroke-width="7"/>';
+  s += '<rect x="112" y="232" width="18" height="14" fill="#f6c46a"' + an('glow', 4, 0, 'ease-in-out', '--g:.6') + '/><path d="M108 232 L121 220 L134 232Z" fill="#14203a"/>';
+  s += scroll(range(0, 1500, 180).map((x, k) => '<path d="M' + (x + 40) + ' ' + (420 + (k % 3) * 34) + ' q30 -8 60 0" stroke="#5aa89d" stroke-width="3" fill="none" opacity=".5"/>').join(''), 30);
   s += scroll(waves(640, '#226062', 26, 200), 16);
   // the ship rolls and pitches
   s += '<g transform="translate(560 690)"><g' + an('bob', 4.5, 0, 'ease-in-out', '--b:-16px') + '><g class="ship"' + an('rock', 6, 0, 'ease-in-out') + '>'
     + '<path d="M-260 -40 L280 -40 L240 30 L-220 30Z" fill="#8a5a2a"/><path d="M-250 -22 H270" stroke="#5a3418" stroke-width="5"/><path d="M200 -40 L300 -110 L300 -40Z" fill="#8a5a2a"/><path d="M-260 -40 L-290 -100 L-230 -100 L-220 -40Z" fill="#8a5a2a"/>'
     + range(-180, 200, 60).map(x => '<rect x="' + x + '" y="-20" width="16" height="12" fill="#14203a"/>').join('')
+    + '<path d="M-272 -92 h12 v14 h-12Z M-252 -92 h12 v14 h-12Z" fill="#f6c46a" opacity=".9"/>'
+    + '<path d="M300 -110 L420 -150" stroke="#5a3418" stroke-width="6" stroke-linecap="round"/>'
+    + '<path d="M-120 -340 L-290 -100 M-120 -340 L20 -420 L160 -340 L410 -146 M20 -420 L300 -110 M160 -340 L300 -110 M-120 -340 L-232 -40" stroke="#3a2410" stroke-width="2" fill="none" opacity=".8"/>'
+    + '<rect x="6" y="-388" width="28" height="12" rx="2" fill="#5a3418"/>'
     + [[-120, 300], [20, 380], [160, 300]].map(([x, h], k) => '<path d="M' + x + ' -40 V-' + (h + 40) + '" stroke="#5a3418" stroke-width="8"/>'
       + '<g class="sail"' + an('billow', 3 + k * .4, -k, 'ease-in-out') + '><path d="M' + (x - 70) + ' -' + (h + 10) + ' Q' + x + ' -' + (h - 20) + ' ' + (x + 70) + ' -' + (h + 10) + ' L' + (x + 80) + ' -' + (h * .62) + ' Q' + x + ' -' + (h * .5) + ' ' + (x - 80) + ' -' + (h * .62) + 'Z" fill="#f3e6c8"/>'
       + '<path d="M' + (x - 84) + ' -' + (h * .52) + ' Q' + x + ' -' + (h * .38) + ' ' + (x + 84) + ' -' + (h * .52) + ' L' + (x + 92) + ' -70 Q' + x + ' -60 ' + (x - 92) + ' -70Z" fill="#e8d6aa"/></g>').join('')
     + '<g transform="translate(20 -420)"><g class="flag"' + an('wave', 1.1, 0, 'ease-in-out') + '><path d="M0 0 L60 10 L0 22Z" fill="#d6452c"/></g></g>'
     + '<circle cx="-262" cy="-70" r="10" fill="#f6c46a"' + an('glow', 1.8, 0, 'ease-in-out', '--g:.5') + '/>'
+    + '<circle cx="-262" cy="-70" r="26" fill="#f6c46a" opacity=".18"/>'
+    + '<g class="fx">' + risers(23, 12, 300, -10, 60, { r: [4, 9], fill: '#f3e6c8', dur: [1, 1.8], dx: 80, rise: 90, op: .8, sc: 1.8, wob: 80 }) + '</g>'
     + '</g></g></g>';
   s += scroll(waves(760, '#1b2440', 34, 260), 10) + scroll('<path d="' + range(0, 1500, 260).map(x => 'M' + (x + 20) + ' 760 q40 -30 90 -8').join(' ') + '" stroke="#f3e6c8" stroke-width="5" fill="none" opacity=".55"/>', 10);
   s += scroll(waves(840, '#14203a', 30, 320), 7);
@@ -198,13 +218,25 @@ WORLDS.galleon = () => {
 WORLDS.cave = () => {
   const defs = radial('w-cave-fire', [[0, '#f2a93b', .5], [.36, '#f2a93b', .5], [.36, '#d6452c', .3], [.7, '#d6452c', .3], [.7, '#d6452c', 0], [1, '#d6452c', 0]]) + grad('w-cave-night', [[0, '#1b2440'], [1, '#1b2440']]) + grad('w-cave-flame', [[0, '#f2a93b'], [1, '#f2a93b']]) + radial('w-cave-floor', [[0, '#f2a93b', .45], [.6, '#f2a93b', .45], [.6, '#f2a93b', 0], [1, '#f2a93b', 0]]);
   let s = rect('#5a3418');
-  // the cave mouth on the right: night, snow, far hills
-  s += '<path d="M1180 900 C1160 600 1220 300 1380 180 C1480 120 1560 140 1600 160 V900Z" fill="url(#w-cave-night)"/>';
-  s += '<path d="M1200 720 Q1320 640 1440 690 T1600 660 V900 H1200Z" fill="#f3e6c8"/><circle cx="1500" cy="300" r="34" fill="#f6c46a" opacity=".9"/>';
+  // firelight washing over the walls, flickering; it lights the rock, not the night outside
+  s += '<g' + an('flicker', 2.4, 0, 'linear') + '><ellipse cx="760" cy="820" rx="900" ry="640" fill="url(#w-cave-fire)"/></g>';
+  // the back of the cave: a warmer hollow behind the fire, so the walls have depth
+  s += '<path d="M230 900 C250 640 430 470 760 452 C1060 470 1170 640 1180 900Z" fill="#7a4a22" opacity=".55"/>';
+  s += '<path d="M330 900 C350 700 500 580 760 566 C1000 580 1090 700 1100 900Z" fill="#8f5a2a" opacity=".45"/>';
+  // the cave mouth on the right: a clear night with stars, far hills, pines and deep snow
+  const mouth = 'M1180 900 C1160 600 1220 300 1380 180 C1480 120 1560 140 1600 160 V900Z';
+  s += '<clipPath id="w-cave-mouth"><path d="' + mouth + '"/></clipPath><g clip-path="url(#w-cave-mouth)">';
+  s += '<rect x="1150" y="0" width="450" height="900" fill="#141d38"/><rect x="1150" y="420" width="450" height="480" fill="#1d2a4c"/>';
+  const cs = rng(31); for (let i = 0; i < 26; i++) s += '<circle cx="' + f(1200 + cs() * 400) + '" cy="' + f(160 + cs() * 360) + '" r="' + f(.8 + cs() * 1.6) + '" fill="#fff" opacity="' + f(.4 + cs() * .5) + '"' + (cs() < .5 ? an('tw', 2 + cs() * 3, -cs() * 4) : '') + '/>';
+  s += '<circle cx="1480" cy="300" r="96" fill="#f6c46a" opacity=".07"/><circle cx="1480" cy="300" r="62" fill="#f6c46a" opacity=".12"/><circle cx="1480" cy="300" r="34" fill="#f6c46a"/>';
+  s += '<path d="M1180 610 Q1290 548 1400 588 T1600 566 V900 H1180Z" fill="#2c3b62"/>';
+  s += [[1238, 612, 1], [1270, 600, 1.25], [1318, 594, .9], [1512, 584, 1.1], [1550, 590, .8]].map(([x, y, k]) => '<path transform="translate(' + x + ' ' + y + ') scale(' + k + ')" d="M0 -46 L14 -18 L8 -18 L20 0 L-20 0 L-8 -18 L-14 -18Z" fill="#1a2544"/>').join('');
+  s += '<path d="M1180 700 Q1320 630 1450 680 T1600 650 V900 H1180Z" fill="#e9dcc0"/><path d="M1180 760 Q1330 712 1460 748 T1600 724 V900 H1180Z" fill="#cdbf9f"/>';
   const sr = rng(12); let snow = ''; for (let i = 0; i < 40; i++) snow += '<circle cx="' + f(1220 + sr() * 400) + '" cy="' + f(sr() * 900) + '" r="' + f(1.5 + sr() * 3) + '" fill="#fff" opacity=".85"/>';
   s += '<g class="fx"><g' + an('snow', 9, 0, 'linear') + '>' + snow + '<g transform="translate(0 -900)">' + snow + '</g></g></g>';
-  // firelight washing over the walls, flickering
-  s += '<g' + an('flicker', 2.4, 0, 'linear') + '><ellipse cx="760" cy="820" rx="900" ry="640" fill="url(#w-cave-fire)"/></g>';
+  s += '</g>';
+  // cold light from outside on the edge of the mouth
+  s += '<path d="' + mouth + '" fill="none" stroke="#9fb6e6" stroke-width="10" opacity=".22"/>';
   // the rock: ceiling teeth, walls, floor
   s += '<path d="M0 0 H1600 V140 C1540 120 1470 130 1400 170 L1360 110 L1320 210 L1280 150 L1230 260 L1180 170 L1130 230 L1080 120 L1020 200 L960 110 L900 180 L840 90 L780 170 L720 100 L660 190 L600 110 L540 170 L480 90 L420 180 L360 120 L300 200 L240 110 L180 170 L120 100 L60 190 L0 120Z" fill="#2a1508"/>';
   s += [[1360, 110, 40], [1230, 260, 30], [1130, 230, 46], [1020, 200, 34]].map(([x, y, h]) => '<path d="M' + (x - 8) + ' ' + (y - 10) + ' L' + x + ' ' + (y + h) + ' L' + (x + 8) + ' ' + (y - 10) + 'Z" fill="#f3e6c8" opacity=".75"/>').join('');
@@ -213,7 +245,7 @@ WORLDS.cave = () => {
   s += '<path d="M0 820 Q300 780 600 800 T1200 810 L1260 900 H0Z" fill="#8a5a2a"/>';
   // the paintings: a mammoth, a deer, hands, catching the light
   s += '<g' + an('flicker', 3.1, -.7, 'linear') + ' opacity=".9">'
-    + '<g transform="translate(330 300)" fill="none" stroke="#d6452c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M0 40 Q4 -20 60 -30 Q100 -54 150 -30 Q190 -30 196 20 L190 90 L176 90 L174 50 L132 50 L130 90 L116 90 L112 50 L64 50 L60 90 L46 90 L42 50 Q14 56 4 80 Q-10 96 -24 90"/><path d="M196 20 Q216 46 206 80 M150 -30 Q160 -60 140 -70"/></g>'
+    + '<g transform="translate(170 330)" fill="none" stroke="#d6452c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M0 40 Q4 -20 60 -30 Q100 -54 150 -30 Q190 -30 196 20 L190 90 L176 90 L174 50 L132 50 L130 90 L116 90 L112 50 L64 50 L60 90 L46 90 L42 50 Q14 56 4 80 Q-10 96 -24 90"/><path d="M196 20 Q216 46 206 80 M150 -30 Q160 -60 140 -70"/></g>'
     + '<g transform="translate(700 260)" fill="none" stroke="#f2a93b" stroke-width="5" stroke-linecap="round"><path d="M0 0 Q30 -14 70 -4 L90 -20 M70 -4 L84 40 M8 0 L-4 40 M20 4 L18 40 M60 0 L64 40 M90 -20 L80 -50 M90 -20 L108 -46 M86 -36 L70 -42 M98 -34 L116 -36"/></g>'
     + [[560, 190], [610, 170], [930, 330]].map(([x, y], k) => '<path transform="translate(' + x + ' ' + y + ') rotate(' + (k * 14 - 10) + ')" d="M0 40 Q-14 20 -12 0 L-10 -24 Q-6 -30 -2 -24 L0 -6 L2 -34 Q6 -40 10 -34 L10 -6 L14 -30 Q18 -36 22 -30 L20 -4 L26 -20 Q30 -24 33 -18 L28 14 Q24 36 12 44Z" fill="#a8321e" opacity=".7"/>').join('')
     + '</g>';
