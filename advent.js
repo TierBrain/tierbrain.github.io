@@ -42,10 +42,10 @@
     var go = el('a', 'btn btn-main', 'Play today\u2019s door'); go.href = t.href; body.appendChild(go);
     feat.appendChild(art); feat.appendChild(body); feat.style.setProperty('--c', t.accent);
   }
-  /* today's question sits beside the welcome; the Christmas offer and the Quiz Maker banner follow the calendar */
+  /* today's question sits beside the welcome, the Christmas offer under its buttons, and the Quiz Maker banner after the calendar */
   var q = document.getElementById('qotd'), slot = document.getElementById('adventQ');
   if(q && slot){ var ph = q.nextElementSibling; slot.appendChild(q); if(ph && ph.classList.contains('qotd-ph')) slot.appendChild(ph); }
-  var more = document.getElementById('adventMore');
-  if(more) ['xmasOffer', 'xmasMore'].forEach(function(id){ var e = document.getElementById(id); if(e) more.appendChild(e); });
+  var more = document.getElementById('adventMore'), shop = document.getElementById('adventShop') || more;
+  if(shop) ['xmasOffer', 'xmasMore'].forEach(function(id){ var e = document.getElementById(id); if(e) shop.appendChild(e); });
   var qm = document.querySelector('.hero a.hero-new[href="quiz-maker.html"]'); if(more && qm) more.appendChild(qm);
 })();
