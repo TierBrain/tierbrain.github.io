@@ -41,6 +41,9 @@
 if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}
 document.documentElement.setAttribute('data-theme',t);
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#f8f0e2':'#1c1013');})();</script>
+<script>/* advent calendar: 1 to 24 December, UK time (?advent=YYYY-MM-DD previews a day); from the 25th the normal page shows */
+(function(){try{var t=(location.search.match(/[?&]advent=(\d{4}-\d{2}-\d{2})/)||[])[1]||new Date(Date.now()).toLocaleDateString('en-CA',{timeZone:'Europe/London'});
+var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documentElement.classList.add('advent');document.documentElement.setAttribute('data-advent-day',String(p[2]));}}catch(e){}})();</script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   a{text-decoration:none;color:inherit;}
@@ -285,6 +288,46 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('co
   .qotd:not([hidden]) ~ .qotd-ph{display:none;}
   @media(max-width:520px){ .qotd-ph{min-height:470px;} }
 
+  /* advent calendar (1 to 24 December): replaces the hero; built by advent.js */
+  #advent{display:none;}
+  html.advent #advent{display:block;margin-top:30px;}
+  html.advent .hero{display:none;}
+  .adv-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:center;}
+  .adv-kick{display:block;font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);}
+  .adv-title{font-family:var(--display);font-weight:800;font-size:clamp(36px,6.4vw,58px);line-height:1.03;letter-spacing:-.015em;margin-top:8px;text-wrap:balance;}
+  #advent .lede{margin-top:14px;color:var(--mut);font-weight:600;font-size:17.5px;line-height:1.6;max-width:30em;}
+  #advent .hero-actions{margin-top:22px;}
+  #adventQ .qotd,#adventQ .qotd-ph{margin:0;}
+  .adv-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:34px 0 14px;}
+  .adv-head p{color:var(--mut);font-weight:700;font-size:14.5px;}
+  .adv-doors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;}
+  .adv-door{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:10px;overflow:hidden;}
+  .adv-door.open{background:#f3e6c8;color:#1b2440;transition:transform .16s ease;}
+  .adv-door.open:hover{transform:translateY(-3px);}
+  .adv-door.open:focus-visible{outline:3px solid var(--gold);outline-offset:3px;}
+  .adv-door svg{display:block;width:100%;height:auto;}
+  .adv-door .lbl{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-top:4px solid var(--c);font-family:var(--display);font-weight:800;font-size:14.5px;line-height:1.1;}
+  .adv-door .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .adv-door .no{flex:none;color:#a02a18;}
+  .adv-door.today{box-shadow:0 0 0 4px var(--gold),0 0 30px rgba(var(--g),.5);}
+  .adv-door.shut{aspect-ratio:1/1;align-items:center;justify-content:center;background:var(--wrap);}
+  .adv-door.shut::before,.adv-door.shut::after{content:"";position:absolute;background:var(--rib);opacity:.85;}
+  .adv-door.shut::before{left:0;right:0;top:46%;height:9px;}
+  .adv-door.shut::after{top:0;bottom:0;left:46%;width:9px;}
+  .adv-door .tag{position:relative;z-index:1;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--rib);color:#1c1013;font-family:var(--display);font-weight:800;font-size:26px;box-shadow:0 4px 0 rgba(0,0,0,.25);}
+  .adv-today{display:flex;flex-wrap:wrap;margin-top:24px;border-radius:22px;overflow:hidden;background:var(--card1);border:1px solid var(--line);scroll-margin-top:20px;}
+  .adv-today:empty{display:none;}
+  .adv-art{flex:1 1 320px;background:#1b2440;}
+  .adv-art svg{display:block;width:100%;height:100%;min-height:220px;}
+  .adv-body{flex:1 1 360px;padding:30px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;}
+  .adv-body h3{font-family:var(--display);font-weight:800;font-size:clamp(30px,4vw,40px);line-height:1.05;}
+  .adv-body p{color:var(--mut);font-weight:600;font-size:16.5px;line-height:1.6;max-width:30em;}
+  .adv-more{margin-top:24px;}
+  .adv-more .hero-new{max-width:none;}
+  @media(max-width:860px){ .adv-top{grid-template-columns:minmax(0,1fr);} .adv-doors{grid-template-columns:repeat(4,minmax(0,1fr));} }
+  @media(max-width:560px){ .adv-doors{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;} .adv-door.shut{aspect-ratio:300/316;} .adv-door .lbl{font-size:12.5px;padding:5px 7px;} .adv-door .tag{width:40px;height:40px;font-size:19px;} .adv-body{padding:22px;} }
+  @media (prefers-reduced-motion: reduce){ .adv-door.open{transition:none;} .adv-door.open:hover{transform:none;} }
+
   /* tonight presets */
   .tonight{--acc:var(--gold);}
   .tonight .secrow{margin-top:56px;}
@@ -340,6 +383,22 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('co
     </button>
   </header>
   <main id="main" tabindex="-1">
+
+  <section class="advent" id="advent" aria-labelledby="adventTitle">
+    <div class="adv-top">
+      <div>
+        <span class="adv-kick">1 to 24 December</span>
+        <h2 class="adv-title" id="adventTitle">A door a day till Christmas</h2>
+        <p class="lede">Behind every door is one of our games, ready to play. Open today&rsquo;s, answer today&rsquo;s question, and come back tomorrow.</p>
+        <div class="hero-actions"><a class="btn btn-main" href="#adventToday">Open today&rsquo;s door</a><a class="btn btn-ghost" href="#tray">Browse every game</a></div>
+      </div>
+      <div id="adventQ"></div>
+    </div>
+    <div class="adv-head"><h2 class="sectitle">The calendar</h2><p>Opened doors stay open, so you can play any of them again.</p></div>
+    <div class="adv-doors" id="adventDoors"></div>
+    <div class="adv-today" id="adventToday"></div>
+    <div class="adv-more" id="adventMore"></div>
+  </section>
 
   <section class="hero" aria-labelledby="heroTitle">
     <div class="hero-copy">
@@ -967,5 +1026,6 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('co
 })();
 </script>
 <!-- Cloudflare Web Analytics: cookieless, counts page views only, stores nothing on the visitor's device --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4f4cccb5e14a4d8db10a955008b3eecf"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="advent.js" defer></script>
 </body>
 </html>
