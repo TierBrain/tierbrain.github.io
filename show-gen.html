@@ -226,6 +226,14 @@
   .podium .pnm{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .podium .psc{color:var(--ink-dim); font-variant-numeric:tabular-nums;}
   .podium .pnone{color:var(--ink-dim); opacity:.7; justify-content:center;}
+  .fintrophy .tb-ico{width:1.15em; height:1.15em; vertical-align:-.2em; margin-right:.3em;}
+  .podium .medal .tb-ico{width:1.5em; height:1.5em; display:block; margin:-.15em 0;}
+  .fincard{position:relative;}
+  .fincard.win{border-color:#f2d27a; box-shadow:0 0 0 3px rgba(242,210,122,.6), 0 0 44px rgba(230,182,85,.35); scale:1.03; z-index:1;}
+  .fincard .wintag{position:absolute; top:-14px; left:50%; translate:-50% 0; display:inline-flex; align-items:center; gap:6px; padding:4px 12px 4px 8px; border-radius:999px;
+    background:#f2d27a; color:#2a1a0c; font-weight:900; letter-spacing:1px; text-transform:uppercase; font-size:clamp(11px,1.1vw,14px); white-space:nowrap;}
+  .fincard .wintag .tb-ico{width:1.4em; height:1.4em;}
+  @media (prefers-reduced-motion:reduce){ .fincard.win{scale:1;} }
   .lineup{margin-top:12px; color:var(--gold-hi); font-weight:800; font-size:clamp(13px,1.4vw,17px); letter-spacing:.3px; min-height:1.2em;}
   .admin{display:inline-flex; align-items:center; gap:8px; color:var(--ink-dim); font-weight:800; font-size:13px;
     background:rgba(255,255,255,.04); border:1px solid var(--board-line); border-radius:10px; padding:6px 12px;}
@@ -542,7 +550,7 @@
       </div>
 
       <div id="finalePanel" class="hide">
-        <div class="finhd">🏆 Final Scores</div>
+        <div class="finhd"><span class="fintrophy" id="finTrophy" aria-hidden="true"></span>Final Scores</div>
         <div class="finteams" id="finTeams"></div>
         <div class="fincards">
           <div class="fincard youth" id="finYouthCard"><div class="finteam">Team A</div><ol class="podium" id="finYouthList"></ol></div>
@@ -1037,7 +1045,7 @@ start();
     setRoom({phase:'closing', q_id:'', state:{round:'Closing', close:{ref:v.ref, text:v.text}}}); poll(); }
 
   async function finaleShow(){ if(G.finalizing)return;G.finalizing=true;const finalRoomId=room.id;
-    try{G.phase='final'; setCompact(false); showPanel('final'); if(window.HOST) window.HOST.set('celebrate'); SFX.drumroll();
+    try{G.phase='final'; setCompact(false); showPanel('final'); const sceneOn=!!(window.BQStage && BQStage.championsOn && BQStage.championsOn()); if(window.HOST) window.HOST.set('celebrate'); if(!sceneOn) SFX.drumroll();
     $('pauseBtn').classList.add('hide'); $('skipBtn').classList.add('hide'); $('nextRoundBtn').classList.add('hide'); $('closingBtn').classList.add('hide');
     const players=(await access.gradingMembers(room.code))||[];
     function board(tag){ const arr=players.filter(function(p){return p.tag===tag;}).sort(function(a,b){ return (b.score-a.score)||(new Date(a.joined_at)-new Date(b.joined_at)); });
@@ -1046,10 +1054,20 @@ start();
     const youth=board('youth'), adult=board('adult');
     let teamWin=null; if(youth.count||adult.count){ teamWin = youth.total>adult.total?'youth':(adult.total>youth.total?'adult':'tie'); }
     const fin={ youth:youth, adult:adult, teamWin:teamWin };
-    renderFinale(fin); await setRoom({phase:'final', q_id:'', state:{round:'Final scores', fin:fin}}); poll();$('closingBtn').classList.remove('hide');$('startShow').textContent='Play again';$('startShow').classList.remove('hide');
-    setTimeout(function(){if(!room||room.id!==finalRoomId||G.phase!=='final')return;SFX.cymbal(); SFX.fanfare(); SFX.applause(); hostSay(pick(QUIPS.finale),'yay'); }, 1300);
+    renderFinale(fin); if(sceneOn){ const cl=champLine(fin); if(cl) BQStage.champions(cl); }
+    await setRoom({phase:'final', q_id:'', state:{round:'Final scores', fin:fin}}); poll();$('closingBtn').classList.remove('hide');$('startShow').textContent='Play again';$('startShow').classList.remove('hide');
+    setTimeout(function(){if(!room||room.id!==finalRoomId||G.phase!=='final')return;if(!sceneOn){ SFX.cymbal(); SFX.fanfare(); SFX.applause(); } hostSay(pick(QUIPS.finale),'yay'); }, sceneOn?5600:1300);
     }finally{G.finalizing=false;} }
+  /* the line the champions scene shows: the winning team and the score, a tie, or the top player when one team played */
+  function champLine(fin){ const yN='Team A', aN='Team B';
+    const soloT=(fin.youth.count && !fin.adult.count)?'youth':((fin.adult.count && !fin.youth.count)?'adult':null);
+    if(soloT){ const b=fin[soloT]; if(!b.top.length) return null; return {round:'Top of the board', title:b.top[0].name+' wins!', sub:b.top[0].score+' points'}; }
+    if(!fin.teamWin) return null;
+    if(fin.teamWin==='tie') return {round:'Honours even', title:'It\u2019s a tie!', sub:yN+' '+fin.youth.total+' \u00b7 '+aN+' '+fin.adult.total};
+    const y=fin.teamWin==='youth'; return {round:'The winners', title:(y?yN:aN)+' win it!', sub:(y?fin.youth.total:fin.adult.total)+' to '+(y?fin.adult.total:fin.youth.total)}; }
   function renderFinale(fin){ const medals=['\uD83E\uDD47','\uD83E\uDD48','\uD83E\uDD49'];
+    const drawn=!!(window.TBScenes && TBScenes.medal);
+    { const tr=$('finTrophy'); if(tr) tr.innerHTML = (window.TBScenes && TBScenes.icon) ? TBScenes.icon('trophy') : '\uD83C\uDFC6'; }
     const soloT = (fin.youth.count && !fin.adult.count) ? 'youth' : ((fin.adult.count && !fin.youth.count) ? 'adult' : null);
     const yCard=$('finYouthCard'), aCard=$('finAdultCard');
     if(yCard) yCard.style.display = (soloT==='adult') ? 'none' : '';
@@ -1064,10 +1082,13 @@ start();
     }
     function fill(id,b){ const el=$(id); if(!el) return; el.innerHTML='';
       if(!b.top.length){ const li=document.createElement('li'); li.className='pnone'; li.textContent='No players'; el.appendChild(li); return; }
-      b.top.forEach(function(p,i){ const li=document.createElement('li'); const m=document.createElement('span'); m.className='medal'; m.textContent=medals[i]||'';
+      b.top.forEach(function(p,i){ const li=document.createElement('li'); const m=document.createElement('span'); m.className='medal'; if(drawn) m.innerHTML=TBScenes.medal(i+1, ['First','Second','Third'][i]+' place'); else m.textContent=medals[i]||'';
         const nm=document.createElement('span'); nm.className='pnm'; nm.textContent=p.name; const sc=document.createElement('span'); sc.className='psc'; sc.textContent=p.score;
         li.appendChild(m); li.appendChild(nm); li.appendChild(sc); el.appendChild(li); }); }
-    fill('finYouthList', fin.youth); fill('finAdultList', fin.adult); }
+    fill('finYouthList', fin.youth); fill('finAdultList', fin.adult);
+    [['youth',yCard],['adult',aCard]].forEach(function(e){ const c=e[1]; if(!c) return; const won=!soloT && fin.teamWin===e[0];
+      c.classList.toggle('win', won); let tag=c.querySelector('.wintag'); if(tag) tag.remove();
+      if(won){ tag=document.createElement('div'); tag.className='wintag'; tag.innerHTML=((window.TBScenes && TBScenes.icon) ? TBScenes.icon('crown') : '')+'<span>Winners</span>'; c.insertBefore(tag, c.firstChild); } }); }
 
   /* ---- The Buzzer round ---- */
   const BUZZ_BANK=[
@@ -1868,7 +1889,9 @@ $('startShow').addEventListener('click', function(){ if(!room){ alert('Still con
     TBScenes.play(st, 'quiz', kind, Object.assign({ person:host, onEnd:function(){ if(st.parentNode) st.parentNode.removeChild(st); if(done) done(); } }, opts || {}));
   }
   window.BQStage = {
-    roundBreak: function(title, ptr, done){ playScene('break', { round:'Round ' + (ptr + 1), name:title }, done); }
+    roundBreak: function(title, ptr, done){ playScene('break', { round:'Round ' + (ptr + 1), name:title }, done); },
+    championsOn: function(){ return !!(window.TBScenes && TBScenes.has && TBScenes.has('quiz', 'champions') && cutsOn()); },
+    champions: function(line){ playScene('champions', line); }
   };
 
   document.addEventListener('DOMContentLoaded', function(){

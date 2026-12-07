@@ -118,7 +118,9 @@
   .hoflist{display:flex;flex-direction:column;gap:8px;}
   .hofempty{color:var(--dim);font-weight:700;}
   .hofrow{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.04);border-radius:11px;padding:9px 13px;font-weight:800;}
-  .hofrow .em{font-size:18px;}
+  .hofrow .em{font-size:18px; display:inline-flex;} .hofrow .em .tb-ico{width:24px; height:24px;}
+  .hdico{width:1.25em; height:1.25em; vertical-align:-.25em; margin-right:.3em;}
+  .banner .bico{display:inline-block; width:1.15em; height:1.15em; vertical-align:-.18em; margin-right:.3em;} .banner .bico .tb-ico{width:100%; height:100%; display:block;}
   .hofrow .nm{flex:1;}
   .hofrow .rk{min-width:1.5em;text-align:right;color:var(--dim);font-size:13px;font-weight:800;
     font-variant-numeric:tabular-nums;}
@@ -291,6 +293,8 @@
   .hof{background:radial-gradient(120% 90% at 60% 10%, #f8eed8, var(--parch) 55%, var(--parch2)); color:var(--inkd); border:0;}
   .hof .hd{color:var(--red);}
   .hofrow{background:rgba(122,42,31,.08)!important;}
+  /* on the cream card the champion's name, flawless tag and win count need a darker gold to be read across a room */
+  .hofrow.legend .nm, .hofrow .sc, .hofrow .fl{color:#8a5a10!important;} .hofrow .fl{border-color:rgba(138,90,16,.45)!important;}
   .hofempty, .hofnote, .hof label{color:#5a4032!important;}
   .hof input{background:#fffaf0; color:var(--inkd); border:1px solid rgba(122,42,31,.3);}
   .lobby .host-settings{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:16px;}
@@ -423,7 +427,7 @@
           <span style="color:var(--dim);font-weight:700;font-size:14px">Need 2+ players</span></div>
       </div>
       <div class="card hof" id="hofCard" style="grid-column:1/-1">
-        <div class="hd">🏆 Hall of Fame <span class="hofscope" id="hofScope">on this device</span></div>
+        <div class="hd"><svg class="hdico tb-ico tb-ico-trophy" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M18 7h28v15c0 10-6 18-14 18s-14-8-14-18Z" fill="#e6b655"/><path d="M22 9h5v13c0 6 2 10 5 12-6-1-10-6-10-12Z" fill="#f6dc8e"/><path d="M18 12H10c0 9 4 14 10 15M46 12h8c0 9-4 14-10 15" fill="none" stroke="#c99a3c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 39h8v8h-8Z" fill="#c99a3c"/><path d="M20 47h24l3 10H17Z" fill="#b8842e"/><path d="M23 50h18v3H23Z" fill="#f2d27a"/></svg>Hall of Fame <span class="hofscope" id="hofScope">on this device</span></div>
         <div id="hofList" class="hoflist"><span class="hofempty">No champions yet. Be the first!</span></div>
         <div class="hofshare">
           <label for="hofCodeIn">Share with your group</label>
@@ -446,7 +450,7 @@
           <div class="stcount hide" id="stcount"></div>
         </div>
         <div class="seats">
-          <div class="seat champ" id="seatChamp"><div class="crown">👑</div><div class="role">On the throne</div><div class="who" id="champName">…</div><div class="streak" id="champStreak"></div></div>
+          <div class="seat champ" id="seatChamp"><div class="crown" aria-hidden="true"></div><div class="role">On the throne</div><div class="who" id="champName">…</div><div class="streak" id="champStreak"></div></div>
           <div class="vs">vs</div>
           <div class="seat" id="seatChal"><div class="role">Challenger</div><div class="who" id="chalName">…</div><div class="streak" id="chalTag"></div></div>
         </div>
@@ -767,6 +771,8 @@ function paintHofScope(){
   paintHofScope();
 })();
 
+const AWARD = {"crown": "<svg class=\"tb-ico tb-ico-crown\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 49 9 17l13 13 10-21 10 21 13-13 3 32Z\" fill=\"#e6b655\" stroke=\"#f2d27a\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6 49h52v8H6Z\" fill=\"#c99a3c\"/><path d=\"M32 33a4 4 0 1 0 .1 0Z\" fill=\"#d9694f\"/><path d=\"M18 37a3 3 0 1 0 .1 0Z\" fill=\"#86bf9d\"/><path d=\"M46 37a3 3 0 1 0 .1 0Z\" fill=\"#86bf9d\"/><path d=\"M9 13a3.5 3.5 0 1 0 .1 0ZM32 5a3.5 3.5 0 1 0 .1 0ZM55 13a3.5 3.5 0 1 0 .1 0Z\" fill=\"#f2d27a\"/></svg>", "m1": "<svg class=\"tb-ico tb-medal\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"First\" focusable=\"false\"><path d=\"M19 2h11l6 20H25Z\" fill=\"#c4473a\"/><path d=\"M45 2H34l-6 20h11Z\" fill=\"#2f6f9e\"/><circle cx=\"32\" cy=\"41\" r=\"19\" fill=\"#e6b655\"/><circle cx=\"32\" cy=\"41\" r=\"14\" fill=\"#f6dc8e\"/><text x=\"32\" y=\"47\" text-anchor=\"middle\" font-family=\"Baloo 2,Nunito,system-ui,sans-serif\" font-weight=\"800\" font-size=\"18\" fill=\"#5a3a10\">1</text></svg>", "m2": "<svg class=\"tb-ico tb-medal\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"Second\" focusable=\"false\"><path d=\"M19 2h11l6 20H25Z\" fill=\"#c4473a\"/><path d=\"M45 2H34l-6 20h11Z\" fill=\"#2f6f9e\"/><circle cx=\"32\" cy=\"41\" r=\"19\" fill=\"#aeb6c2\"/><circle cx=\"32\" cy=\"41\" r=\"14\" fill=\"#e3e8ef\"/><text x=\"32\" y=\"47\" text-anchor=\"middle\" font-family=\"Baloo 2,Nunito,system-ui,sans-serif\" font-weight=\"800\" font-size=\"18\" fill=\"#38404c\">2</text></svg>", "m3": "<svg class=\"tb-ico tb-medal\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"Third\" focusable=\"false\"><path d=\"M19 2h11l6 20H25Z\" fill=\"#c4473a\"/><path d=\"M45 2H34l-6 20h11Z\" fill=\"#2f6f9e\"/><circle cx=\"32\" cy=\"41\" r=\"19\" fill=\"#b8743f\"/><circle cx=\"32\" cy=\"41\" r=\"14\" fill=\"#e0a070\"/><text x=\"32\" y=\"47\" text-anchor=\"middle\" font-family=\"Baloo 2,Nunito,system-ui,sans-serif\" font-weight=\"800\" font-size=\"18\" fill=\"#4a2a14\">3</text></svg>", "m": "<svg class=\"tb-ico tb-medal\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"Champion\" focusable=\"false\"><path d=\"M19 2h11l6 20H25Z\" fill=\"#c4473a\"/><path d=\"M45 2H34l-6 20h11Z\" fill=\"#2f6f9e\"/><circle cx=\"32\" cy=\"41\" r=\"19\" fill=\"#c99a3c\"/><circle cx=\"32\" cy=\"41\" r=\"14\" fill=\"#e8c873\"/><path d=\"M32 30l3.6 7.4 8 1-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-1Z\" fill=\"#5a3a10\" opacity=\".75\"/></svg>"};
+function crownMark(){ return '<span class="bico" aria-hidden="true">'+AWARD.crown+'</span>'; }
 function renderLegends(list){ const el=$('hofList'); if(!el) return;
   if(!list||!list.length){ el.innerHTML='<span class="hofempty">No champions yet. Be the first!</span>'; return; }
   el.innerHTML='';
@@ -775,7 +781,7 @@ function renderLegends(list){ const el=$('hofList'); if(!el) return;
     row.className='hofrow'+(L.flawless?' legend':'')+(i===0?' top':'');
     const rk=document.createElement('span'); rk.className='rk'; rk.textContent=(i+1);
     const c=document.createElement('span'); c.className='em';
-    c.textContent = L.flawless ? '👑' : (i===0?'🥇':(i===1?'🥈':(i===2?'🥉':'🏅')));
+    c.innerHTML = L.flawless ? AWARD.crown : (i===0?AWARD.m1:(i===1?AWARD.m2:(i===2?AWARD.m3:AWARD.m)));
     const nm=document.createElement('span'); nm.className='nm'; nm.textContent=L.name||'?';
     const sc=document.createElement('span'); sc.className='sc'; sc.textContent=(L.streak||0);
     const lab=document.createElement('span'); lab.className='lab'; lab.textContent=(L.streak===1?'win':'wins');
@@ -899,7 +905,9 @@ async function finishGame(winner){
     const result=await access.finalize(winner.id,group||null);
     if(!sameHost(generation,run))return;
     syncRoom(result.room);finishedRun=run;G.phase='gameover';
-    SFX.fanfare();SFX.applause();HS('celebrate');hostSay(pick(QUIPS.win));render();
+    const crowned=(G.winner||winner).name, sceneOn=!!(window.ThroneHall&&ThroneHall.championsOn&&ThroneHall.championsOn());
+    if(sceneOn) ThroneHall.champions(crowned); else { SFX.fanfare();SFX.applause(); }
+    HS('celebrate');hostSay(pick(QUIPS.win));render();
     // Shared rows were written atomically by finalize. Local entries follow its confirmation.
     if(!group&&result.result){const list=hofLocalRead();if(!list.some(row=>row.run_id===run)){list.push(Object.assign({},result.result,{run_id:run}));hofLocalWrite(list);}}
     await loadLegends();
@@ -995,7 +1003,7 @@ function render(){
   $('bannerView').classList.toggle('hide', !showBanner);
   if(showBanner){
     const b=$('banner');
-    if(G.phase==='finintro'){ b.className='banner good'; b.innerHTML='👑 Grand Finale<div class="sub">'+esc(G.finIntroMsg||'')+'</div>'; }
+    if(G.phase==='finintro'){ b.className='banner good'; b.innerHTML=crownMark()+'Grand Finale<div class="sub">'+esc(G.finIntroMsg||'')+'</div>'; }
     else if(G.phase==='reveal'){ const k=G.revealKind||''; const sig=G.qId+'|'+G.revealMsg; if(!(k && b.dataset.sig===sig)){   // a re-render must not restart the dethroning animation
     b.dataset.sig=k?sig:''; b.className='banner '+(G.revealOk?'good':'bad')+(k?(' fallen'+(k==='fallenbig'?' big':'')):'');
     const crown=k?'<svg class="fall-crown" viewBox="0 0 100 70" aria-hidden="true"><path d="M8 58 L14 18 L36 38 L50 8 L64 38 L86 18 L92 58 Z" fill="#e6b655" stroke="#f2d27a" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="58" width="84" height="8" rx="2" fill="#c98a1c"/><circle cx="14" cy="16" r="5" fill="#f2d27a"/><circle cx="50" cy="6" r="5" fill="#f2d27a"/><circle cx="86" cy="16" r="5" fill="#f2d27a"/></svg>':'';
@@ -1003,8 +1011,8 @@ function render(){
     if(k==='fallenbig'){ document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); setTimeout(function(){ document.body.classList.remove('shake'); }, 700); } } }
     else if(G.phase==='between'){ b.className='banner'; b.innerHTML='<div class="sub" style="font-size:22px">'+esc(G.betweenMsg||'')+'</div>'; }
     else if(G.phase==='gameover'){ b.className='banner good'; const su=G.summary||{}; const sk=su.streakKing;
-      let sub=''; if(G.deadmsg){ sub=esc(G.deadmsg); } else if(!G.winner||!su.recorded){ sub='No champion was recorded.'; } else { const bits=[]; if(sk&&sk.s>0) bits.push('Longest streak: '+sk.s+' by '+esc(sk.name)); if(su.closer&&su.closer.name) bits.push('Last question: '+esc(su.closer.name)); if(su.flawless) bits.push('A FLAWLESS LEGEND! 👑'); bits.push('Added to the Hall of Fame'); sub=bits.join(' · ')||('After '+G.qTotal+' questions.'); }
-      b.innerHTML=(G.winner?'👑 '+esc(G.winner.name)+' holds the throne!':'Run ended')+'<div class="sub">'+sub+'</div>'+(G.winner&&su.recorded?'<button class="coffee" id="banShare" style="border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin-top:8px;margin-right:8px;background:none;color:var(--dim);font-weight:800;font-size:13px;cursor:pointer;">Share result 📸</button>':'')+'<a class="coffee" href="https://buymeacoffee.com/tierbrain" target="_blank" rel="noopener">Enjoyed the game? ☕ Buy me a coffee</a>';
+      let sub=''; if(G.deadmsg){ sub=esc(G.deadmsg); } else if(!G.winner||!su.recorded){ sub='No champion was recorded.'; } else { const bits=[]; if(sk&&sk.s>0) bits.push('Longest streak: '+sk.s+' by '+esc(sk.name)); if(su.closer&&su.closer.name) bits.push('Last question: '+esc(su.closer.name)); if(su.flawless) bits.push('A FLAWLESS LEGEND! '+crownMark()); bits.push('Added to the Hall of Fame'); sub=bits.join(' · ')||('After '+G.qTotal+' questions.'); }
+      b.innerHTML=(G.winner?crownMark()+esc(G.winner.name)+' holds the throne!':'Run ended')+'<div class="sub">'+sub+'</div>'+(G.winner&&su.recorded?'<button class="coffee" id="banShare" style="border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin-top:8px;margin-right:8px;background:none;color:var(--dim);font-weight:800;font-size:13px;cursor:pointer;">Share result</button>':'')+'<a class="coffee" href="https://buymeacoffee.com/tierbrain" target="_blank" rel="noopener">Enjoyed the game? ☕ Buy me a coffee</a>';
       setTimeout(function(){ var sb=$('banShare'); if(!sb) return; sb.onclick=function(){
         if(!G.winner||!su.recorded)return;
         var winnerName=G.winner.name;
@@ -1313,7 +1321,7 @@ createRoom();
     var host = window.HOST && window.HOST.person ? window.HOST.person() : null;
     TBScenes.play(st, 'throne', kind, Object.assign({ person:host, onEnd:function(){ if(st.parentNode) st.parentNode.removeChild(st); if(done) done(); } }, opts || {}));
   }
-  window.ThroneHall = { finale: function(){ playScene('break', { name:'The Grand Finale' }); }, finaleMs: function(){ return (window.TBScenes && cutsOn()) ? 5600 : 3200; } };
+  window.ThroneHall = { finale: function(){ playScene('break', { name:'The Grand Finale' }); }, championsOn: function(){ return !!(window.TBScenes && TBScenes.has && TBScenes.has('throne', 'champions') && cutsOn()); }, champions: function(name){ playScene('champions', { name: name + ' holds the throne!' }); }, finaleMs: function(){ return (window.TBScenes && cutsOn()) ? 5600 : 3200; } };
 
   document.addEventListener('DOMContentLoaded', function(){
     drawBg();

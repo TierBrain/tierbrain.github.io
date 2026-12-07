@@ -126,6 +126,11 @@ h3{font-weight:700;font-size:20px;color:var(--red)}
 .wreath svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .wreath ellipse{transform-box:fill-box;transform-origin:center;animation:leaf .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes leaf{from{opacity:0;scale:.2}to{scale:1}}
+/* the end of a trial: the level's own picture, crowned with laurel when it is won */
+.leBadge{width:min(230px,58vw);margin:0 0 -6px}.leArt{position:relative;width:44%;aspect-ratio:3/2;display:block;animation:leArt .6s cubic-bezier(.3,1.5,.5,1) both}.leArt svg{width:100%;height:100%;display:block}
+.leBadge.lost .leArt{filter:grayscale(.8);opacity:.7}
+@keyframes leArt{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+@media (prefers-reduced-motion:reduce){.leArt{animation:none}}
 .title{font-family:var(--deco);font-weight:900;font-size:clamp(64px,16vw,118px);line-height:.9;color:var(--ink);letter-spacing:.04em;position:relative;text-shadow:0 2px 0 rgba(180,133,38,.35)}
 .numtag{font-family:var(--inscribe);font-weight:700;letter-spacing:.3em;font-size:14px;color:var(--gold);margin:0}
 .modes,.clocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -371,6 +376,7 @@ h3{font-weight:700;font-size:20px;color:var(--red)}
 </main>
 
 <main class="view" id="vLevelEnd" hidden>
+  <div class="wreath leBadge" id="leBadge"><svg id="leWreath" viewBox="0 0 290 200" aria-hidden="true"></svg><span class="leArt" id="leArt" aria-hidden="true"></span></div>
   <p class="kicker" id="leKick">Level I complete</p>
   <h2 id="leTitle">Rome is reached</h2>
   <p class="lede" id="leLine"></p>
@@ -703,6 +709,8 @@ function endLevel(title, line){
   stopTimers();
   G.results[L.i] = { won:L.won, total:G.mode === 'solo' ? L.earned[0] : Math.max(...L.earned) };
   put('leKick', 'Level ' + T(L.i + 1) + (L.won ? ' complete' : ' over')); $('leTitle').textContent = title; put('leLine', line);
+  $('leArt').innerHTML = ART[L.key] || ''; $('leBadge').classList.toggle('lost', !L.won);
+  if (L.won) wreath($('leWreath'), '#56732f'); else $('leWreath').innerHTML = '';
   $('leSummary').innerHTML = G.sides.map((s, k) => `<div class="brow"><span class="dot" style="--c:${s.colour}"></span><span class="nm">${esc(s.name)}${L.bonus[k] ? ' · bonus ' + N(L.bonus[k]) : ''}</span><span class="rn">+${N(L.earned[k])}<small>${N(L.earned[k], true)} glory this level</small></span></div>`).join('');
   G.level = L.i + 1; $('leNext').textContent = G.level < 4 ? 'Return to the campaign' : 'Claim your triumph';
   if (canCine()) sting('', title, '', L.won ? 'victory' : 'defeat').then(() => show('vLevelEnd'));

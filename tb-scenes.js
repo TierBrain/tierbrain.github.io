@@ -1,6 +1,7 @@
 /* TierBrain show cutscenes: openings and round breaks for The Big Quiz, Chapter & Verse and Hold The Throne.
    TBScenes.play(stage, show, kind, options) where kind is 'opening', 'break' or one of a show's own moments
-   (Creak & Coil adds 'basecamp', 'sight', 'roc', 'rumble', 'comeback' and 'podium'). A kind may hold several
+   (Creak & Coil adds 'basecamp', 'sight', 'roc', 'rumble', 'comeback' and 'podium'; the quiz, verse and throne shows add
+   'champions' for their winners). A kind may hold several
    variants; one is picked at random unless options.variant names it.
    The stage is any positioned element; the scene fills it and removes itself when done.
    Tap, click or press a key to skip. Needs tb-hosts.js loaded first. */
@@ -522,6 +523,90 @@
       back: function(X, W, H, t, o){ ccSky(X, W, H, t, .95); ccPodium(X, W, H, t, o.podium || []); },
       front: function(X, W, H, t){ ccTitle(X, W, H, ease(seg(t, .1, .6)), 'Final standings', '', H*.05); } }
   };
+  /* ---------- drawn awards: trophies, medals, crowns and small game icons, so winning moments never rely on emoji ----------
+     Each icon is a list of parts on a 64 x 64 grid: [path, fill, stroke, stroke width]. TBScenes.icon(name) returns inline SVG;
+     drawIcon() paints the same shapes on a canvas. */
+  var ICONS = {
+    trophy: [['M18 7h28v15c0 10-6 18-14 18s-14-8-14-18Z', '#e6b655'], ['M22 9h5v13c0 6 2 10 5 12-6-1-10-6-10-12Z', '#f6dc8e'],
+      ['M18 12H10c0 9 4 14 10 15M46 12h8c0 9-4 14-10 15', 'none', '#c99a3c', 4], ['M28 39h8v8h-8Z', '#c99a3c'],
+      ['M20 47h24l3 10H17Z', '#b8842e'], ['M23 50h18v3H23Z', '#f2d27a']],
+    crown: [['M6 49 9 17l13 13 10-21 10 21 13-13 3 32Z', '#e6b655', '#f2d27a', 2], ['M6 49h52v8H6Z', '#c99a3c'],
+      ['M32 33a4 4 0 1 0 .1 0Z', '#d9694f'], ['M18 37a3 3 0 1 0 .1 0Z', '#86bf9d'], ['M46 37a3 3 0 1 0 .1 0Z', '#86bf9d'],
+      ['M9 13a3.5 3.5 0 1 0 .1 0ZM32 5a3.5 3.5 0 1 0 .1 0ZM55 13a3.5 3.5 0 1 0 .1 0Z', '#f2d27a']],
+    star: [['M32 5l8 17 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2Z', '#f2d27a', '#c99a3c', 2]],
+    sparkle: [['M32 4c2 14 8 20 22 22-14 2-20 8-22 22-2-14-8-20-22-22 14-2 20-8 22-22Z', '#f6dc8e']],
+    summit: [['M2 56 24 18l9 14 7-10 22 34Z', '#6b5a7a'], ['M24 18l-7 12 5-2 3 4 4-4 4 4Z', '#fbf1e2'], ['M40 22l-4 6 3-1 2 2 2-2 3 2Z', '#fbf1e2'],
+      ['M24 18V4', 'none', '#fbf1e2', 2.5], ['M25 4h12l-4 4 4 4H25Z', '#e6b655']],
+    ladder: [['M18 4 12 60M46 4l-6 56', 'none', '#b07a45', 5], ['M17 14h28M16 26h28M14 38h28M13 50h28', 'none', '#d9a066', 4]],
+    snake: [['M50 12c-12-6-28 0-24 12s20 10 18 24-22 12-32 8', 'none', '#5f9e4f', 8], ['M50 12c-12-6-28 0-24 12s20 10 18 24-22 12-32 8', 'none', '#86bf6f', 3],
+      ['M48 6a7 7 0 1 1-1 13 7 7 0 0 1 1-13Z', '#5f9e4f'], ['M52 11a1.6 1.6 0 1 0 .1 0Z', '#1c1013'], ['M55 15l6 2-6 1', 'none', '#d9694f', 1.6]],
+    rock: [['M8 50 14 28l14-10 16 4 12 14 2 14Z', '#8a7a6a'], ['M14 28l14-10 16 4-10 6Z', '#a89886'], ['M8 50h48', 'none', '#5e5248', 3]],
+    storm: [['M16 36a10 10 0 0 1 2-20 14 14 0 0 1 26-2 10 10 0 0 1 4 22Z', '#9fb6e6'], ['M34 32 24 48h9l-5 14 14-20h-9l5-10Z', '#f2d27a']],
+    roc: [['M32 30C24 18 12 14 2 16c8 4 14 10 18 18 4-4 8-4 12-4s8 0 12 4c4-8 10-14 18-18-10-2-22 2-30 14Z', '#8a5a3a'],
+      ['M27 30c0-6 10-6 10 0l-5 12Z', '#6e4630'], ['M30 26l2-4 2 4Z', '#e6b655']],
+    climber: [['M32 8a7 7 0 1 1-.1 0Z', '#f2c9a0'], ['M24 9c2-7 14-7 16 0Z', '#e6b655'], ['M32 1a3 3 0 1 1-.1 0Z', '#e6b655'],
+      ['M22 22h20l4 20H18Z', '#d9694f'], ['M24 42l-2 18M40 42l2 18', 'none', '#4a3a5a', 6], ['M22 26 12 16M42 26l10-10', 'none', '#d9694f', 5]],
+    party: [['M10 58 22 22l20 20Z', '#e0a458'], ['M14 46l8 8M17 37l14 14', 'none', '#d9694f', 3],
+      ['M40 8v6M48 12l-4 4M54 22h-6M30 6l2 6M52 32l-5-2', 'none', '#f2d27a', 3], ['M44 24a2.5 2.5 0 1 0 .1 0Z', '#86bf9d'], ['M34 18a2.5 2.5 0 1 0 .1 0Z', '#d9694f']]
+  };
+  var MEDALS = { 1: ['#e6b655', '#f6dc8e', '#5a3a10'], 2: ['#aeb6c2', '#e3e8ef', '#38404c'], 3: ['#b8743f', '#e0a070', '#4a2a14'] };
+  function iconSvg(name, label){
+    var parts = ICONS[name]; if(!parts) return '';
+    var a = label ? ' role="img" aria-label="' + String(label).replace(/[&<>"]/g, '') + '"' : ' aria-hidden="true"';
+    return '<svg class="tb-ico tb-ico-' + name + '" viewBox="0 0 64 64"' + a + ' focusable="false">' + parts.map(function(q){
+      return '<path d="' + q[0] + '" fill="' + q[1] + '"' + (q[2] ? ' stroke="' + q[2] + '" stroke-width="' + q[3] + '" stroke-linecap="round" stroke-linejoin="round"' : '') + '/>'; }).join('') + '</svg>';
+  }
+  /* place 1, 2 or 3 gets a gold, silver or bronze medal with its number; anything else a plain medal with a star */
+  function medalSvg(place, label){
+    var c = MEDALS[place] || ['#c99a3c', '#e8c873', '#5a3a10'];
+    var mark = MEDALS[place] ? '<text x="32" y="47" text-anchor="middle" font-family="Baloo 2,Nunito,system-ui,sans-serif" font-weight="800" font-size="18" fill="' + c[2] + '">' + place + '</text>'
+      : '<path d="M32 30l3.6 7.4 8 1-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-1Z" fill="' + c[2] + '" opacity=".75"/>';
+    var a = label ? ' role="img" aria-label="' + String(label).replace(/[&<>"]/g, '') + '"' : ' aria-hidden="true"';
+    return '<svg class="tb-ico tb-medal" viewBox="0 0 64 64"' + a + ' focusable="false"><path d="M19 2h11l6 20H25Z" fill="#c4473a"/><path d="M45 2H34l-6 20h11Z" fill="#2f6f9e"/>' +
+      '<circle cx="32" cy="41" r="19" fill="' + c[0] + '"/><circle cx="32" cy="41" r="14" fill="' + c[1] + '"/>' + mark + '</svg>';
+  }
+  var PATHS = {};
+  function drawIcon(X, name, cx, cy, size){
+    var parts = ICONS[name]; if(!parts || typeof Path2D === 'undefined') return;
+    X.save(); X.translate(cx - size/2, cy - size/2); X.scale(size/64, size/64);
+    parts.forEach(function(q, i){ var key = name + i, p = PATHS[key] || (PATHS[key] = new Path2D(q[0]));
+      if(q[1] !== 'none'){ X.fillStyle = q[1]; X.fill(p); }
+      if(q[2]){ X.strokeStyle = q[2]; X.lineWidth = q[3]; X.lineCap = 'round'; X.lineJoin = 'round'; X.stroke(p); } });
+    X.restore();
+  }
+  /* paper confetti that starts falling at t0; pieces flutter by squashing, so only transforms change */
+  function confettiFall(X, W, H, t, t0, palette, n){
+    if(RM || t < t0) return; var k = t - t0;
+    for(var i = 0; i < n; i++){ var r1 = rnd(i + 1), r2 = rnd(i + 101), r3 = rnd(i + 201), r4 = rnd(i + 301), kk = k - r3*.9; if(kk < 0) continue;
+      var x = W*r1 + Math.sin(kk*1.7 + i)*W*.025, y = (-.08 + kk*(.28 + .22*r2))*H; if(y > H*1.05) continue;
+      var s = Math.min(W, H)*(.012 + r4*.01);
+      X.save(); X.translate(x, y); X.rotate(kk*(1.5 + r4*3) + i); X.scale(1, Math.cos(kk*(3 + r2*5) + i));
+      X.fillStyle = palette[i % palette.length]; X.fillRect(-s, -s*.6, s*2, s*1.2); X.restore(); }
+  }
+  /* two trophies rise either side of the host, clear of the host's own space */
+  function trophies(X, W, H, t, t0){
+    var u = easeOut(seg(t, t0, t0 + .8)); if(u <= 0) return; var size = Math.min(H*.3, W*.16);
+    [W*.12, W*.88].forEach(function(cx, k){ var cy = H*.66 + (1 - u)*H*.5;
+      var gl = X.createRadialGradient(cx, cy, 0, cx, cy, size*1.1); gl.addColorStop(0, 'rgba(255,226,150,' + (.35*u) + ')'); gl.addColorStop(1, 'rgba(255,226,150,0)');
+      X.fillStyle = gl; X.fillRect(cx - size*1.2, cy - size*1.2, size*2.4, size*2.4);
+      drawIcon(X, 'trophy', cx, cy, size);
+      if(!RM && u >= 1){ var tw = (t*1.3 + k*.5) % 1; X.globalAlpha = 1 - tw; drawIcon(X, 'sparkle', cx + size*(.32 - k*.64), cy - size*(.35 + tw*.2), size*.22); X.globalAlpha = 1; } });
+  }
+  var GOLDS = ['#e6b655', '#f2d27a', '#d9694f', '#86bf9d', '#fbf1e2', '#e0a458'];
+  SCENES.quiz.champions = { dur: 5.6, cues: [ [.1, 'drumroll', 1.25], [1.4, 'cymbal'], [1.45, 'fanfare'], [1.5, 'applause', 3.2] ],
+    host: [ [0, 'show'], [.2, 'present'], [1.5, 'celebrate', 'Give it up for our champions!'] ],
+    back: function(X, W, H, t){ studio(X, W, H, t, 1, 1);
+      var u = ease(seg(t, 1.4, 2.2)), g = X.createRadialGradient(W/2, H*.4, 0, W/2, H*.4, Math.max(W, H)*.6); g.addColorStop(0, 'rgba(255,214,140,' + (.22*u) + ')'); g.addColorStop(1, 'rgba(255,214,140,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H); },
+    front: function(X, W, H, t, o){ trophies(X, W, H, t, 1.4); confettiFall(X, W, H, t, 1.45, GOLDS, 90); board(X, W, H, t, bounce(seg(t, 1.4, 2.1)), o.title || 'Champions!', o.sub || ''); } };
+  SCENES.verse.champions = { dur: 5.6, cues: [ [.1, 'page'], [1.3, 'chime'], [1.45, 'fanfare'], [1.5, 'applause', 3.0] ],
+    host: [ [0, 'show'], [.2, 'calm'], [1.5, 'celebrate', 'Well played, everyone!'] ],
+    back: function(X, W, H, t){ studyBack(X, W, H, t, 1); },
+    front: function(X, W, H, t, o){ trophies(X, W, H, t, 1.4); confettiFall(X, W, H, t, 1.45, ['#efe2c4', '#e6b655', '#c4473a', '#86bf9d', '#d8c39c'], 80);
+      pageCard(X, W, H, Math.min(2, Math.max(0, t - 1.2)), o.title || 'Champions!', o.sub || ''); } };
+  SCENES.throne.champions = { dur: 5.8, cues: [ [.1, 'drumroll', 1.3], [1.4, 'fanfare'], [1.5, 'applause', 3.2] ],
+    host: [ [0, 'show'], [.2, 'point'], [1.5, 'celebrate', 'Long live the champion!'] ],
+    back: function(X, W, H, t){ hall(X, W, H, t, [1, 1, 1, 1], 1, bounce(seg(t, .3, 1.3))); },
+    front: function(X, W, H, t, o){ confettiFall(X, W, H, t, 1.45, ['#e6b655', '#f2d27a', '#d9694f', '#fbf1e2', '#b03823'], 90); ribbon(X, W, H, easeOut(seg(t, 1.4, 2.0)), o.name || 'The champion'); } };
   function easeIn(x){ x = clamp(x); return x*x*x; }
   function lerp(a, b, t){ return a + (b - a)*t; }
 
@@ -587,5 +672,5 @@
     return { skip: finish };
   }
 
-  window.TBScenes = { play: play, mute: function(m){ muted = !!m; }, shows: Object.keys(SCENES) };
+  window.TBScenes = { play: play, mute: function(m){ muted = !!m; }, shows: Object.keys(SCENES), icon: iconSvg, medal: medalSvg, has: function(show, kind){ return !!(SCENES[show] && SCENES[show][kind]); } };
 })();

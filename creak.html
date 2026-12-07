@@ -59,6 +59,11 @@
   .st span{font-size:11px;font-weight:800;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-top:2px;}
   .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
   .confetti span{position:absolute;top:-8%;animation:fall linear forwards;}
+  .confetti span .tb-ico{width:100%;height:100%;display:block;} .confetti span.paper{border-radius:2px;}
+  .overlay .big .tb-ico{width:1.05em;height:1.05em;vertical-align:-.14em;margin-right:.25em;}
+  .qkind .tb-ico{width:1.6em;height:1.6em;vertical-align:-.45em;margin-right:.35em;}
+  #status .tb-ico{width:1.35em;height:1.35em;vertical-align:-.32em;margin-left:.15em;}
+  #climberBtn .tb-ico{width:1.35em;height:1.35em;vertical-align:-.32em;margin-right:.3em;}
   @keyframes fall{to{transform:translateY(115vh) rotate(400deg);opacity:.35;}}
   .qoverlay{position:fixed;inset:0;background:rgba(19,10,13,.86);display:flex;align-items:center;justify-content:center;padding:20px;z-index:25;backdrop-filter:blur(3px);}
   .qoverlay.hide{display:none;}
@@ -113,7 +118,7 @@
     </div>
     <button class="btn" id="roll">Roll</button>
     <button class="btn ghost small" id="newgame" style="margin-top:18px">Start a new board</button>
-    <div class="soloopts"><button class="btn ghost small" id="climberBtn" type="button">🧗 Your climber</button><label class="cuts"><input type="checkbox" id="cutsToggle"> Cutscenes</label></div>
+    <div class="soloopts"><button class="btn ghost small" id="climberBtn" type="button"><svg class="tb-ico tb-ico-climber" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 8a7 7 0 1 1-.1 0Z" fill="#f2c9a0"/><path d="M24 9c2-7 14-7 16 0Z" fill="#e6b655"/><path d="M32 1a3 3 0 1 1-.1 0Z" fill="#e6b655"/><path d="M22 22h20l4 20H18Z" fill="#d9694f"/><path d="M24 42l-2 18M40 42l2 18" fill="none" stroke="#4a3a5a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 26 12 16M42 26l10-10" fill="none" stroke="#d9694f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Your climber</button><label class="cuts"><input type="checkbox" id="cutsToggle"> Cutscenes</label></div>
   </div>
   <div class="foot">Ladders rot, snakes strike, and watch for the Roc that lifts you, the rockfalls, and storms that batter the ladders. 🔊 top-right.<br>
     <a href="creak-multi.html" style="color:var(--teal-hi);font-weight:800;text-decoration:none;display:inline-block;margin-top:8px;">Play with friends: the shared climb &rsaquo;</a></div>
@@ -133,7 +138,7 @@
 
   <div class="overlay hide" id="overlay">
     <div class="confetti" id="confetti"></div>
-    <div class="big" id="ovBig">🏔️ Summit!</div>
+    <div class="big" id="ovBig"><svg class="tb-ico tb-ico-summit" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M2 56 24 18l9 14 7-10 22 34Z" fill="#6b5a7a"/><path d="M24 18l-7 12 5-2 3 4 4-4 4 4Z" fill="#fbf1e2"/><path d="M40 22l-4 6 3-1 2 2 2-2 3 2Z" fill="#fbf1e2"/><path d="M24 18V4" fill="none" stroke="#fbf1e2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 4h12l-4 4 4 4H25Z" fill="#e6b655"/></svg>Summit!</div>
     <div class="line" id="ovLine"></div>
     <div class="stats" id="ovStats"></div>
     <button class="btn" id="ovAgain" style="max-width:240px">Climb again</button>
@@ -533,8 +538,8 @@ function renderDie(v){ const d=$('die'); d.innerHTML=''; (PIPS[v]||[]).forEach(p
 function askQuestion(q, kind, dur){ dur=dur||ANSWER_MS;
   return new Promise(resolve=>{
     const ov=$('qoverlay'), bar=$('qtimerbar'); let done=false, timer=null, raf=0;
-    const PR={ladder:['🪜 Climb it. Answer to hold the ladder!','lad'], snake:['🐍 Sneak past. Answer without waking it!','sna'], rock:['🪨 Rockfall! Answer to scramble clear!','rock'], storm:['🌩️ A storm! Answer to shelter the ladders!','storm']}[kind]||['','lad'];
-    $('qkind').className='qkind '+PR[1]; $('qkind').textContent=PR[0];
+    const PR={ladder:['Climb it. Answer to hold the ladder!','lad'], snake:['Sneak past. Answer without waking it!','sna'], rock:['Rockfall! Answer to scramble clear!','rock'], storm:['A storm! Answer to shelter the ladders!','storm']}[kind]||['','lad'];
+    $('qkind').className='qkind '+PR[1]; $('qkind').innerHTML=(PR[0]?(ICO[kind]||''):'')+'<span>'+PR[0]+'</span>';
     $('qtext').textContent=q.q;
     const opts=shuffle([q.correct].concat(q.wrong)); const correctIdx=opts.indexOf(q.correct);
     const grid=$('qopts'); grid.innerHTML='';
@@ -554,7 +559,7 @@ function askQuestion(q, kind, dur){ dur=dur||ANSWER_MS;
 }
 
 // ---------- decay & snake behaviour ----------
-function collapse(l){ try{SFX.collapse();}catch(e){} setStatus('A ladder crumbles to pieces! 🪜'); const mid=squareCenter(l.from), top=squareCenter(l.to); spawnDebris((mid.x+top.x)/2,(mid.y+top.y)/2); shake(CELL*0.14,540); punch(1.05);
+function collapse(l){ try{SFX.collapse();}catch(e){} setStatus('A ladder crumbles to pieces! '+ICO.ladder); const mid=squareCenter(l.from), top=squareCenter(l.to); spawnDebris((mid.x+top.x)/2,(mid.y+top.y)/2); shake(CELL*0.14,540); punch(1.05);
   return addTween(560,function(t){ l._shake=Math.sin(t*44)*(1-t)*CELL*0.14; l._alpha=1-t; },function(){ l.alive=false; l._alpha=null; l._shake=0; }); }
 function slitherAway(s){ try{SFX.slither();}catch(e){} const h=squareCenter(s.from); spawnDust(h.x,h.y,8);
   return addTween(640,function(t){ s._alpha=1-t; s._writhe=0.5*(1-t)+0.15; },function(){ s.alive=false; s._alpha=null; s._writhe=0; }); }
@@ -565,8 +570,8 @@ async function snakeActs(s){
   const targets=board.ladders.filter(l=>l.alive);
   const shake = targets.length>0 && Math.random()<0.55;
   if(shake){ targets.sort((a,b)=>Math.abs(a.from-s.from)-Math.abs(b.from-s.from)); const l=targets[0];
-    setStatus('The snake lashes out and shakes a ladder! 🐍'); try{SFX.shake();}catch(e){} await jolt(l); l.health-=3; s.stir=0; if(l.health<=0) await collapse(l);
-  } else { setStatus('The snake slithers away, the path clears. 🐍'); await slitherAway(s); }
+    setStatus('The snake lashes out and shakes a ladder! '+ICO.snake); try{SFX.shake();}catch(e){} await jolt(l); l.health-=3; s.stir=0; if(l.health<=0) await collapse(l);
+  } else { setStatus('The snake slithers away, the path clears. '+ICO.snake); await slitherAway(s); }
 }
 
 // ---------- third-force events: Roc, Rockfall, Storm ----------
@@ -591,13 +596,13 @@ async function flyRoc(toN){ const s0=squareCenter(pos), dest=squareCenter(toN); 
   tokenPix=dest; tokenMoving=false;
   await addTween(450,function(t){ const e=ease(t); roc.x=lerp(dest.x,W+CELL,e); roc.y=lerp(dest.y-CELL*0.55,dest.y-CELL*2.2,e); },function(){ roc.show=false; }); zoomOut(600); }
 async function braceHop(){ const c=squareCenter(pos); await addTween(320,function(t){ tokenPix={x:c.x,y:c.y-Math.sin(t*Math.PI)*CELL*0.4}; },function(){ tokenPix=c; }); }
-async function rocEvent(){ await moment('roc',{prog:pos/TOP},0.55); const to=Math.min(TOP, pos+rint(5,16)); setStatus('A great Roc sweeps down and carries you upward! 🦅'); try{SFX.swoop();}catch(e){} await flyRoc(to); pos=to; }
-async function rockfallEvent(){ await moment('rumble',{},0.55); setStatus('Rocks come loose above you! 🪨'); try{SFX.rumble();}catch(e){}
+async function rocEvent(){ await moment('roc',{prog:pos/TOP},0.55); const to=Math.min(TOP, pos+rint(5,16)); setStatus('A great Roc sweeps down and carries you upward! '+ICO.roc); try{SFX.swoop();}catch(e){} await flyRoc(to); pos=to; }
+async function rockfallEvent(){ await moment('rumble',{},0.55); setStatus('Rocks come loose above you! '+ICO.rock); try{SFX.rumble();}catch(e){}
   const ok=await askQuestion(pickQuestion(),'rock',8000);
   total++; if(ok) correct++;   /* every question counts: rock ones were asked but never scored */
   if(ok){ setStatus('You scramble clear of the rockfall!'); await braceHop(); }
   else { const to=Math.max(1,pos-rint(5,16)); setStatus('Caught in the rockfall. Down you tumble!'); shake(CELL*0.16,600); punch(1.06); spawnRocks(squareCenter(pos)); zoomIn(1.35,function(){ return tokenPix; },260); await animateTo(to,640); pos=to; await sleep(250); zoomOut(600); } }
-async function stormEvent(){ setStatus('A gale sweeps across the board! 🌩️'); try{SFX.wind();}catch(e){} spawnWind(); CreakArt.sky.storm(true);
+async function stormEvent(){ setStatus('A gale sweeps across the board! '+ICO.storm); try{SFX.wind();}catch(e){} spawnWind(); CreakArt.sky.storm(true);
   try{ await stormBody(); } finally { setTimeout(function(){ CreakArt.sky.storm(false); }, 2600); } }
 async function stormBody(){
   const ok=await askQuestion(pickQuestion(),'storm',8000);
@@ -654,6 +659,8 @@ async function maybeEvent(){ const r=Math.random();
   else if(r<P_ROC+P_ROCK+P_STORM){ if(board.ladders.some(function(l){return l.alive;})) await stormEvent(); } }
 
 // ---------- game flow ----------
+/* drawn icons for the climb's moments, so they look the same on every phone and television */
+const ICO={"ladder": "<svg class=\"tb-ico tb-ico-ladder\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M18 4 12 60M46 4l-6 56\" fill=\"none\" stroke=\"#b07a45\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M17 14h28M16 26h28M14 38h28M13 50h28\" fill=\"none\" stroke=\"#d9a066\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "snake": "<svg class=\"tb-ico tb-ico-snake\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M50 12c-12-6-28 0-24 12s20 10 18 24-22 12-32 8\" fill=\"none\" stroke=\"#5f9e4f\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 12c-12-6-28 0-24 12s20 10 18 24-22 12-32 8\" fill=\"none\" stroke=\"#86bf6f\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M48 6a7 7 0 1 1-1 13 7 7 0 0 1 1-13Z\" fill=\"#5f9e4f\"/><path d=\"M52 11a1.6 1.6 0 1 0 .1 0Z\" fill=\"#1c1013\"/><path d=\"M55 15l6 2-6 1\" fill=\"none\" stroke=\"#d9694f\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "rock": "<svg class=\"tb-ico tb-ico-rock\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M8 50 14 28l14-10 16 4 12 14 2 14Z\" fill=\"#8a7a6a\"/><path d=\"M14 28l14-10 16 4-10 6Z\" fill=\"#a89886\"/><path d=\"M8 50h48\" fill=\"none\" stroke=\"#5e5248\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "storm": "<svg class=\"tb-ico tb-ico-storm\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M16 36a10 10 0 0 1 2-20 14 14 0 0 1 26-2 10 10 0 0 1 4 22Z\" fill=\"#9fb6e6\"/><path d=\"M34 32 24 48h9l-5 14 14-20h-9l5-10Z\" fill=\"#f2d27a\"/></svg>", "roc": "<svg class=\"tb-ico tb-ico-roc\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M32 30C24 18 12 14 2 16c8 4 14 10 18 18 4-4 8-4 12-4s8 0 12 4c4-8 10-14 18-18-10-2-22 2-30 14Z\" fill=\"#8a5a3a\"/><path d=\"M27 30c0-6 10-6 10 0l-5 12Z\" fill=\"#6e4630\"/><path d=\"M30 26l2-4 2 4Z\" fill=\"#e6b655\"/></svg>", "summit": "<svg class=\"tb-ico tb-ico-summit\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M2 56 24 18l9 14 7-10 22 34Z\" fill=\"#6b5a7a\"/><path d=\"M24 18l-7 12 5-2 3 4 4-4 4 4Z\" fill=\"#fbf1e2\"/><path d=\"M40 22l-4 6 3-1 2 2 2-2 3 2Z\" fill=\"#fbf1e2\"/><path d=\"M24 18V4\" fill=\"none\" stroke=\"#fbf1e2\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M25 4h12l-4 4 4 4H25Z\" fill=\"#e6b655\"/></svg>", "star": "<svg class=\"tb-ico tb-ico-star\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M32 5l8 17 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2Z\" fill=\"#f2d27a\" stroke=\"#c99a3c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "sparkle": "<svg class=\"tb-ico tb-ico-sparkle\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M32 4c2 14 8 20 22 22-14 2-20 8-22 22-2-14-8-20-22-22 14-2 20-8 22-22Z\" fill=\"#f6dc8e\"/></svg>", "party": "<svg class=\"tb-ico tb-ico-party\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 58 22 22l20 20Z\" fill=\"#e0a458\"/><path d=\"M14 46l8 8M17 37l14 14\" fill=\"none\" stroke=\"#d9694f\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M40 8v6M48 12l-4 4M54 22h-6M30 6l2 6M52 32l-5-2\" fill=\"none\" stroke=\"#f2d27a\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M44 24a2.5 2.5 0 1 0 .1 0Z\" fill=\"#86bf9d\"/><path d=\"M34 18a2.5 2.5 0 1 0 .1 0Z\" fill=\"#d9694f\"/></svg>"};
 function setStatus(html){ $('status').innerHTML=html; }
 /* a climb in progress is kept on this phone, so a reload (or the phone closing the tab) carries on where you were */
 const SAVE_KEY='creak_solo_save_v1';
@@ -700,12 +707,12 @@ async function rollTurnInner(){
     total++; if(ok) correct++;
     try{ if(hit.kind==='ladder'&&ok) SFX.climb(); else if(hit.kind==='snake'&&!ok) SFX.slide(); }catch(e){}
     if(hit.kind==='ladder'){
-      if(ok){ setStatus('The ladder holds! Up you climb. 🪜'); await animateTo(hit.to,480); pos=hit.to; }
+      if(ok){ setStatus('The ladder holds! Up you climb. '+ICO.ladder); await animateTo(hit.to,480); pos=hit.to; }
       else { hit.obj.health-=2; setStatus('The rung snaps. No climb.'); if(hit.obj.health<=0) await collapse(hit.obj); }
     } else {
       hit.obj.stir += ok?1:2;
-      if(ok){ setStatus('You slip past the sleeping snake. 🐍'); }
-      else { setStatus('The snake wakes. Down you slide! 🐍'); punch(1.06); await slideAlongSnake(hit.obj); pos=hit.to;
+      if(ok){ setStatus('You slip past the sleeping snake. '+ICO.snake); }
+      else { setStatus('The snake wakes. Down you slide! '+ICO.snake); punch(1.06); await slideAlongSnake(hit.obj); pos=hit.to;
         if(isCrater(pos, board)){ pos = await fallIntoCrater(pos); }   // dropped into a hole at the tail
       }
       if(hit.obj.alive && hit.obj.stir>=hit.obj.threshold) await snakeActs(hit.obj);
@@ -721,13 +728,13 @@ async function rollTurnInner(){
   busy=false; $('roll').disabled=false;
 }
 function bestScore(){ try{ return parseInt(localStorage.getItem('creak_best')||'0',10)||null; }catch(e){ return null; } }
-function confetti(){ const c=$('confetti'); if(!c) return; c.innerHTML=''; const em=['🎉','⭐','🏔️','🪜','✨']; for(let i=0;i<26;i++){ const sp=document.createElement('span'); sp.textContent=em[i%em.length]; sp.style.left=(Math.random()*100)+'%'; sp.style.animationDelay=(Math.random()*0.9)+'s'; sp.style.animationDuration=(2+Math.random()*1.4)+'s'; sp.style.fontSize=(14+Math.random()*16)+'px'; c.appendChild(sp); } }
+function confetti(){ const c=$('confetti'); if(!c) return; c.innerHTML=''; const em=[ICO.party,ICO.star,ICO.summit,ICO.ladder,ICO.sparkle], paper=['#e6b655','#f2d27a','#d9694f','#86bf9d','#9fb6e6','#fbf1e2']; for(let i=0;i<34;i++){ const sp=document.createElement('span'); if(i%2){ sp.className='paper'; sp.style.background=paper[i%paper.length]; } else sp.innerHTML=em[(i/2|0)%em.length]; sp.style.left=(Math.random()*100)+'%'; sp.style.animationDelay=(Math.random()*0.9)+'s'; sp.style.animationDuration=(2+Math.random()*1.4)+'s'; { const z=(16+Math.random()*16)|0; sp.style.width=(sp.className?(z*.45|0):z)+'px'; sp.style.height=(sp.className?(z*.7|0):z)+'px'; } c.appendChild(sp); } }
 function win(){
   busy=false; clearClimb();
   const left=board.ladders.filter(l=>l.alive).length, tot=board.ladders.length;
   const prev=bestScore(); const isBest = !prev || turns<prev;
   if(isBest){ try{ localStorage.setItem('creak_best', String(turns)); }catch(e){} }
-  $('ovBig').textContent = isBest ? '🏔️ New best!' : '🏔️ Summit!';
+  $('ovBig').innerHTML = ICO.summit + (isBest ? 'New best!' : 'Summit!');
   $('ovLine').textContent = isBest && prev ? ('Beat your record of '+prev+' turns!') : 'You reached the summit.';
   $('ovStats').innerHTML =
     '<div class="st"><b>'+turns+'</b><span>turns</span></div>'+
