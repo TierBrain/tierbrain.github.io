@@ -56,9 +56,13 @@ WORLDS.rome = () => {
   s += '<rect x="0" y="330" width="1600" height="330" fill="#a8321e"/><rect x="0" y="322" width="1600" height="14" fill="#8a2a18"/><rect x="0" y="476" width="1600" height="10" fill="#8a2a18"/>';
   s += range(20, 1580, 80).map(x => '<path d="M' + (x + 8) + ' 470 V392 a32 32 0 0 1 64 0 V470Z" fill="#f2a93b"/>').join('');
   s += range(10, 1590, 100).map(x => '<path d="M' + (x + 12) + ' 660 V552 a38 38 0 0 1 76 0 V660Z" fill="#6e1f12"/>').join('');
+  // the crowd packed into the upper arches
+  const cr = rng(8), tunic = ['#1b2440', '#f3e6c8', '#2f7f7a', '#d6452c', '#8a2a18'];
+  s += range(20, 1580, 80).map(x => range(0, 2, 1).map(k => { const cx = x + 22 + k * 20 + cr() * 6;
+    return '<path d="M' + f(cx - 9) + ' 470 V454 Q' + f(cx) + ' 444 ' + f(cx + 9) + ' 454 V470Z" fill="' + tunic[(x / 80 + k) % 5 | 0] + '"/><circle cx="' + f(cx) + '" cy="' + f(440 - cr() * 4) + '" r="7" fill="#8a5a2a"/>'; }).join('')).join('');
   s += range(40, 1560, 200).map((x, k) => '<g transform="translate(' + x + ' 322)"><path d="M0 0 V-74" stroke="#1b2440" stroke-width="5"/><g' + an('wave', 1.6 + (k % 3) * .3, -k * .4, 'ease-in-out') + ' class="flag"><path d="M2 -72 L62 -60 L2 -46Z" fill="' + (k % 2 ? '#1b2440' : '#f3e6c8') + '"/></g></g>').join('');
   // the track, its centre wall and turning posts
-  s += '<rect x="0" y="650" width="1600" height="250" fill="url(#w-rome-sand)"/><path d="M0 700 H1600 M0 820 H1600" stroke="#c98a4a" stroke-width="3" opacity=".6"/>';
+  s += '<rect x="0" y="650" width="1600" height="250" fill="url(#w-rome-sand)"/><rect x="0" y="650" width="1600" height="26" fill="#c38d4f"/><path d="M0 700 H1600 M0 820 H1600" stroke="#c98a4a" stroke-width="3" opacity=".6"/>';
   s += '<rect x="300" y="676" width="1000" height="22" rx="4" fill="#8a2a18"/>' + [280, 1320].map(x => '<g transform="translate(' + x + ' 690)">' + [-24, 0, 24].map(d => '<path d="M' + (d - 9) + ' 0 L' + d + ' -58 L' + (d + 9) + ' 0Z" fill="#8a2a18"/>').join('') + '</g>').join('');
   // two chariots, racing past in turn
   const chariot = (c1, c2) => '<g class="race-bob"' + an('bob', .32, 0, 'ease-in-out', '--b:-5px') + '>'
@@ -286,7 +290,10 @@ WORLDS.balloon = () => {
     c += '<g opacity="' + op + '"><ellipse cx="' + f(x) + '" cy="' + f(yy) + '" rx="' + f(w) + '" ry="' + f(w * .28) + '" fill="' + colour + '"/><ellipse cx="' + f(x - w * .25) + '" cy="' + f(yy - w * .18) + '" rx="' + f(w * .45) + '" ry="' + f(w * .3) + '" fill="' + colour + '"/><ellipse cx="' + f(x + w * .2) + '" cy="' + f(yy - w * .22) + '" rx="' + f(w * .38) + '" ry="' + f(w * .3) + '" fill="' + colour + '"/></g>'; } return c; };
   s += scroll(cl(1, 5, 120, '#f3e6c8', .9), 120) + scroll(cl(2, 4, 330, '#f3e6c8', .75), 70);
   // the land below slides by: far hills, patchwork fields, a river, hedges and trees
-  s += scroll('<path d="M0 640 Q200 600 420 630 T860 610 T1300 640 T1600 640 V900 H0Z" fill="#6fb3a8"/>', 120);
+  s += '<rect x="0" y="560" width="1600" height="90" fill="#c4e4ec" opacity=".55"/>';
+  const vill = range(0, 3, 1).map(k => { const x = 180 + k * 520; return range(0, 4, 1).map(j => '<g transform="translate(' + (x + j * 26) + ' ' + (628 - (j % 2) * 6) + ')"><rect x="-9" y="-12" width="18" height="12" fill="#f3e6c8"/><path d="M-12 -12 L0 -24 L12 -12Z" fill="#d6452c"/></g>').join('')
+    + '<path d="M' + (x + 120) + ' 628 V590 L' + (x + 126) + ' 574 L' + (x + 132) + ' 590 V628Z" fill="#f3e6c8"/>'; }).join('');
+  s += scroll('<path d="M0 640 Q200 600 420 630 T860 610 T1300 640 T1600 640 V900 H0Z" fill="#6fb3a8"/>' + vill, 120);
   const fr = rng(3); let fields = '<rect x="0" y="690" width="1600" height="210" fill="#2f7f7a"/>';
   const cols = ['#3f8f84', '#2f7f7a', '#f2a93b', '#6fb3a8', '#226062', '#e8c28a'];
   for (let i = 0; i < 8; i++) { const x = i * 200; fields += '<path d="M' + x + ' 690 L' + (x + 200) + ' 690 L' + (x + 230) + ' 790 L' + (x + 20) + ' 790Z" fill="' + cols[i % 6] + '"/><path d="M' + (x + 20) + ' 790 L' + (x + 230) + ' 790 L' + (x + 260) + ' 900 L' + (x + 40) + ' 900Z" fill="' + cols[(i + 3) % 6] + '"/>'; }
@@ -294,6 +301,8 @@ WORLDS.balloon = () => {
   for (let i = 0; i < 14; i++) { const x = i * 116 + fr() * 50; fields += '<circle cx="' + f(x) + '" cy="' + f(780 + fr() * 14) + '" r="' + f(10 + fr() * 8) + '" fill="#1b4f4c"/>'; }
   fields += '<path d="M0 860 C200 820 400 900 600 850 S1000 820 1200 860 S1500 880 1600 860" stroke="#f3e6c8" stroke-width="18" fill="none"/>';
   s += scroll(fields, 60);
+  // our balloon's shadow, far below on the fields
+  s += '<g' + an('bob', 8, 0, 'ease-in-out', '--b:6px') + '><ellipse cx="420" cy="852" rx="70" ry="16" fill="#14203a" opacity=".22"/></g>';
   // other balloons, far off
   const small = (x, y, sc, a, b, d) => '<g transform="translate(' + x + ' ' + y + ') scale(' + sc + ')"><g' + an('bob', 7, -d, 'ease-in-out', '--b:-20px') + '><path d="M0 -60 C36 -60 44 -20 8 14 L-8 14 C-44 -20 -36 -60 0 -60Z" fill="' + a + '"/><path d="M0 -60 C14 -60 16 -20 3 14 L-3 14 C-16 -20 -14 -60 0 -60Z" fill="' + b + '"/><rect x="-7" y="20" width="14" height="10" fill="#8a5a2a"/><path d="M-6 14 L-6 20 M6 14 L6 20" stroke="#5a3418" stroke-width="1.4"/></g></g>';
   s += '<g' + an('cross', 90, -20, 'linear', '--from:0px;--to:-700px') + '>' + small(1500, 300, .9, '#1b2440', '#f3e6c8', 1) + small(1700, 480, .6, '#2f7f7a', '#f6c46a', 3) + '</g>';
@@ -304,6 +313,7 @@ WORLDS.balloon = () => {
   s += '<g transform="translate(260 330)"><g' + an('bob', 8, 0, 'ease-in-out', '--b:-26px') + '><g class="balloon"' + an('sway', 9, 0, 'ease-in-out', '--s:1.6deg') + '>'
     + '<path d="M0 -270 C190 -270 230 -40 40 140 L-40 140 C-230 -40 -190 -270 0 -270Z" fill="#d6452c"/>'
     + stripes.map((c, k) => { const t = (k - 3) / 3.5; return '<path d="M0 -270 C' + f(190 * t + 24) + ' -270 ' + f(230 * t + 30) + ' -40 ' + f(40 * t + 6) + ' 140 L' + f(40 * t - 6) + ' 140 C' + f(230 * t - 30) + ' -40 ' + f(190 * t - 24) + ' -270 0 -270Z" fill="' + c + '"/>'; }).join('')
+    + '<path d="M0 -270 C190 -270 230 -40 40 140 L22 140 C150 -30 150 -230 0 -270Z" fill="#14203a" opacity=".16"/><path d="M-60 -250 C-150 -200 -170 -60 -110 40" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round" opacity=".18"/>'
     + '<path d="M-40 140 L-30 210 M40 140 L30 210 M-14 140 L-12 210 M14 140 L12 210" stroke="#5a3418" stroke-width="3"/>'
     + '<rect x="-46" y="210" width="92" height="60" rx="8" fill="#8a5a2a"/><path d="M-46 228 H46 M-46 248 H46" stroke="#5a3418" stroke-width="3"/>'
     + '<g transform="translate(0 176)"><g class="burner"' + an('burn', 5, 0, 'ease-out') + '><circle r="60" fill="url(#w-bal-flame)"/><path d="M-14 20 Q-16 -10 0 -40 Q16 -10 14 20Z" fill="#fff2b0"/></g></g>'
@@ -366,6 +376,12 @@ WORLDS.bigtop = () => {
       b += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="7" fill="' + ['#f6c46a', '#f3e6c8', '#e9748a'][k % 3] + '"' + an('chase', 1.5, -((k + off) % 6) * .25, 'steps(1,end)') + '/>'; } return b; };
   s += bulbs(800, 205, 40, 780, 18, 80, 0) + bulbs(800, 205, 1560, 780, 18, 80, 3);
   s += '<rect x="0" y="780" width="1600" height="120" fill="#14203a"/><path d="M0 780 H1600" stroke="#226062" stroke-width="6"/>';
+  s += '<path d="M700 780 H900 L1040 900 H560Z" fill="#f2a93b" opacity=".2"/>';
+  // the audience arriving, in silhouette against the light
+  const au = rng(14); let crowd = '';
+  for (let i = 0; i < 22; i++) { const x = 380 + i * 40 + au() * 16, h = 46 + au() * 20, kid = au() < .25 ? .7 : 1;
+    crowd += '<g transform="translate(' + f(x) + ' 900) scale(' + kid + ')"><path d="M-13 0 V-' + f(h - 16) + ' Q0 -' + f(h - 4) + ' 13 -' + f(h - 16) + ' V0Z" fill="#0b1226"/><circle cy="-' + f(h - 2) + '" r="9" fill="#0b1226"/></g>'; }
+  s += crowd;
   // bunting along the top, swinging
   s += [0, 1].map(row => '<g' + (row ? an('sway', 5, -2, 'ease-in-out', '--s:.8deg') : '') + ' class="bunting"><path d="M-20 ' + (24 + row * 50) + ' Q800 ' + (120 + row * 50) + ' 1620 ' + (24 + row * 50) + '" stroke="#f3e6c8" stroke-width="3" fill="none"/>'
     + range(0, 19, 1).map(k => { const t = (k + .5) / 20, x = -20 + t * 1640, y = (24 + row * 50) + 4 * t * (1 - t) * 96; return '<path d="M' + f(x - 18) + ' ' + f(y) + ' L' + f(x + 18) + ' ' + f(y) + ' L' + f(x) + ' ' + f(y + 38) + 'Z" fill="' + ['#d6452c', '#f2a93b', '#2f7f7a', '#f2a93b', '#f3e6c8'][(k + row * 2) % 5] + '"/>'; }).join('') + '</g>').join('');
@@ -399,12 +415,17 @@ WORLDS.city = () => {
       if (lit) for (let row = top + 60; row < base - 20; row += 34) for (let c = x + 12; c < x + w - 14; c += 22) if (r() < .4) { const blink = r() < .08;
         t += '<rect x="' + f(c) + '" y="' + f(row) + '" width="10" height="14" fill="' + SAFFRON + '"' + (blink ? an('room', 10 + r() * 12, -r() * 20, 'linear') : '') + '/>'; }
       x += w + 6 + r() * 30; } return t; };
-  s += towers(16, TEAL, 760, 260, 480, 80, 140, false) + towers(14, '#226062', 790, 200, 400, 90, 150, true) + towers(12, '#14203a', 820, 120, 300, 110, 170, true);
+  s += towers(16, TEAL, 760, 260, 480, 80, 140, false) + '<rect x="0" y="560" width="1600" height="200" fill="#1b2440" opacity=".22"/>'
+    + towers(14, '#226062', 790, 200, 400, 90, 150, true) + '<rect x="0" y="660" width="1600" height="130" fill="#1b2440" opacity=".18"/>' + towers(12, '#14203a', 820, 120, 300, 110, 170, true);
   // factory stacks on the left, smoke rolling away in flat puffs
   s += '<path d="M40 820 V600 H80 V820Z M110 820 V560 H150 V820Z" fill="#14203a"/><path d="M36 600 H84 V612 H36Z M106 560 H154 V572 H106Z" fill="' + RED + '"/>'
     + '<g class="fx">' + risers(19, 10, 60, 600, 20, { r: [24, 38], fill: CREAM, dur: [5, 8], dx: 260, rise: 380, op: .35, sc: 2.4, wob: 60 }) + risers(23, 10, 130, 560, 20, { r: [24, 38], fill: CREAM, dur: [5, 8], dx: 260, rise: 380, op: .35, sc: 2.4, wob: 60 }) + '</g>';
   // the elevated railway, a red night train rattling across
-  s += '<rect x="0" y="815" width="1600" height="85" fill="#0f1830"/><rect x="0" y="826" width="1600" height="12" fill="' + SAFFRON + '"/>' + range(40, 1560, 120).map(x => '<rect x="' + x + '" y="838" width="14" height="62" fill="#14203a"/>').join('');
+  s += '<rect x="0" y="815" width="1600" height="85" fill="#0f1830"/><rect x="0" y="826" width="1600" height="12" fill="' + SAFFRON + '"/>';
+  // the river under the railway, holding broken reflections of the windows
+  const rv = rng(91); s += '<rect x="0" y="852" width="1600" height="48" fill="#16214a"/>';
+  for (let i = 0; i < 40; i++) s += '<rect x="' + f(rv() * 1580) + '" y="' + f(858 + rv() * 36) + '" width="' + f(8 + rv() * 18) + '" height="2.5" fill="' + SAFFRON + '" opacity="' + f(.25 + rv() * .4) + '"/>';
+  s += range(40, 1560, 120).map(x => '<rect x="' + x + '" y="838" width="14" height="62" fill="#14203a"/>').join('');
   s += '<g transform="translate(0 800)"><g' + an('race', 14, -3, 'linear', '--from:-900px;--to:2400px') + '>' + range(0, 3, 1).map(k => '<g transform="translate(' + (k * 150) + ' 0)"><rect width="140" height="26" rx="5" fill="' + RED + '"/>' + range(10, 120, 20).map(x => '<rect x="' + x + '" y="6" width="12" height="10" fill="' + CREAM + '"/>').join('') + '</g>').join('') + '</g></g>';
   return { defs, body: s };
 };
