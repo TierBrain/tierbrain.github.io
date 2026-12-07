@@ -40,8 +40,8 @@ class LanternWorldsArt(unittest.TestCase):
         self.assertNotIn('filter', self.js)
         self.assertNotIn(chr(0x2014), self.js)
         page = (ROOT / 'ten-lanterns.html').read_text(encoding='utf-8')
-        self.assertIn('ten-lanterns-worlds.js?v=7', page)
-        self.assertIn('<div id="buildTag">Build 14</div>', page)
+        self.assertIn('ten-lanterns-worlds.js?v=8', page)
+        self.assertIn('<div id="buildTag">Build 15</div>', page)
 
     def test_second_set_has_depth(self):
         self.assertIn('the lights of towns and roads', world(self.js, 'flight'))
@@ -52,6 +52,19 @@ class LanternWorldsArt(unittest.TestCase):
         manor = world(self.js, 'manor')
         self.assertIn('moonlight catching the roofs', manor)
         self.assertIn('the front door open', manor)
+
+    def test_last_set_has_people_and_light(self):
+        js = (ROOT / 'ten-lanterns-worlds.js').read_text(encoding='utf-8')
+        rome = world(js, 'rome')
+        self.assertIn('the crowd packed into the upper arches', rome)
+        balloon = world(js, 'balloon')
+        self.assertIn("our balloon's shadow", balloon)
+        bigtop = world(js, 'bigtop')
+        self.assertIn('the audience arriving', bigtop)
+        # the crowd stands in front of the ground, not behind it
+        self.assertLess(bigtop.index('height="120" fill="#14203a"'), bigtop.index('the audience arriving'))
+        city = world(js, 'city')
+        self.assertIn('the river under the railway', city)
 
 
 if __name__ == '__main__':
