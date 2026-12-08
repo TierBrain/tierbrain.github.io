@@ -129,7 +129,8 @@ main{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 16px 2
 .mode.lv small{font-size:12.5px;font-weight:800;color:var(--ice)}
 .fine{text-align:center;color:var(--mut);font-weight:700;font-size:14px;margin:14px auto 0;max-width:60ch}
 @media (max-width:760px){ .how{grid-template-columns:1fr;gap:8px} .levels{grid-template-columns:1fr 1fr} .mode.big{grid-template-columns:auto 1fr} .mode.big em{grid-column:1 / -1;justify-self:start} }
-@media (max-width:360px){ .mode.big .ico{width:44px;height:44px} .tag{display:none} }
+@media (max-width:520px){ .tag{display:none} }
+@media (max-width:360px){ .mode.big .ico{width:44px;height:44px} }
 
 /* play screen */
 .hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
@@ -209,7 +210,7 @@ main{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 16px 2
 .hbar{display:none}
 @media (max-width:860px){
   .stage{grid-template-columns:1fr}
-  .gauge{position:relative;top:0;order:-1;display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:10px;padding:8px 12px;text-align:left;border-radius:18px}
+  .gauge{position:relative;top:0;order:2;display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:10px;padding:8px 12px;text-align:left;border-radius:18px}
   .therm{display:none}
   .pipbox{width:62px;margin:0}
   .gauge .tx{grid-column:3;text-align:right}
@@ -369,6 +370,13 @@ body.multi .opt.mine::after{display:none}
 .ntime.low{color:#c4372a}
 .netissue{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;max-width:92vw;padding:10px 14px;border-radius:14px;background:#fff3f0;color:#7a1f14;border:1.5px solid #e9a99c;font-weight:800;box-shadow:var(--shadow)}
 
+/* the timer: an icicle that melts away */
+.tbar{position:relative;margin-top:12px;height:14px;border-radius:999px;background:var(--snow-2);overflow:visible}
+.tbar i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:999px;background:linear-gradient(90deg,#7cc4ee,#2a73b8);transform-origin:left}
+.tbar.low i{background:linear-gradient(90deg,#e2ad55,#d63d22)}
+.tbar span{position:absolute;right:0;top:-26px;font-family:var(--head);font-weight:800;font-size:18px;color:var(--mut)}
+.tbar.low span{color:#c4372a}
+.tool[aria-pressed="false"] .on{display:none}
 /* temperature colours as text: a shade darker on light, lighter on dark, so every reading stays legible */
 .reading,.gauge .avg,#rating{color:color-mix(in srgb, var(--c) 78%, #11233a)}
 @media (prefers-color-scheme:dark){ .reading,.gauge .avg,#rating{color:color-mix(in srgb, var(--c) 55%, #ffffff)} }
@@ -389,6 +397,7 @@ body.multi .opt.mine::after{display:none}
   <span class="tag">COLDEST ANSWER</span>
   <div class="tools">
     <button class="tool" id="cutsBtn" type="button" aria-pressed="true" aria-label="Cutscenes on. Turn them off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 6l2 4M12 6l2 4M17 6l2 4"/><path class="off" d="M3 3l18 18"/></svg></button>
+    <button class="tool" id="timerBtn" type="button" aria-pressed="true" aria-label="Timer on. Turn it off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/><path class="off" d="M3 3l18 18"/></svg></button>
     <button class="tool" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on. Turn it off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
   </div>
 </header>
@@ -414,7 +423,7 @@ body.multi .opt.mine::after{display:none}
   <div class="modes">
     <button class="mode big" type="button" data-mode="freeze">
       <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M26 10l6 6 6-6M26 54l6-6 6 6M10 27l8-2-2-8M54 37l-8 2 2 8M10 37l8 2-2 8M54 27l-8-2 2-8"/></g></svg>
-      <div><strong>The Big Freeze</strong><span>Twelve questions through all four levels, from Easy to Legends. Colder as you go.</span></div>
+      <div><strong>The Big Freeze</strong><span id="freezeLine">Twelve questions through all four levels, from Easy to Legends. Colder as you go.</span></div>
       <em id="bestFreeze">Best: none yet</em>
     </button>
     <div class="levels" id="levels"></div>
@@ -442,13 +451,14 @@ body.multi .opt.mine::after{display:none}
     <span class="qn" id="qnum">Question 1 of 12</span>
     <span class="lvl" id="lvl">Easy</span>
     <span class="dots" id="dots" aria-hidden="true"></span>
-    <span class="score" aria-live="off"><span id="score">0</span> <small>points</small></span>
+    <span class="score" aria-live="off"><span id="score">0</span> <small id="scoreWord">points</small></span>
   </div>
   <div class="stage">
     <div class="board">
       <div class="qcard" id="qcard">
         <p class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg><span id="kick">Pick the coldest answer</span></p>
         <h2 id="q">Question</h2>
+        <div class="tbar" id="tbar" hidden><i id="tfill"></i><span id="tleft">20</span></div>
         <div class="thinrow" id="thinRow" hidden><button class="thin" id="thinBtn" type="button" aria-pressed="false">Thin ice: double points</button><small>Once a game. Pick the right answer and you lose 10.</small></div>
       </div>
       <div class="opts" id="opts" role="group" aria-label="Answers"></div>
@@ -515,14 +525,20 @@ const TIER = {
   3: { name: 'Hard', zone: 'The Ice Caves', col: '#d9694f', line: 'Six answers. The strangest may be the right one.' },
   4: { name: 'Legends', zone: 'Absolute Zero', col: '#f2d27a', line: 'Eight answers. Every one of them looks likely.' }
 };
+/* A rating measures how far you beat a random guess on the very questions you had, so Easy and Legends are judged fairly:
+   0 is what picking blind would score, 1 is every pick the coldest. */
 const RATINGS = [
-  { at: .9, name: 'Absolute zero', c: 10, line: 'Nothing moves. Every pick as far from the truth as it gets.' },
-  { at: .72, name: 'Arctic', c: 9, line: 'Bitterly, brilliantly wrong.' },
-  { at: .52, name: 'Freezing', c: 7, line: 'Properly cold, with a few warm moments.' },
-  { at: .32, name: 'Chilly', c: 5, line: 'A nip in the air, but you kept landing near the truth.' },
-  { at: 0, name: 'Lukewarm', c: 2, line: 'Too close to the right answers. Go colder.' }
+  { at: .85, name: 'Absolute zero', c: 10, line: 'Nothing moves. Pick after pick, as far from the truth as it gets.' },
+  { at: .6, name: 'Arctic', c: 9, line: 'Bitterly, brilliantly wrong.' },
+  { at: .35, name: 'Freezing', c: 7, line: 'Properly cold, with a few warm moments.' },
+  { at: .1, name: 'Chilly', c: 5, line: 'Colder than a guess, but the truth kept pulling you back.' },
+  { at: -Infinity, name: 'Lukewarm', c: 2, line: 'No colder than picking blind. Know the answer, then run from it.' }
 ];
 const rate = r => RATINGS.find(x => r >= x.at);
+const guessScore = list => list.reduce((s, Q) => s + Q.opts.reduce((a, o) => a + o.c, 0) / Q.opts.length, 0);
+const skillOf = (score, list) => { const g = guessScore(list), m = list.length * 10; return m > g ? (score - g) / (m - g) : 0; };
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
 /* ---------- icons and Pip ---------- */
 const FLAKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>';
@@ -658,6 +674,27 @@ $('soundBtn').addEventListener('click', () => {
 });
 paintSound();
 
+/* the timer: optional, on by default; phones have their own server clock */
+let timerOn = store.get('tb-cold-timer', 'on') !== 'off';
+const TSECS = { 1: 20, 2: 25, 3: 30, 4: 40 };
+const TM = { raf: 0, to: 0, end: 0, total: 0, last: -1 };
+function paintTimer(){ $('timerBtn').setAttribute('aria-pressed', String(timerOn)); $('timerBtn').setAttribute('aria-label', timerOn ? 'Timer on. Turn it off' : 'Timer off. Turn it on'); }
+$('timerBtn').addEventListener('click', () => { timerOn = !timerOn; store.set('tb-cold-timer', timerOn ? 'on' : 'off'); paintTimer(); if (!timerOn) { stopTimer(); $('tbar').hidden = true; } });
+paintTimer();
+function stopTimer(){ cancelAnimationFrame(TM.raf); clearTimeout(TM.to); TM.raf = 0; TM.to = 0; }
+function startTimer(secs, onEnd){
+  stopTimer(); if (!timerOn) { $('tbar').hidden = true; return; }
+  TM.total = secs * 1000; TM.end = performance.now() + TM.total; TM.last = -1; $('tbar').hidden = false; $('tbar').classList.remove('low');
+  const tick = () => {
+    const left = Math.max(0, TM.end - performance.now()), sec = Math.ceil(left / 1000);
+    $('tfill').style.transform = 'scaleX(' + (left / TM.total).toFixed(4) + ')'; $('tleft').textContent = sec + 's';
+    if (sec !== TM.last) { TM.last = sec; if (sec <= 5 && sec > 0) { $('tbar').classList.add('low'); tone(1400 - sec * 60, 0, .05, 'square', .03); } }
+    if (left <= 0) { stopTimer(); onEnd(); return; }
+    TM.raf = requestAnimationFrame(tick);
+  };
+  tick(); TM.to = setTimeout(function safety(){ if (performance.now() >= TM.end && TM.raf) { stopTimer(); onEnd(); } else if (TM.raf) TM.to = setTimeout(safety, 250); }, 250);
+}
+function secsFor(Q){ return TSECS[Q.t] + (R.kind === 'teams' ? 10 : 0); }
 let cutsOn = store.get('tb-cold-cuts', 'on') !== 'off';
 function paintCuts(){ $('cutsBtn').setAttribute('aria-pressed', String(cutsOn)); $('cutsBtn').setAttribute('aria-label', cutsOn ? 'Cutscenes on. Turn them off' : 'Cutscenes off. Turn them on'); }
 $('cutsBtn').addEventListener('click', () => { cutsOn = !cutsOn; store.set('tb-cold-cuts', cutsOn ? 'on' : 'off'); paintCuts(); });
@@ -761,6 +798,8 @@ function paintTitle(){
   const w = party.who, n = w === 'teams' ? party.teams.length : 0;
   const count = t => w === 'teams' ? tiersFor(t, 'teams', n).length : t === 'freeze' ? 12 : 10;
   $('levels').innerHTML = [1, 2, 3, 4].map(t => `<button class="mode lv" type="button" data-mode="${t}" style="--c:${TIER[t].col}"><strong><i></i>${TIER[t].name}</strong><span>${[4, 5, 6, 8][t - 1]} answers, ${count(t)} questions</span><small>${w === 'solo' && best[t] != null ? 'Best: ' + best[t] + ' of 100' : TIER[t].zone}</small></button>`).join('');
+  const nf = count('freeze'), nw = WORDS[nf] || String(nf);
+  $('freezeLine').textContent = nw.charAt(0).toUpperCase() + nw.slice(1) + ' questions through all four levels, from Easy to Legends. Colder as you go.';
   $('bestFreeze').textContent = w === 'solo' ? (best.freeze != null ? 'Best: ' + best.freeze + ' of 120' : 'Start here') : count('freeze') + ' questions';
   $('bankLine').textContent = BANK.length + ' questions. Answers shuffle every time, and you won’t see a question again until you’ve seen the rest of its level.';
 }
@@ -778,7 +817,7 @@ async function start(mode, again, preset){
   R.score = 0; R.picks = R.party[0].picks; R.chosen = R.party[0].chosen;
   document.body.classList.toggle('multi', kind !== 'solo');
   $('dots').innerHTML = R.list.map(() => '<i></i>').join('');
-  $('score').textContent = '0'; $('score').parentNode.hidden = kind !== 'solo';
+  $('score').textContent = '0'; $('scoreWord').textContent = 'points'; $('score').parentNode.hidden = kind !== 'solo';
   setGauge(null); setFrost(0); paintScores();
   if (mode === 'freeze') {
     let first = false; try { first = !sessionStorage.getItem('tb-cold-opened'); sessionStorage.setItem('tb-cold-opened', '1'); } catch (e) {}
@@ -810,9 +849,10 @@ function ask(){
   $('verdict').hidden = true; $('nextBtn').hidden = true;
   $('thinRow').hidden = !(tp && tp.thin); $('thinBtn').setAttribute('aria-pressed', 'false');
   R.pending = []; R.thinNow = false; paintScores();
+  stopTimer(); $('tbar').hidden = true;
   if (R.kind === 'pass') { locked = true; handTo(0); }
   else if (R.kind === 'phones') { locked = true; $('opts').classList.remove('veiled'); $('hand').hidden = true; }
-  else { locked = false; $('opts').classList.remove('veiled'); $('hand').hidden = true; }
+  else { locked = false; $('opts').classList.remove('veiled'); $('hand').hidden = true; startTimer(secsFor(Q), timeUp); }
   $('live').textContent = `Question ${R.i + 1}${tp ? ', for ' + tp.name : ''}. ${Q.q} ${Q.opts.length} answers.`;
   setPip($('pipPlay'), R.party[0].picks.length ? poseFor(Math.round(avg())) : '');
   if (R.kind === 'phones') ColdNet.open(Q);
@@ -827,12 +867,18 @@ function handTo(p){
   $('live').textContent = 'Pass to ' + P.name + '.';
   setTimeout(() => $('handBtn').focus({ preventScroll: true }), 60);
 }
-$('handBtn').addEventListener('click', () => { SFX.next(); $('hand').hidden = true; $('opts').classList.remove('veiled'); locked = false; const b = $('opts').querySelector('.opt'); if (b) b.focus({ preventScroll: true }); });
+$('handBtn').addEventListener('click', () => { SFX.next(); $('hand').hidden = true; $('opts').classList.remove('veiled'); locked = false; const b = $('opts').querySelector('.opt'); if (b) b.focus({ preventScroll: true }); startTimer(secsFor(R.list[R.i]), timeUp); });
+/* time ran out: this turn has no pick */
+function timeUp(){
+  if (locked) return; locked = true; SFX.warm();
+  if (R.kind === 'pass') { R.pending.push({ p: R.handP, k: -1 }); if (R.handP + 1 < R.party.length) handTo(R.handP + 1); else reveal(R.pending, null, true); return; }
+  reveal([{ p: owner(), k: -1 }], null, true);
+}
 $('thinBtn').addEventListener('click', () => { if (locked) return; R.thinNow = !R.thinNow; $('thinBtn').setAttribute('aria-pressed', String(R.thinNow)); R.thinNow ? SFX.cold(9) : SFX.next(); });
 $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !locked) choose(+b.dataset.k); });
 
 function choose(k){
-  locked = true;
+  locked = true; stopTimer();
   if (R.kind === 'pass') {
     SFX.pick(); R.pending.push({ p: R.handP, k });
     if (R.handP + 1 < R.party.length) { const b = $('opts').children[k]; b.classList.add('chosen'); setTimeout(() => handTo(R.handP + 1), 220); }
@@ -842,7 +888,7 @@ function choose(k){
   reveal([{ p: owner(), k }]);
 }
 
-function avg(){ const all = R.party.flatMap(p => p.picks); return all.length ? all.reduce((s, p) => s + p, 0) / all.length : 0; }
+function avg(){ const all = R.party.flatMap(p => p.picks).filter(c => c != null); return all.length ? all.reduce((s, p) => s + p, 0) / all.length : 0; }
 function setGauge(c){
   const has = c != null, v = has ? c : 0, d = degOf(v), col = has ? colour(v) : '#d63d22';
   const top = 18 + (100 - d) / 373 * 248, h = Math.max(8, 280 - top);
@@ -856,12 +902,15 @@ function setFrost(r){ $('frost').style.opacity = (clamp(r, 0, 1) * .95).toFixed(
 const initial = n => esc(String(n).trim().charAt(0).toUpperCase() || '?');
 
 /* The reveal runs hot to cold. picks: [{ p: player, k: option }]; points may come ready-made from the server. */
-function reveal(picks, serverPts){
-  locked = true;
+function reveal(all, serverPts, timedOut){
+  locked = true; stopTimer(); $('tbar').hidden = true;
+  const picks = all.filter(x => x.k >= 0);
+  /* everyone who should have picked this round but didn't gets a blank, so every list stays one entry per question */
+  const expected = R.kind === 'solo' ? [0] : R.kind === 'teams' ? [owner()] : R.party.map((p, i) => i);
   const Q = R.list[R.i], btns = [...$('opts').children], solo = R.kind === 'solo';
   const right = Q.opts.find(x => x.c === 0), coldest = Q.opts.find(x => x.c === 10);
   $('hand').hidden = true; $('opts').classList.remove('veiled'); $('thinRow').hidden = true;
-  if (solo || R.kind === 'teams') { SFX.pick(); btns[picks[0].k].classList.add('chosen'); }
+  if ((solo || R.kind === 'teams') && picks.length) { SFX.pick(); btns[picks[0].k].classList.add('chosen'); }
   btns.forEach(b => { b.disabled = true; b.classList.remove('chosen'); });
   const mine = new Set(picks.map(x => x.k));
   const order = Q.opts.map((x, i) => i).sort((a, b) => Q.opts[a].c - Q.opts[b].c);
@@ -886,12 +935,13 @@ function reveal(picks, serverPts){
       P.picks.push(c); P.chosen.push(Q.opts[q.k].text); P.score += pts;
       return { p: q.p, k: q.k, c, pts, shared: count[q.k] > 1, thin };
     });
-    R.lastRes = res; R.score = R.party[0].score;
+    expected.forEach(p => { if (!picks.some(q => q.p === p)) { R.party[p].picks.push(null); R.party[p].chosen.push('No pick'); } });
+    R.lastRes = res; R.score = R.party[0].score; paintScores();
     picks.forEach(q => { const b = btns[q.k]; b.classList.add('mine'); if (!solo) b.querySelector('.pins').innerHTML += `<b style="--pc:${R.party[q.p].col}" title="${esc(R.party[q.p].name)}">${initial(R.party[q.p].name)}</b>`; });
     if (!solo) btns.forEach(b => b.classList.add('many'));
-    if (!res.length) { noPicks(Q, right, coldest); return; }
+    if (!res.length) { $('dots').children[R.i].style.background = '#8aa0b4'; setPip($('pipPlay'), 'sweat'); noPicks(Q, right, coldest, timedOut); return; }
     const top = res.reduce((a, b) => (b.c > a.c ? b : a), res[0]), c = top.c;
-    if (solo) { R.streak = c === 10 ? R.streak + 1 : 0; const sc = $('score'); countTo(sc, R.score - top.pts, R.score, 600); sc.parentNode.classList.remove('bump'); void sc.offsetWidth; if (c) sc.parentNode.classList.add('bump'); }
+    if (solo) { R.streak = c === 10 ? R.streak + 1 : 0; const sc = $('score'); countTo(sc, R.score - top.pts, R.score, 600); $('scoreWord').textContent = R.score === 1 ? 'point' : 'points'; sc.parentNode.classList.remove('bump'); void sc.offsetWidth; if (c) sc.parentNode.classList.add('bump'); }
     $('dots').children[R.i].style.background = colour(c);
     setGauge(avg()); setFrost(avg() / 10 * Math.min(1, (R.i + 1) / R.list.length) * 1.2 + (c === 10 ? .15 : 0));
     setPip($('pipPlay'), poseFor(c)); paintScores();
@@ -917,24 +967,24 @@ function verdict(Q, o, right, coldest){
   if (R.kind === 'teams') head = R.party[res.p].name + ': ' + head;
   const v = $('verdict'); v.style.setProperty('--c', col);
   let also = '';
-  if (c !== 0) also += `<b>Right answer:</b> ${esc(right.text)}. `;
-  if (c !== 10) also += `<b>Coldest:</b> ${esc(coldest.text)}, ${esc(fmtDeg(degOf(10)))}. ${esc(coldest.why)}`;
-  else if (right.why) also += `<b>Right answer:</b> ${esc(right.text)}. ${esc(right.why)}`;
-  else also += `<b>Right answer:</b> ${esc(right.text)}.`;
+  if (c === 10) also = `<b>Right answer:</b> ${esc(right.text)}.${right.why ? ' ' + esc(right.why) : ''}`;
+  else if (c === 0) also = `<b>Coldest:</b> ${esc(coldest.text)}, ${esc(fmtDeg(degOf(10)))}. ${esc(coldest.why)}`;
+  else also = `<b>Right answer:</b> ${esc(right.text)}. <b>Coldest:</b> ${esc(coldest.text)}, ${esc(fmtDeg(degOf(10)))}. ${esc(coldest.why)}`;
   const thin = res.thin ? `<p class="also"><b>Thin ice:</b> ${c === 0 ? 'the ice gave way. Minus 10.' : 'it held. Points doubled.'}</p>` : '';
   v.innerHTML = `<div class="vtop"><div class="reading" id="reading">100°C</div><div class="vhead"><strong>${esc(head)}</strong><span>${esc(label(c))}</span></div><div class="pts">${res.pts < 0 ? '−' + (-res.pts) : '+' + res.pts}</div></div><p class="why"><b>${esc(o.text)}:</b> ${esc(o.why || (c === 0 ? 'Spot on, which is exactly what you didn’t want.' : ''))}</p>${also ? `<p class="also">${also}</p>` : ''}${thin}`;
   v.hidden = false; runReading(d);
   nextReady(v, `${o.text}: ${fmtDeg(d)}, ${label(c)}. ${head} ${res.pts < 0 ? 'Minus ' + (-res.pts) : 'Plus ' + res.pts}. ${c !== 0 ? 'The right answer was ' + right.text + '.' : ''} ${c !== 10 ? 'The coldest was ' + coldest.text + '.' : ''}`);
 }
-function noPicks(Q, right, coldest){
+function noPicks(Q, right, coldest, timedOut){
   const v = $('verdict'); v.style.setProperty('--c', colour(5));
-  v.innerHTML = `<div class="vtop"><div class="vhead"><strong>Nobody picked in time.</strong><span>No points this round</span></div></div><p class="also"><b>Right answer:</b> ${esc(right.text)}. <b>Coldest:</b> ${esc(coldest.text)}. ${esc(coldest.why)}</p>`;
+  const head = R.kind === 'solo' ? 'Time’s up! It thawed.' : R.kind === 'teams' ? 'Time’s up, ' + R.party[owner()].name + '!' : 'Nobody picked in time.';
+  v.innerHTML = `<div class="vtop"><div class="vhead"><strong>${esc(head)}</strong><span>No points this round</span></div></div><p class="also"><b>Right answer:</b> ${esc(right.text)}. <b>Coldest:</b> ${esc(coldest.text)}. ${esc(coldest.why)}</p>`;
   v.hidden = false; nextReady(v, 'Nobody picked in time. The right answer was ' + right.text + '. The coldest was ' + coldest.text + '.');
 }
 function verdictMany(Q, res, right, coldest){
   const sorted = res.slice().sort((a, b) => b.pts - a.pts || b.c - a.c), top = sorted[0], c = top.c, col = colour(c);
   const winners = res.filter(r => r.c === c).map(r => R.party[r.p].name);
-  const head = c === 10 ? (winners.length > 1 ? winners.join(' and ') + ' found the coldest answer!' : winners[0] + ' found the coldest answer!') : c === 0 ? 'Everyone got scalded!' : 'Coldest pick: ' + winners.join(' and ');
+  const head = c === 10 ? winners.join(' and ') + ' found the coldest answer!' : c === 0 ? (res.length > 1 ? 'Everyone got scalded!' : winners[0] + ' got scalded!') : 'Nobody found the coldest answer. Best effort: ' + winners.join(' and ') + '.';
   const v = $('verdict'); v.style.setProperty('--c', col);
   const rows = sorted.map(r => `<div style="--pc:${R.party[r.p].col};--tc:${colour(r.c)}"><i>${esc(R.party[r.p].name)}</i><span>${esc(Q.opts[r.k].text)}${r.shared ? '<small>Shared answer: points split</small>' : ''}</span><em>${esc(fmtDeg(degOf(r.c)))}</em><b>+${r.pts}</b></div>`).join('');
   v.innerHTML = `<div class="vtop"><div class="reading" id="reading">100°C</div><div class="vhead"><strong>${esc(head)}</strong><span>${esc(label(c))}</span></div></div><div class="mres">${rows}</div>
@@ -959,7 +1009,7 @@ function burst(b, kind){
 }
 
 $('nextBtn').addEventListener('click', async () => {
-  SFX.next(); const prev = R.list[R.i].t; R.i++;
+  stopTimer(); SFX.next(); const prev = R.list[R.i].t; R.i++;
   if (R.i >= R.list.length) { finish(); return; }
   const t = R.list[R.i].t;
   if (R.mode === 'freeze' && t !== prev) { stopWind(); await levelIntro(t, t); startWind(); }
@@ -968,22 +1018,23 @@ $('nextBtn').addEventListener('click', async () => {
 
 async function finish(){
   stopWind();
+  stopTimer();
   if (R.kind !== 'solo') { finishMany(); return; }
-  const max = R.list.length * 10, ratio = R.score / max, rt = rate(ratio), col = colour(rt.c);
+  const max = R.list.length * 10, ratio = R.score / max, skill = skillOf(R.score, R.list), rt = rate(skill), col = colour(rt.c), guess = Math.round(guessScore(R.list));
   const prevBest = best[R.mode]; const isBest = prevBest == null || R.score > prevBest; if (isBest) { best[R.mode] = R.score; store.set('tb-cold-best', best); }
-  await cutscene(ratio >= .52 ? 'frozen' : 'thaw', 'You finished ' + R.M.name, rt.name, R.score + ' points out of ' + max);
-  show('end'); setFrost(ratio); endParts(true);
+  await cutscene(skill >= .35 ? 'frozen' : 'thaw', 'You finished ' + R.M.name, rt.name, plural(R.score, 'point') + ' out of ' + max);
+  show('end'); setFrost(Math.max(ratio, skill)); endParts(true);
   $('endcard').style.setProperty('--c', col); $('rating').style.setProperty('--c', col);
   $('endKick').textContent = R.M.name; $('rating').textContent = rt.name; $('rline').textContent = rt.line;
   countTo($('final'), 0, R.score, 1000); $('finalOf').textContent = 'of ' + max;
   const tens = R.picks.filter(c => c === 10).length, zeros = R.picks.filter(c => c === 0).length;
-  $('stats').innerHTML = `<span>Coldest picks: ${tens}</span><span>Scalded: ${zeros}</span><span>${isBest ? 'New best!' : 'Best: ' + prevBest}</span>`;
-  $('strip').innerHTML = R.picks.map((c, i) => `<i style="--c:${colour(c)};--n:${i}" title="${esc(fmtDeg(degOf(c)))}">${c}</i>`).join('');
-  $('recap').innerHTML = R.list.map((Q, i) => { const c = R.picks[i], cold = Q.opts.find(o => o.c === 10), right = Q.opts.find(o => o.c === 0); return `<li style="--c:${colour(c)}">${esc(Q.q)} You picked <b>${esc(R.chosen[i])}</b> (${esc(fmtDeg(degOf(c)))}). Right: ${esc(right.text)}. Coldest: ${esc(cold.text)}.</li>`; }).join('');
-  $('endsky').innerHTML = endSky(ratio) + '<div class="pipbox" id="pipEnd">' + pipSVG() + '</div>';
-  setPip($('pipEnd'), ratio >= .52 ? 'cheer frozen' : 'sweat');
-  ratio >= .52 ? SFX.freeze() : SFX.thaw();
-  $('live').textContent = `Finished. ${rt.name}. ${R.score} points out of ${max}.`;
+  $('stats').innerHTML = `<span>Coldest picks: ${tens}</span><span>Scalded: ${zeros}</span><span>A blind guess: about ${guess}</span><span>${isBest ? 'New best!' : 'Best: ' + prevBest}</span>`;
+  $('strip').innerHTML = R.picks.map((c, i) => c == null ? `<i style="--c:#8aa0b4;--n:${i}" title="No pick">·</i>` : `<i style="--c:${colour(c)};--n:${i}" title="${esc(fmtDeg(degOf(c)))}">${c}</i>`).join('');
+  $('recap').innerHTML = R.list.map((Q, i) => { const c = R.picks[i], cold = Q.opts.find(o => o.c === 10), right = Q.opts.find(o => o.c === 0); return `<li style="--c:${c == null ? '#8aa0b4' : colour(c)}">${esc(Q.q)} ${c == null ? '<b>No pick in time.</b>' : `You picked <b>${esc(R.chosen[i])}</b> (${esc(fmtDeg(degOf(c)))}).`} Right: ${esc(right.text)}. Coldest: ${esc(cold.text)}.</li>`; }).join('');
+  $('endsky').innerHTML = endSky(skill >= .35 ? 1 : 0) + '<div class="pipbox" id="pipEnd">' + pipSVG() + '</div>';
+  setPip($('pipEnd'), skill >= .35 ? 'cheer frozen' : 'sweat');
+  skill >= .35 ? SFX.freeze() : SFX.thaw();
+  $('live').textContent = `Finished. ${rt.name}. ${plural(R.score, 'point')} out of ${max}. A blind guess would score about ${guess}.`;
   $('againBtn').focus({ preventScroll: true });
 }
 function endParts(solo){ $('rank').hidden = solo; ['stats', 'strip', 'copyBtn'].forEach(id => { $(id).hidden = !solo; }); $('final').parentNode.hidden = !solo; $('copied').textContent = ''; }
@@ -996,7 +1047,7 @@ async function finishMany(){
   if (R.kind === 'phones') ColdNet.finish();
   const { order, winners } = standings(), W = R.party[winners[0]], draw = winners.length > 1;
   const title = draw ? 'A frozen draw' : W.name + (R.kind === 'teams' && !/s$/i.test(W.name) ? ' win' : ' wins');
-  const line = draw ? winners.map(i => R.party[i].name).join(' and ') + ' share the crown on ' + W.score + ' points.' : W.score + ' points. ' + (R.party[order[1]] ? R.party[order[1]].name + ' next on ' + R.party[order[1]].score + '.' : '');
+  const line = draw ? winners.map(i => R.party[i].name).join(' and ') + ' share the crown on ' + plural(W.score, 'point') + '.' : plural(W.score, 'point') + '. ' + (R.party[order[1]] ? R.party[order[1]].name + ' next on ' + R.party[order[1]].score + '.' : '');
   await cutscene('frozen', R.M.name, title, line);
   show('end'); setFrost(.7); endParts(false);
   $('endcard').style.setProperty('--c', W.col); $('rating').style.setProperty('--c', '#2869b7');
@@ -1021,10 +1072,10 @@ function endSky(r){
     <path d="M0 140 C160 120 300 150 420 134 S660 120 800 136 L800 170 L0 170Z" fill="${cold ? '#eaf5fc' : '#cfe6f2'}"/></svg>`;
 }
 $('againBtn').addEventListener('click', () => { if (R.kind === 'phones') { ColdNet.again(R.mode); return; } start(R.mode, true); });
-$('menuBtn').addEventListener('click', () => { ColdNet.leave(); setFrost(0); document.body.classList.remove('multi'); paintWho(); paintTitle(); show('title'); });
+$('menuBtn').addEventListener('click', () => { stopTimer(); ColdNet.leave(); setFrost(0); document.body.classList.remove('multi'); paintWho(); paintTitle(); show('title'); });
 $('copyBtn').addEventListener('click', () => {
-  const rt = rate(R.score / (R.list.length * 10));
-  const txt = `Coldest Answer: ${rt.name}, ${R.score} of ${R.list.length * 10} on ${R.M.name}. ${R.picks.map(c => c === 10 ? '❄' : c === 0 ? '♨' : c >= 7 ? '▪' : '▫').join('')} https://tierbrain.co/coldest-answer.html`;
+  const rt = rate(skillOf(R.score, R.list));
+  const txt = `Coldest Answer: ${rt.name}, ${R.score} of ${R.list.length * 10} on ${R.M.name}. ${R.picks.map(c => c == null ? '·' : c === 10 ? '❄' : c === 0 ? '♨' : c >= 7 ? '▪' : '▫').join('')} https://tierbrain.co/coldest-answer.html`;
   const ok = () => { $('copied').textContent = 'Copied. Paste it anywhere.'; }, no = () => { $('copied').textContent = txt; };
   try { navigator.clipboard.writeText(txt).then(ok, no); } catch (e) { no(); }
 });

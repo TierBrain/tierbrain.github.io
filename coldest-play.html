@@ -171,7 +171,7 @@ function render(){
   if (S.phase === 'lobby' || !S.game) { wait('You’re in!', 'Watch the big screen. The game starts when the host begins.'); return; }
   if (S.phase === 'final') {
     const sorted = roster().slice().sort((a, b) => b.score - a.score), place = sorted.findIndex(m => ME && m.id === ME.id) + 1;
-    wait(inGame ? (place === 1 ? 'You win!' : 'You came ' + ordinal(place)) : 'Game over', inGame ? myScore() + ' points. Watch the big screen for the full results.' : 'Watch the big screen for the results.'); return;
+    wait(inGame ? (place === 1 ? 'You win!' : 'You came ' + ordinal(place)) : 'Game over', inGame ? myScore() + (myScore() === 1 ? ' point' : ' points') + '. Watch the big screen for the full results.' : 'Watch the big screen for the results.'); return;
   }
   if (!inGame) { wait('Next game, you’re in', 'This game began before you joined. Watch the big screen.'); return; }
   if (!r) { wait('Get ready', 'The first question is on its way.'); return; }
@@ -210,7 +210,7 @@ function result(r){
       <p>${c === 10 ? 'The coldest answer!' : c === 0 ? 'Scalded! That’s the right answer.' : `<b>Coldest:</b> ${esc(coldest)}.`} ${c !== 0 ? `<b>Right answer:</b> ${esc(right)}.` : ''}</p>`;
     c >= 7 ? SFX.cold() : SFX.warm();
   }
-  $('vResult').innerHTML = html + `<p class="tot">Your total: ${myScore()} points</p>`;
+  $('vResult').innerHTML = html + `<p class="tot">Your total: ${myScore()} point${myScore() === 1 ? '' : 's'}</p>`;
   show('vResult');
 }
 </script>
