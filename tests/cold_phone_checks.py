@@ -167,7 +167,7 @@ def run(pgbin, shots=None):
                     ph.wait_for_selector('#vResult:not([hidden])', timeout=6000)
                 if q == 0:
                     snap(tv, 'cold-tv-reveal'); snap(phones[0], 'cold-phone-result')
-                    ok('each phone shows its own result and total', all(('Your total: %d points' % total[n]) in ph.text_content('#vResult') for ph, n in zip(phones, names)))
+                    ok('each phone shows its own result and total', all(('Your total: %d point%s' % (total[n], '' if total[n] == 1 else 's')) in ph.text_content('#vResult') for ph, n in zip(phones, names)))
                 if q == 4:
                     ok('a phone that did not pick is told so', 'No pick' in phones[2].text_content('#vResult'))
                 tv.click('#nextBtn')

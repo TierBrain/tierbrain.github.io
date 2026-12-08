@@ -23,12 +23,15 @@ def text(p):
     return p.read_text(encoding='utf-8')
 
 
-def bank():
-    """Load the bank with Node, the way the page does."""
+SOURCE = ROOT / 'scripts/coldest-bank-source.js'
+
+
+def bank(path=ROOT / 'coldest-bank.js'):
+    """Load a bank with Node, the way the page does (the served one decodes itself)."""
     node = shutil.which('node')
     if not node:
         raise unittest.SkipTest('Node is not installed')
-    src = "global.window={};require(%s);process.stdout.write(JSON.stringify(window.COLD_BANK));" % json.dumps(str(ROOT / 'coldest-bank.js'))
+    src = "global.window={};require(%s);process.stdout.write(JSON.stringify(window.COLD_BANK));" % json.dumps(str(path))
     return json.loads(subprocess.run([node, '-e', src], check=True, capture_output=True, text=True).stdout)
 
 
@@ -68,9 +71,9 @@ class ColdestPageTests(unittest.TestCase):
             self.assertNotIn(marker, html + text(ROOT / 'coldest-bank.js') + text(ROOT / 'coldest-scenes.js'), marker)
 
     def test_british_english_and_no_em_dashes(self):
-        for p in (PAGE, PLAY, ROOT / 'coldest-bank.js', ROOT / 'coldest-scenes.js'):
+        for p in (PAGE, PLAY, SOURCE, ROOT / 'coldest-scenes.js'):
             self.assertNotIn('—', text(p), p.name)
-        words = text(PAGE) + text(ROOT / 'coldest-bank.js')
+        words = text(PAGE) + text(SOURCE)
         for us in (' color ', 'favorite', ' center ', 'organize'):
             self.assertNotIn(us, words)
 
@@ -104,12 +107,56 @@ class ColdestBankTests(unittest.TestCase):
                     far = [abs(v - q['n']) for v in q['d']]
                     self.assertEqual(far.count(max(far)), 1, 'the coldest decoy must be unique')
 
+    def test_the_served_bank_is_encoded_and_matches_the_source(self):
+        served = text(ROOT / 'coldest-bank.js')
+        for plain in ("'Canberra'", 'Wellington', 'Absolute zero', '"o":'):
+            self.assertNotIn(plain, served)
+        self.assertEqual(self.qs, bank(SOURCE))
+
+    def test_number_questions_do_not_give_the_answer_away(self):
+        # No decoy one either side of the answer, and no matching pair either side of it,
+        # unless the options simply count along (0, 1, 2, 3...).
+        for q in self.qs:
+            if 'd' not in q:
+                continue
+            with self.subTest(q=q['q']):
+                nums = sorted(q['d'] + [q['n']])
+                run = all(b - a == 1 for a, b in zip(nums, nums[1:]))
+                if run:
+                    continue
+                if q['k'] != 'y' and isinstance(q['n'], int) and abs(q['n']) > 2:
+                    self.assertFalse([v for v in q['d'] if abs(v - q['n']) <= 1], 'a neighbour points to the answer')
+                self.assertFalse([v for v in q['d'] if v < q['n'] and 2 * q['n'] - v in q['d']], 'a matching pair points to the answer')
+
+    def test_easy_answers_are_on_topic(self):
+        silly = ('watermelon', 'dachshund', 'moose', 'porridge oats', 'sloth', 'snooker', 'nile', 'helium', 'iron', 'drum', 'norway', 'bumblebee bat')
+        for q in self.qs:
+            if q['t'] == 1 and 'o' in q:
+                cold = [o[0] for o in q['o'] if o[1] == 10][0]
+                self.assertNotIn(cold.lower(), silly, q['q'])
+
     def test_harder_levels_have_no_joke_answers(self):
         # From Medium up the coldest answer is on topic: no food, pets or cartoon jokes.
         for q in self.qs:
             if q['t'] >= 2 and 'o' in q:
                 cold = [o[0] for o in q['o'] if o[1] == 10][0]
                 self.assertNotIn(cold.lower(), ('banana', 'porridge oats', 'dachshund', 'jam'), q['q'])
+
+
+class ColdestCopyTests(unittest.TestCase):
+    def test_the_right_answer_is_named_once(self):
+        html = text(PAGE)
+        self.assertIn("if (c === 10) also = `<b>Right answer:</b>", html)
+        self.assertEqual(html.count('also += `<b>Right answer:</b>'), 0)
+
+    def test_ratings_are_measured_against_a_blind_guess(self):
+        html = text(PAGE)
+        self.assertIn('const skillOf = (score, list) =>', html)
+        self.assertIn('rate(skillOf(R.score, R.list))', html)
+
+    def test_one_point_is_singular(self):
+        self.assertIn("R.score === 1 ? 'point' : 'points'", text(PAGE))
+        self.assertIn("myScore() === 1 ? '' : 's'", text(PAGE.with_name('coldest-play.html')))
 
 
 class ColdestRoomTests(unittest.TestCase):
@@ -236,6 +283,55 @@ class ColdestBrowserTests(unittest.TestCase):
         self.assertEqual(len(seen), 10)
         self.assertEqual(seen[:4], ['Penguins', 'Polar Bears', 'Penguins', 'Polar Bears'])
         self.assertEqual(pg.evaluate('ColdGame.state().party.map(p => p.thin)'), [False, False])
+        self.assertEqual(errors, [])
+
+    def test_pass_and_play_names_the_best_effort_when_nobody_finds_the_coldest(self):
+        pg, errors = self.open()
+        pg.click('[data-who="pass"]')
+        pg.click('[data-mode="1"]')
+        for _ in range(2):
+            pg.wait_for_selector('#hand:not([hidden])'); pg.click('#handBtn')
+            k = pg.evaluate("ColdGame.state().list[0].opts.findIndex(o => o.c > 0 && o.c < 10)")
+            pg.locator('#opts .opt').nth(k).click()
+        pg.wait_for_selector('#nextBtn:not([hidden])')
+        head = pg.text_content('#verdict strong')
+        self.assertTrue(head.startswith('Nobody found the coldest answer. Best effort:'), head)
+        self.assertEqual(errors, [])
+
+    def test_the_big_freeze_says_how_many_questions(self):
+        pg, errors = self.open()
+        self.assertTrue(pg.text_content('#freezeLine').startswith('Twelve questions'))
+        pg.click('[data-who="teams"]')
+        self.assertTrue(pg.text_content('#freezeLine').startswith('Sixteen questions'))
+        self.assertEqual(pg.text_content('#bestFreeze'), '16 questions')
+        self.assertEqual(errors, [])
+
+    def test_the_timer_runs_out_into_a_blank_not_a_crash(self):
+        ctx = self.browser.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+        ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())
+        self.addCleanup(ctx.close)
+        pg = ctx.new_page(); errors = []
+        pg.on('pageerror', lambda e: errors.append(str(e)))
+        pg.clock.install()
+        pg.goto(self.base + 'coldest-answer.html')
+        pg.click('[data-mode="1"]')
+        pg.wait_for_selector('#tbar:not([hidden])')
+        pg.clock.run_for(21000)
+        pg.wait_for_selector('#nextBtn:not([hidden])')
+        self.assertIn('Time’s up', pg.text_content('#verdict'))
+        self.assertEqual(pg.evaluate('ColdGame.state().picks'), [None])
+        self.assertEqual(errors, [])
+
+    def test_on_a_phone_the_answers_come_before_the_penguin(self):
+        pg, errors = self.open(390, 844)
+        pg.click('[data-mode="4"]')
+        pg.wait_for_selector('#opts .opt')
+        last = pg.locator('#opts .opt').last.bounding_box()
+        gauge = pg.locator('.gauge').bounding_box()
+        self.assertLess(last['y'] + last['height'], 844, 'all eight answers fit without scrolling')
+        self.assertGreater(gauge['y'], last['y'])
+        sound = pg.locator('#soundBtn').bounding_box()
+        self.assertLessEqual(sound['x'] + sound['width'], 390, 'all three header buttons stay on screen')
         self.assertEqual(errors, [])
 
     def test_phones_without_the_room_type_say_so(self):
