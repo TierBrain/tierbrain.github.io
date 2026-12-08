@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<script>
+/* TierBrain standards: one sound switch for every game, remembered across the site */
+(function(){ var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; var all = [];
+  try{ window.tbMuted = localStorage.getItem('tb_muted') === '1'; }catch(e){ window.tbMuted = false; }
+  var W = function(){ var c = new AC(); all.push(c); if(window.tbMuted) try{ c.suspend(); }catch(e){} return c; }; W.prototype = AC.prototype;
+  window.AudioContext = W; window.webkitAudioContext = W;
+  window.tbSetMuted = function(m){ window.tbMuted = m; try{ localStorage.setItem('tb_muted', m ? '1' : '0'); }catch(e){} all.forEach(function(c){ try{ m ? c.suspend() : c.resume(); }catch(e){} }); };
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Join a game of Coldest Answer on your phone and pick the answer furthest from the truth in secret.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://tierbrain.co/coldest-play.html">
+<script>
+(function(){ if(location.hostname === 'tierbrain.github.io'){ location.replace('https://tierbrain.co' + location.pathname + location.search + location.hash); } })();
+</script>
+<title>Coldest Answer: join a game | TierBrain</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0f2a4a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+:root{--ink:#11233a;--mut:#4c6378;--ice:#2a73b8;--snow:#eef5fb;--card:#ffffff;--line:rgba(17,35,58,.14);
+  --head:'Baloo 2','Nunito',system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--body);color:#fff;font-size:17px;line-height:1.4;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;
+  background:radial-gradient(80% 50% at 50% 0,rgba(95,242,181,.18),transparent 70%),linear-gradient(#0a1f3b,#17456f 70%,#3f7fb0) fixed}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #bfe6ff;outline-offset:3px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 4px}
+.logo{font-family:var(--head);font-weight:800;font-size:21px;line-height:1.05}.logo span{color:#9fdcff}
+.me{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:900;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me i{width:14px;height:14px;border-radius:50%;background:#9fdcff;flex:none}
+.icon{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;min-height:40px;padding:0 12px;font-weight:800;font-size:14px;white-space:nowrap;flex:none}
+main{max-width:520px;margin:0 auto;padding:10px 16px calc(24px + env(safe-area-inset-bottom))}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+h1{font-family:var(--head);font-weight:800;font-size:30px;line-height:1.05;margin:4px 0 12px}
+label{display:block;font-weight:900;margin:10px 0 6px;color:var(--ice);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+input{width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--snow);color:var(--ink);font-weight:800;font-size:20px}
+#code{text-transform:uppercase;letter-spacing:6px;font-family:var(--head)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;margin-top:16px;font-family:var(--head);font-weight:800;font-size:22px;color:#fff;background:linear-gradient(180deg,#2f86d2,#1f62a6);box-shadow:0 4px 0 #154a80}
+.btn:disabled{opacity:.45}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #154a80}
+.err{color:#c4372a;font-weight:800;min-height:1.4em;margin:10px 0 0}
+#connectionErr{background:#fff3f0;color:#7a1f14;border-radius:14px;padding:10px 14px;margin:0 0 10px}
+.wait{text-align:center;padding:24px 18px}
+.wait svg{width:110px;height:auto}
+.wait h2{font-family:var(--head);font-size:28px;margin:8px 0 6px;line-height:1.1}
+.wait p{margin:0;color:var(--mut);font-weight:700}
+.kick{font-weight:900;color:var(--ice);margin:0 0 4px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase}
+#q{font-family:var(--head);font-weight:800;font-size:23px;line-height:1.15;margin:0 0 14px}
+#opts{display:grid;gap:9px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:2.5px solid var(--line);background:var(--snow);color:var(--ink);border-radius:16px;padding:12px;font-weight:800;font-size:18px;min-height:58px;width:100%}
+.opt b{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:#dceaf5;color:var(--mut);font-family:var(--head)}
+.opt.sel{border-color:var(--ice);background:#e3f1fc;box-shadow:0 0 0 4px rgba(42,115,184,.25)}
+.opt.sel b{background:var(--ice);color:#fff}
+.opt:disabled{opacity:.6}.opt.sel:disabled{opacity:1}
+#status{min-height:1.5em;margin:12px 0 0;font-weight:900;font-size:18px;text-align:center}
+.res{text-align:center}
+.res .deg{font-family:var(--head);font-weight:800;font-size:56px;line-height:1;margin:6px 0 0}
+.res .lab{font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-size:13px}
+.res .pts{display:inline-block;margin:10px 0 6px;font-family:var(--head);font-weight:800;font-size:26px;color:#fff;border-radius:14px;padding:4px 14px 0}
+.res p{margin:8px 0 0;font-weight:700}
+.res .tot{color:var(--mut)}
+.foot{text-align:center;margin-top:16px}
+.foot button{border:0;background:none;color:#cfe6f5;font-weight:800;text-decoration:underline;min-height:44px}
+.pip .lid{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">Coldest <span>Answer</span></div><span class="me" id="meTag" hidden></span><button class="icon" id="soundBtn" type="button" aria-pressed="true">Sound on</button></header>
+<main>
+  <p class="err" id="connectionErr" role="alert" hidden></p>
+  <section id="vJoin" class="card">
+    <h1>Join the game</h1>
+    <label for="code">Room code</label><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+    <label for="name">Your name</label><input id="name" maxlength="14" autocomplete="nickname">
+    <button class="btn" id="joinBtn" type="button">Join</button>
+    <p class="err" id="joinErr" role="alert"></p>
+  </section>
+  <section id="vWait" class="card wait" hidden><div id="waitArt"></div><h2 id="waitHead"></h2><p id="waitLine"></p></section>
+  <section id="vRound" class="card" hidden>
+    <p class="kick" id="kick">Pick the coldest answer</p>
+    <p id="q"></p>
+    <div id="opts" role="group" aria-label="Answers"></div>
+    <button class="btn" id="lockBtn" type="button" disabled>Lock in</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+  <section id="vResult" class="card res" hidden aria-live="polite"></section>
+  <div class="foot"><button id="leaveBtn" type="button" hidden>Leave this game</button></div>
+</main>
+<script src="vendor/supabase.js"></script>
+<script src="js/cold-access.js"></script>
+<script>
+'use strict';
+const SB_URL = 'https://cgrbwtcydgfkbqhseeap.supabase.co', SB_KEY = 'sb_publishable_YHNDjX8gcSYJYJVWo_TmMw_8z6BBVAU';
+const $ = id => document.getElementById(id), access = ColdAccess.create(SB_URL, SB_KEY);
+const PCOL = ['#d9503c', '#2f7fd0', '#2f9e62', '#c98a12', '#8a5cd6', '#d9468f', '#1f9fb0', '#6f8a1f', '#e0702a', '#5b6b80'];
+const LABELS = ['Boiling', 'Hot', 'Warm', 'Mild', 'Cool', 'Chilly', 'Cold', 'Freezing', 'Icy', 'Arctic', 'Absolute zero'];
+const SCALE = ['#d63d22', '#e2602a', '#e98a35', '#e2ad55', '#a9cfe0', '#86bfe0', '#62aadd', '#4795d6', '#337fca', '#2869b7', '#1f52a0'];
+const degOf = c => Math.round(100 - c * 37.3), fmtDeg = d => (d < 0 ? '−' + (-d) : d) + '°C';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let CODE = '', S = null, ME = null, timer = 0, ticking = false, acting = false, view = '', sessionGen = 0, sel = -1, lastRound = '', shownResult = '';
+
+/* sound: a tap, a lock, and the reveal; the site-wide switch applies */
+let soundOn = !window.tbMuted, ac = null;
+function tone(f, t, d, v, f2){ if (!soundOn) return; try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+  const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.frequency.setValueAtTime(f, s); if (f2) o.frequency.exponentialRampToValueAtTime(f2, s + d);
+  g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(v, s + .015); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + d + .05); } catch (e) {} }
+const SFX = { tap(){ tone(880, 0, .07, .1); }, lock(){ tone(660, 0, .1, .12); tone(1320, .08, .2, .1); },
+  cold(){ [1046, 1318, 1568, 2093].forEach((f, k) => tone(f, k * .07, .5, .07)); }, warm(){ tone(330, 0, .35, .1, 220); } };
+function paintSound(){ $('soundBtn').textContent = soundOn ? 'Sound on' : 'Sound off'; $('soundBtn').setAttribute('aria-pressed', String(soundOn)); }
+$('soundBtn').addEventListener('click', () => { soundOn = !soundOn; if (window.tbSetMuted) window.tbSetMuted(!soundOn); paintSound(); if (soundOn) SFX.tap(); });
+paintSound();
+const PIP = '<svg class="pip" viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="145" rx="34" ry="4.5" fill="rgba(10,30,50,.18)"/><ellipse cx="44" cy="139" rx="13" ry="5.5" fill="#f29a2e"/><ellipse cx="76" cy="139" rx="13" ry="5.5" fill="#f29a2e"/><path d="M28 76 C12 92 10 112 16 124 C24 116 30 104 32 92Z" fill="#1a2944"/><path d="M92 76 C108 92 110 112 104 124 C96 116 90 104 88 92Z" fill="#1a2944"/><ellipse cx="60" cy="90" rx="37" ry="50" fill="#1a2944"/><ellipse cx="60" cy="102" rx="26" ry="35" fill="#fbfdff"/><circle cx="49" cy="58" r="8" fill="#fbfdff"/><circle cx="71" cy="58" r="8" fill="#fbfdff"/><circle cx="50" cy="59" r="4.2" fill="#11233a"/><circle cx="72" cy="59" r="4.2" fill="#11233a"/><rect class="lid" x="40" y="50" width="40" height="17" fill="#1a2944"/><path d="M53 67 L67 67 L60 76Z" fill="#f29a2e"/><path d="M27 78 Q60 92 93 78 L93 88 Q60 102 27 88Z" fill="#d63d3d"/><path d="M78 89 L90 116 L78 117 L71 92Z" fill="#b92f2f"/><path d="M32 44 Q33 14 60 12 Q87 14 88 44Z" fill="#d63d3d"/><rect x="29" y="38" width="62" height="11" rx="5.5" fill="#eef5fb"/><circle cx="60" cy="10" r="8" fill="#eef5fb"/></svg>';
+$('waitArt').innerHTML = PIP;
+
+/* joining */
+const params = new URLSearchParams(location.search);
+$('code').value = (params.get('c') || access.savedPlayerCode() || '').toUpperCase().slice(0, 5);
+if ($('code').value) $('name').focus();
+$('joinBtn').addEventListener('click', join);
+$('name').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+async function join(){
+  const code = $('code').value.trim().toUpperCase(), name = $('name').value.trim();
+  $('joinErr').textContent = '';
+  if (!/^[A-Z2-9]{5}$/.test(code)) { $('joinErr').textContent = 'Type the five-letter code from the big screen.'; return; }
+  if (!name) { $('joinErr').textContent = 'Type your name.'; return; }
+  $('joinBtn').disabled = true;
+  const g = ++sessionGen;
+  try { const member = await access.join(code, name); if (g !== sessionGen) return; ME = member; CODE = code; access.rememberPlayer(code); afterJoin(); }
+  catch (e) { $('joinErr').textContent = access.message(e); }
+  finally { $('joinBtn').disabled = false; }
+}
+function afterJoin(){ $('leaveBtn').hidden = false; tick(); clearInterval(timer); timer = setInterval(tick, 700); }
+(async function resume(){ const saved = access.savedPlayerCode(); if (!saved || params.get('c') && params.get('c').toUpperCase() !== saved) return;
+  try { const m = await access.membership(saved); if (m) { ME = m; CODE = saved; afterJoin(); } } catch (e) {} })();
+$('leaveBtn').addEventListener('click', async () => { const code = CODE; sessionGen++; access.forgetPlayer(); clearInterval(timer); ME = null; S = null; CODE = ''; acting = false; clearConnection();
+  $('leaveBtn').hidden = true; $('meTag').hidden = true; show('vJoin'); try { await access.leave(code); } catch (e) {} });
+
+/* following the game */
+function show(id){ ['vJoin', 'vWait', 'vRound', 'vResult'].forEach(v => { $(v).hidden = v !== id; }); view = id; }
+async function tick(){
+  if (ticking || !CODE) return; ticking = true;
+  const code = CODE, g = sessionGen;
+  try { const state = await access.playerState(code); if (g !== sessionGen || code !== CODE) return; S = state; ME = S.me; clearConnection(); render(); }
+  catch (e) { if (g !== sessionGen || code !== CODE) return; showConnection(e);
+    if (e && (e.code === '42501' || e.status === 403)) { clearInterval(timer); access.forgetPlayer(); CODE = ''; ME = null; S = null; sessionGen++; $('leaveBtn').hidden = true; $('meTag').hidden = true; show('vJoin'); $('joinErr').textContent = access.message(e); } }
+  finally { ticking = false; }
+}
+function showConnection(error){ $('connectionErr').textContent = access.message(error); $('connectionErr').hidden = false; }
+function clearConnection(){ $('connectionErr').hidden = true; $('connectionErr').textContent = ''; }
+const roster = () => (S && S.game && S.game.roster) || [];
+const myIndex = () => ME ? roster().findIndex(m => m.id === ME.id) : -1;
+const myScore = () => { const m = roster().find(x => ME && x.id === ME.id); return m ? m.score : 0; };
+function paintMe(){ const i = myIndex(); $('meTag').hidden = !ME; if (ME) $('meTag').innerHTML = `<i style="background:${i < 0 ? '#9fdcff' : PCOL[i]}"></i>${esc(ME.name)}`; }
+function wait(head, line){ show('vWait'); $('waitHead').textContent = head; $('waitLine').textContent = line; }
+function render(){
+  paintMe();
+  if (!S) return;
+  const r = S.round, inGame = myIndex() >= 0;
+  if (S.phase === 'lobby' || !S.game) { wait('You’re in!', 'Watch the big screen. The game starts when the host begins.'); return; }
+  if (S.phase === 'final') {
+    const sorted = roster().slice().sort((a, b) => b.score - a.score), place = sorted.findIndex(m => ME && m.id === ME.id) + 1;
+    wait(inGame ? (place === 1 ? 'You win!' : 'You came ' + ordinal(place)) : 'Game over', inGame ? myScore() + ' points. Watch the big screen for the full results.' : 'Watch the big screen for the results.'); return;
+  }
+  if (!inGame) { wait('Next game, you’re in', 'This game began before you joined. Watch the big screen.'); return; }
+  if (!r) { wait('Get ready', 'The first question is on its way.'); return; }
+  if (r.closed) { result(r); return; }
+  if (r.id !== lastRound) { lastRound = r.id; sel = -1; acting = false; paintRound(r); }
+  const locked = r.mine != null;
+  [...$('opts').children].forEach((b, k) => { b.disabled = locked || acting; b.classList.toggle('sel', locked ? k === r.mine : k === sel); });
+  $('lockBtn').hidden = locked; $('lockBtn').disabled = sel < 0 || acting;
+  const n = (r.picked || []).length;
+  $('status').textContent = locked ? 'Locked in. ' + n + ' of ' + roster().length + ' have picked. Watch the big screen.' : sel < 0 ? 'Tap the answer furthest from the truth.' : 'Happy with that? Lock it in.';
+  if (view !== 'vRound') show('vRound');
+}
+function ordinal(n){ const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function paintRound(r){
+  $('q').textContent = r.q;
+  $('opts').innerHTML = r.opts.map((o, k) => `<button class="opt" type="button" data-k="${k}"><b>${k + 1}</b><span>${esc(o)}</span></button>`).join('');
+  show('vRound');
+}
+$('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || b.disabled || !S || !S.round || S.round.mine != null) return; sel = +b.dataset.k; SFX.tap(); render(); });
+$('lockBtn').addEventListener('click', async () => {
+  if (sel < 0 || acting || !S || !S.round) return; acting = true; render(); const code = CODE, g = sessionGen, id = S.round.id, choice = sel;
+  try { const st = await access.pick(code, id, choice); if (g !== sessionGen) return; S = st; SFX.lock(); clearConnection(); }
+  catch (e) { $('status').textContent = access.message(e); }
+  finally { acting = false; render(); }
+});
+function result(r){
+  if (shownResult === r.id && view === 'vResult') return; shownResult = r.id;
+  const mine = (r.picks || []).find(p => ME && p.member === ME.id), ch = r.chills || [];
+  const right = r.opts[ch.indexOf(0)], coldest = r.opts[ch.indexOf(10)];
+  let html;
+  if (!mine) html = `<p class="kick">Time’s up</p><h1>No pick this time</h1><p><b>Right answer:</b> ${esc(right)}. <b>Coldest:</b> ${esc(coldest)}.</p>`;
+  else {
+    const c = ch[mine.choice], shared = (r.picks || []).filter(p => p.choice === mine.choice).length > 1;
+    html = `<p class="kick">You picked ${esc(r.opts[mine.choice])}</p><p class="deg" style="color:${SCALE[c]}">${fmtDeg(degOf(c))}</p><p class="lab">${LABELS[c]}</p>
+      <span class="pts" style="background:${SCALE[c]}">+${mine.points}</span>${shared ? '<p>Someone else picked it too, so you share the points.</p>' : ''}
+      <p>${c === 10 ? 'The coldest answer!' : c === 0 ? 'Scalded! That’s the right answer.' : `<b>Coldest:</b> ${esc(coldest)}.`} ${c !== 0 ? `<b>Right answer:</b> ${esc(right)}.` : ''}</p>`;
+    c >= 7 ? SFX.cold() : SFX.warm();
+  }
+  $('vResult').innerHTML = html + `<p class="tot">Your total: ${myScore()} points</p>`;
+  show('vResult');
+}
+</script>
+</body>
+</html>

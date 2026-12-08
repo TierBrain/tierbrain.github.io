@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<script>
+/* TierBrain standards: one sound switch for every game, remembered across the site */
+(function(){ var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; var all = [];
+  try{ window.tbMuted = localStorage.getItem('tb_muted') === '1'; }catch(e){ window.tbMuted = false; }
+  var W = function(){ var c = new AC(); all.push(c); if(window.tbMuted) try{ c.suspend(); }catch(e){} return c; }; W.prototype = AC.prototype;
+  window.AudioContext = W; window.webkitAudioContext = W;
+  window.tbSetMuted = function(m){ window.tbMuted = m; try{ localStorage.setItem('tb_muted', m ? '1' : '0'); }catch(e){} all.forEach(function(c){ try{ m ? c.suspend() : c.resume(); }catch(e){} }); };
+})();
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The quiz where the right answer scores nothing. Pick the answer furthest from the truth: the colder your pick, the more you score. Four levels, from Easy to Legends. Free to play in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TierBrain">
+<meta property="og:url" content="https://tierbrain.co/coldest-answer.html">
+<meta property="og:title" content="Coldest Answer | The quiz where wrong wins | TierBrain">
+<meta property="og:description" content="The quiz where the right answer scores nothing. Pick the answer furthest from the truth: the colder your pick, the more you score.">
+<meta property="og:image" content="https://tierbrain.co/og-image.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Coldest Answer | The quiz where wrong wins | TierBrain">
+<meta name="twitter:description" content="The quiz where the right answer scores nothing. Pick the answer furthest from the truth: the colder your pick, the more you score.">
+<meta name="twitter:image" content="https://tierbrain.co/og-image.png?v=2">
+<link rel="canonical" href="https://tierbrain.co/coldest-answer.html">
+<script>
+/* Anyone arriving on the old github.io address is moved to the real domain,
+   keeping whatever page they asked for. Canonical tags alone are only a hint. */
+(function(){
+  if(location.hostname === 'tierbrain.github.io'){
+    location.replace('https://tierbrain.co' + location.pathname + location.search + location.hash);
+  }
+})();
+</script>
+<title>Coldest Answer | The quiz where wrong wins | TierBrain</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#e9f3fa">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Layout: a frosted window on a polar night. One column on a phone; on a wide screen the thermometer stands beside the answers.
+   Motion: snow drifts behind everything, frost creeps in from the edges as your answers get colder, and every reveal runs hot to cold. */
+:root{
+  --snow:#eef5fb; --snow-2:#dceaf5; --ink:#11233a; --mut:#4c6378; --ice:#2a73b8; --ice-2:#7cc4ee; --deep:#0f2a4a;
+  --hot:#d63d22; --gold:#c98a12; --card:rgba(255,255,255,.82); --card-2:rgba(255,255,255,.6); --line:rgba(17,35,58,.13);
+  --head:'Baloo 2','Nunito',system-ui,sans-serif; --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --shadow:0 10px 30px rgba(15,42,74,.12); color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --snow:#07121e; --snow-2:#0e1f31; --ink:#e8f3fb; --mut:#9db4c8; --ice:#86c8ef; --card:rgba(16,34,54,.84); --card-2:rgba(16,34,54,.6);
+    --line:rgba(232,243,251,.14); --gold:#e6b655; --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark; }
+  html .tb-light{ --tbmut:#9db4c8; --tbink:#e8f3fb; --tbgold:#e6b655; --tbline:rgba(255,255,255,.14); }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;overflow-x:hidden;
+  background:radial-gradient(120% 70% at 50% -10%, var(--snow-2), var(--snow) 60%) fixed;}
+button{font:inherit;color:inherit}
+a{color:var(--ice)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.frost{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity 1.2s ease;
+  background:
+    radial-gradient(60% 45% at 0 0, rgba(190,226,248,.9), transparent 70%),
+    radial-gradient(60% 45% at 100% 0, rgba(190,226,248,.85), transparent 70%),
+    radial-gradient(60% 45% at 0 100%, rgba(190,226,248,.85), transparent 70%),
+    radial-gradient(60% 45% at 100% 100%, rgba(190,226,248,.9), transparent 70%);
+  -webkit-mask:radial-gradient(ellipse at center, transparent 45%, #000 100%); mask:radial-gradient(ellipse at center, transparent 45%, #000 100%);}
+.frost svg{position:absolute;width:min(34vw,260px);height:auto;opacity:.85}
+.frost .f1{left:-20px;top:-20px}.frost .f2{right:-20px;top:-20px;transform:scaleX(-1)}
+.frost .f3{left:-20px;bottom:-20px;transform:scaleY(-1)}.frost .f4{right:-20px;bottom:-20px;transform:scale(-1,-1)}
+@media (prefers-color-scheme:dark){ .frost{background:
+    radial-gradient(60% 45% at 0 0, rgba(124,196,238,.35), transparent 70%), radial-gradient(60% 45% at 100% 0, rgba(124,196,238,.3), transparent 70%),
+    radial-gradient(60% 45% at 0 100%, rgba(124,196,238,.3), transparent 70%), radial-gradient(60% 45% at 100% 100%, rgba(124,196,238,.35), transparent 70%);} }
+
+/* header */
+.top{position:relative;z-index:3;display:flex;align-items:center;gap:10px;max-width:1180px;margin:0 auto;padding:12px 16px}
+.brand{font-family:var(--head);font-weight:800;font-size:22px;color:var(--ink);text-decoration:none;letter-spacing:.2px}
+.brand b{color:var(--ice)}
+.tag{font-weight:900;font-size:11px;letter-spacing:.14em;color:var(--mut);border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tools{margin-left:auto;display:flex;gap:8px}
+.tool{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
+.tool svg{width:22px;height:22px}
+.tool[aria-pressed="false"] .on,.tool[aria-pressed="true"] .off{display:none}
+.tool:focus-visible,.btn:focus-visible,.opt:focus-visible,.mode:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+main{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 16px 24px}
+
+/* title screen */
+.hero{position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);background:#10294a;isolation:isolate}
+.hero-art{display:block;width:100%;height:clamp(230px,34vw,360px)}
+.hero-art svg{width:100%;height:100%;display:block}
+.logo{position:absolute;left:clamp(20px,5vw,64px);top:50%;transform:translateY(-54%);margin:0;text-align:left;font-family:var(--head);font-weight:800;line-height:.84;
+  font-size:clamp(56px,8.6vw,112px);letter-spacing:-.01em;filter:drop-shadow(0 3px 0 #1d5d98) drop-shadow(0 12px 22px rgba(0,0,0,.4))}
+.logo span{display:block;background:linear-gradient(180deg,#ffffff 34%,#cdeeff 62%,#86c8ef);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo span+span{margin-left:.5em}
+@media (max-width:640px){
+  .hero-art{height:210px}
+  .logo{position:static;transform:none;text-align:center;font-size:clamp(40px,12vw,54px);line-height:1;padding:12px 10px 16px;background:linear-gradient(180deg,#0f2b4c,#0a1f3b);filter:drop-shadow(0 2px 0 #1d5d98)}
+  .logo span{display:inline-block}
+  .logo span+span{margin-left:.22em}
+}
+.logo i{font-style:normal}
+.lede{font-size:clamp(18px,2.4vw,23px);font-weight:800;text-align:center;margin:18px auto 6px;max-width:34ch;text-wrap:balance}
+.how{list-style:none;padding:0;margin:14px auto 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:980px}
+.how li{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:flex-start}
+.how b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ice);color:#fff;font-family:var(--head);font-size:16px}
+@media (prefers-color-scheme:dark){ .how b{color:#07121e} }
+.modes{max-width:980px;margin:0 auto;display:grid;gap:12px}
+.mode{position:relative;text-align:left;border:0;border-radius:20px;cursor:pointer;padding:16px 18px;min-height:64px;box-shadow:var(--shadow);transition:transform .15s ease, box-shadow .15s ease}
+.mode:hover{transform:translateY(-2px)}
+.mode.big{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;color:#fff;
+  background:linear-gradient(120deg,#123a66,#1f6fb2 55%,#5fb3e6);overflow:hidden}
+.mode.big::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M30 14v32M16 22l28 16M16 38l28-16'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+.mode.big .ico{width:58px;height:58px;flex:none}
+.mode.big strong{display:block;font-family:var(--head);font-size:clamp(24px,3.4vw,32px);line-height:1.05}
+.mode.big span{display:block;font-weight:700;opacity:.92;font-size:15px}
+.mode.big em{font-style:normal;font-weight:900;font-size:13px;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mode.lv{background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.mode.lv i{font-style:normal;width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block;margin-right:6px}
+.mode.lv strong{font-family:var(--head);font-size:21px;line-height:1.1}
+.mode.lv span{font-size:13.5px;font-weight:700;color:var(--mut)}
+.mode.lv small{font-size:12.5px;font-weight:800;color:var(--ice)}
+.fine{text-align:center;color:var(--mut);font-weight:700;font-size:14px;margin:14px auto 0;max-width:60ch}
+@media (max-width:760px){ .how{grid-template-columns:1fr;gap:8px} .levels{grid-template-columns:1fr 1fr} .mode.big{grid-template-columns:auto 1fr} .mode.big em{grid-column:1 / -1;justify-self:start} }
+@media (max-width:360px){ .mode.big .ico{width:44px;height:44px} .tag{display:none} }
+
+/* play screen */
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+.hud .qn{font-weight:900;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.lvl{font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 10px;background:var(--c);color:#1c1408}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line);transition:background .4s ease, transform .3s ease}
+.dots i.now{outline:2px solid var(--ice);outline-offset:1px}
+.score{margin-left:auto;font-family:var(--head);font-weight:800;font-size:24px;line-height:1}
+.score small{font-family:var(--body);font-size:13px;font-weight:800;color:var(--mut)}
+.score.bump{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.25)}}
+.stage{display:grid;grid-template-columns:1fr 190px;gap:18px;align-items:start}
+.qcard{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:var(--shadow);overflow:hidden}
+.qcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.kick{margin:0 0 4px;font-weight:900;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ice);display:flex;align-items:center;gap:6px}
+.kick svg{width:16px;height:16px}
+#q{margin:0;font-family:var(--head);font-weight:700;font-size:clamp(22px,3vw,32px);line-height:1.15;text-wrap:balance}
+.qcard.in{animation:qin .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes qin{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opt{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);
+  background:var(--card);cursor:pointer;text-align:left;font-weight:800;font-size:17px;line-height:1.2;overflow:hidden;box-shadow:0 3px 0 var(--line);
+  transition:transform .15s ease, border-color .2s ease, box-shadow .2s ease;animation:oin .4s both cubic-bezier(.2,.9,.3,1.2);animation-delay:calc(var(--n) * 55ms)}
+@keyframes oin{from{opacity:0;transform:translateY(12px)}}
+.opt:hover:not([disabled]){transform:translateY(-2px);border-color:var(--ice-2)}
+.opt:active:not([disabled]){transform:translateY(1px);box-shadow:none}
+.opt[disabled]{cursor:default}
+.opt .key{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:var(--head);font-size:16px;background:var(--snow-2);color:var(--mut)}
+.opt .txt{position:relative;z-index:1;flex:1;overflow-wrap:anywhere}
+.opt .fill{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--c);opacity:.2;transform:scaleX(0);transform-origin:left;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.opt .temp{position:relative;z-index:1;flex:none;display:none;align-items:center;gap:5px;font-family:var(--head);font-weight:800;font-size:16px;color:var(--ink);
+  background:var(--card);border:2px solid var(--c);border-radius:999px;padding:2px 10px 0}
+.opt .temp svg{width:15px;height:15px;margin-top:-2px}
+.opt.shown .fill{transform:scaleX(var(--w))}
+.opt.shown .temp{display:inline-flex;animation:pop .35s cubic-bezier(.2,.9,.3,1.4)}
+.opt.shown .key{background:var(--c);color:#fff}
+.opt.dim{opacity:.72}
+.opt.mine{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent);opacity:1}
+.opt.mine::after{content:"Your pick";position:absolute;top:0;right:12px;font-size:10.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;background:var(--c);color:#fff;border-radius:0 0 8px 8px;padding:1px 8px;z-index:2}
+.opt.chosen{animation:tap .3s ease}
+@keyframes tap{50%{transform:scale(.97)}}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.opt.frozen{animation:freeze 1s ease}
+@keyframes freeze{0%{filter:none}30%{filter:brightness(1.4) saturate(.5)}100%{filter:none}}
+.opt.scald{animation:shake .5s ease}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@media (max-width:640px){ .opts{grid-template-columns:1fr} .opt{min-height:54px;font-size:16px} }
+
+.verdict{margin-top:12px;background:var(--card);border:2px solid var(--c);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);animation:vin .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}}
+.vtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.reading{font-family:var(--head);font-weight:800;line-height:1;font-size:clamp(34px,5vw,48px);color:var(--c);min-width:4.2ch;font-variant-numeric:tabular-nums}
+.vhead{flex:1;min-width:150px}
+.vhead strong{display:block;font-family:var(--head);font-size:22px;line-height:1.1}
+.vhead span{font-weight:800;color:var(--mut);font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.pts{font-family:var(--head);font-weight:800;font-size:28px;border-radius:14px;padding:4px 12px 0;background:var(--c);color:#fff}
+.why{margin:10px 0 0;font-weight:700}
+.also{margin:6px 0 0;font-weight:700;color:var(--mut);font-size:15px}
+.also b{color:var(--ink)}
+.nextrow{display:flex;justify-content:flex-end;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 22px;border-radius:14px;border:0;cursor:pointer;
+  font-family:var(--head);font-weight:800;font-size:20px;color:#fff;background:linear-gradient(180deg,#2f86d2,#1f62a6);box-shadow:0 4px 0 #154a80}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #154a80}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn svg{width:20px;height:20px}
+
+/* thermometer and Pip */
+.gauge{position:sticky;top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:12px 10px 10px;box-shadow:var(--shadow);text-align:center}
+.gauge .lab{font-weight:900;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.gauge .avg{font-family:var(--head);font-weight:800;font-size:26px;line-height:1.05;color:var(--c)}
+.gauge .avgl{font-weight:800;font-size:13px;color:var(--mut);min-height:1.2em}
+.therm{display:block;width:100%;height:auto;max-height:46vh;margin:4px auto 0}
+.therm .merc{transition:y 1s cubic-bezier(.3,.8,.2,1), height 1s cubic-bezier(.3,.8,.2,1), fill 1s ease}
+.therm .bulb{transition:fill 1s ease}
+.pipbox{width:110px;margin:-6px auto 0}
+.hbar{display:none}
+@media (max-width:860px){
+  .stage{grid-template-columns:1fr}
+  .gauge{position:relative;top:0;order:-1;display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:10px;padding:8px 12px;text-align:left;border-radius:18px}
+  .therm{display:none}
+  .pipbox{width:62px;margin:0}
+  .gauge .tx{grid-column:3;text-align:right}
+  .hbar{display:block;grid-column:2;grid-row:1;height:16px;border-radius:999px;position:relative;overflow:hidden;
+    background:linear-gradient(90deg,#1f52a0,#62aadd 45%,#e2ad55 75%,#d63d22)}
+  .hbar i{position:absolute;top:-3px;bottom:-3px;width:6px;border-radius:4px;background:var(--ink);box-shadow:0 0 0 3px var(--card);left:calc(var(--p) * 100% - 3px);transition:left 1s cubic-bezier(.3,.8,.2,1)}
+  .gauge .avg{font-size:22px}
+}
+.pip .bod{transform-origin:60px 140px}
+.pip .fx{opacity:0;transition:opacity .3s ease}
+.pip.shiver .bod{animation:shiver .09s linear infinite}
+.pip.cheer{animation:hop .55s cubic-bezier(.3,.7,.3,1) 2}
+.pip.cheer .fx-ice,.pip.frozen .fx-ice{opacity:1}
+.pip.sweat .fx-sweat,.pip.scald .fx-sweat{opacity:1}
+.pip.scald .fx-steam{opacity:1}
+.pip.scald .blush{fill:#ff5a4a;opacity:.95}
+.pip .fx-steam path{animation:steam 1.4s ease-in-out infinite}
+.pip .fx-steam path:nth-child(2){animation-delay:.45s}
+.pip .fx-sweat circle,.pip .fx-sweat path{animation:drip 1.1s ease-in infinite}
+.pip .lid{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.pip .wingL{transform-origin:30px 80px}.pip .wingR{transform-origin:90px 80px}
+.pip.cheer .wingL{animation:flapL .28s ease 4}.pip.cheer .wingR{animation:flapR .28s ease 4}
+@keyframes shiver{0%,100%{transform:translateX(-1.4px)}50%{transform:translateX(1.4px)}}
+@keyframes hop{40%{transform:translateY(-14px)}}
+@keyframes flapL{50%{transform:rotate(28deg)}}
+@keyframes flapR{50%{transform:rotate(-28deg)}}
+@keyframes steam{0%{transform:translateY(6px);opacity:0}40%{opacity:.9}100%{transform:translateY(-16px);opacity:0}}
+@keyframes drip{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+
+/* bursts */
+.shard{position:fixed;z-index:30;pointer-events:none;width:12px;height:12px;left:0;top:0;animation:shard 1s cubic-bezier(.15,.7,.3,1) forwards}
+.shard svg{width:100%;height:100%}
+@keyframes shard{from{transform:translate(var(--x0),var(--y0)) rotate(0) scale(1);opacity:1}to{transform:translate(var(--x1),var(--y1)) rotate(var(--r)) scale(.3);opacity:0}}
+.puff{position:fixed;z-index:30;pointer-events:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,0) 70%);
+  animation:puff 1.2s ease-out forwards}
+@keyframes puff{from{transform:translate(var(--x0),var(--y0)) scale(.4);opacity:.95}to{transform:translate(var(--x1),var(--y1)) scale(2.2);opacity:0}}
+.flash{position:fixed;inset:0;z-index:29;pointer-events:none;animation:flash .7s ease-out forwards}
+@keyframes flash{from{opacity:.55}to{opacity:0}}
+
+/* end screen */
+.endcard{position:relative;max-width:860px;margin:6px auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;text-align:center;padding:0 0 22px}
+.endsky{height:170px;position:relative;background:linear-gradient(180deg,#0e2b4d,#235f95 70%,#7cc4ee)}
+.endsky > svg{position:absolute;inset:0;width:100%;height:100%}
+.endsky .pipbox svg{display:block;width:100%;height:auto}
+.endsky .pipbox{position:absolute;left:50%;bottom:-30px;width:120px;margin:0;transform:translateX(-50%)}
+.endcard .kick{justify-content:center;margin-top:44px}
+#rating{margin:0;font-family:var(--head);font-weight:800;font-size:clamp(40px,7vw,64px);line-height:1;color:var(--c)}
+#rline{margin:8px auto 0;max-width:40ch;font-weight:800;font-size:18px;text-wrap:balance}
+.bigscore{margin:14px 0 0;font-family:var(--head);font-weight:800;font-size:clamp(30px,5vw,40px)}
+.bigscore small{font-family:var(--body);font-size:16px;color:var(--mut);font-weight:800}
+.stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 16px 0}
+.stats span{font-weight:800;font-size:14px;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--card-2)}
+.strip{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:16px 16px 0}
+.strip i{width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;font-style:normal;font-family:var(--head);font-weight:800;font-size:15px;display:grid;place-items:center;padding-top:2px;animation:pop .4s both;animation-delay:calc(var(--n) * 70ms)}
+.endbtns{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:20px 16px 0}
+.recap{max-width:860px;margin:16px auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:6px 16px}
+.recap summary{cursor:pointer;font-weight:900;padding:10px 0;min-height:44px;display:flex;align-items:center}
+.recap ol{margin:0 0 10px;padding-left:22px}
+.recap li{margin:8px 0;font-weight:700;font-size:15px}
+.recap li b{color:var(--c)}
+.copied{font-weight:800;color:var(--ice);min-height:1.4em;margin:8px 0 0}
+
+/* cutscenes */
+.cut{position:fixed;inset:0;z-index:50;background:#07121e;overflow:hidden;cursor:pointer;animation:cutin .35s ease}
+.cut canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cut.out{animation:cutout .4s ease forwards}
+@keyframes cutin{from{opacity:0}}
+@keyframes cutout{to{opacity:0}}
+.plaque{position:absolute;left:50%;bottom:clamp(14px,4vh,40px);transform:translateX(-50%);width:min(92vw,620px);text-align:center;color:#fff;
+  padding:12px 18px 14px;border-radius:24px;background:linear-gradient(180deg,rgba(9,28,52,.84),rgba(9,28,52,.68));border:1.5px solid rgba(160,215,250,.55);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 20px 50px rgba(0,0,0,.35);opacity:0}
+.plaque.on{animation:plq .7s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes plq{from{opacity:0;transform:translate(-50%,24px) scale(.94)}to{opacity:1;transform:translate(-50%,0)}}
+.plaque small{display:block;font-weight:900;letter-spacing:.2em;font-size:13px;text-transform:uppercase;color:#bfe6ff}
+.plaque b{display:block;font-family:var(--head);font-weight:800;font-size:clamp(32px,5.5vw,56px);line-height:1;margin-top:4px;
+  background:linear-gradient(180deg,#fff 35%,#bfe6ff 70%,#7cc4ee);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.plaque span{display:block;font-weight:800;font-size:clamp(15px,2.2vw,19px);margin-top:6px;opacity:.95}
+.skip{position:absolute;right:14px;top:14px;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.4);background:rgba(0,0,0,.25);color:#fff;font-weight:900;cursor:pointer}
+
+
+/* who's playing: solo, pass and play, teams, phones */
+.who{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:980px;margin:4px auto 12px}
+.who button{min-height:48px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:15.5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 0 var(--line)}
+.who button svg{width:20px;height:20px;flex:none}
+.who button[aria-checked="true"]{background:var(--ice);border-color:var(--ice);color:#fff}
+@media (prefers-color-scheme:dark){ .who button[aria-checked="true"]{color:#07121e} }
+.who button:focus-visible,.pbtns button:focus-visible,.thin:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.whopanel{max-width:980px;margin:0 auto 12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.whopanel p{margin:0 0 10px;font-weight:700}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.names label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:2px 10px;background:var(--card-2)}
+.names label:focus-within{outline:3px solid var(--ice);outline-offset:1px}
+.names i{width:16px;height:16px;border-radius:50%;background:var(--pc);flex:none}
+.names input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-weight:800;color:var(--ink);min-height:42px;padding:0}
+.names input:focus{outline:none}
+.pbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn.small{min-height:44px;font-size:16px;padding:6px 14px}
+.hand{margin-top:12px}
+.handcard{background:var(--card);border:2px solid var(--pc);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:var(--shadow);animation:vin .4s cubic-bezier(.2,.9,.3,1.2)}
+.handcard .kick{justify-content:center}
+.handcard h3{font-family:var(--head);font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;margin:2px 0 6px;color:color-mix(in srgb,var(--pc) 75%,var(--ink))}
+.handcard p{margin:0 0 14px;font-weight:700}
+.opts.veiled{display:none}
+.opt .pins{position:relative;z-index:1;display:flex;gap:3px;flex:none}
+.opt .pins b{width:26px;height:26px;border-radius:50%;background:var(--pc);color:#fff;font-family:var(--head);font-size:13px;display:grid;place-items:center;padding-top:2px;box-shadow:0 0 0 2px var(--card);animation:pop .35s both}
+.thinrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.thin{min-height:44px;border-radius:999px;border:2px dashed var(--ice);background:transparent;color:var(--ink);font-weight:900;padding:4px 16px;cursor:pointer}
+.thin[aria-pressed="true"]{background:var(--ice);color:#fff;border-style:solid}
+.thinrow small{font-weight:700;color:var(--mut);font-size:13.5px}
+.scores{display:none;gap:6px;margin-top:8px;text-align:left}
+.scores div{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-weight:800;font-size:14px;padding:7px 9px;border-radius:12px;background:var(--card-2);border:1.5px solid transparent}
+.scores div.turn{border-color:var(--pc)}
+.scores i{width:12px;height:12px;border-radius:50%;background:var(--pc)}
+.scores span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scores b{font-family:var(--head);font-size:19px;line-height:1}
+body.multi .therm,body.multi .gauge .tx,body.multi .hbar{display:none}
+body.multi .scores{display:grid}
+body.multi .opt.mine::after{display:none}
+@media (max-width:860px){ body.multi .gauge{grid-template-columns:52px 1fr} body.multi .pipbox{width:52px} body.multi .scores{grid-column:2;margin:0;grid-template-columns:1fr} body.multi .scores:has(> div:nth-child(3)){grid-template-columns:1fr 1fr} body.multi .scores div{padding:5px 8px} }
+.mres{display:grid;gap:6px;margin-top:10px}
+.mres div{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;font-weight:800;padding:6px 10px;border-radius:12px;background:var(--card-2)}
+.mres i{font-style:normal;color:#fff;background:var(--pc);border-radius:999px;padding:2px 10px;font-size:14px;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mres em{font-style:normal;font-family:var(--head);color:var(--tc)}
+.mres b{font-family:var(--head);font-size:18px}
+.mres small{display:block;font-size:12px;color:var(--mut);font-weight:800}
+.rank{max-width:560px;margin:14px auto 0;display:grid;gap:8px;padding:0 16px}
+.rank div{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--card-2);border:2px solid var(--line);font-weight:800;text-align:left}
+.rank div.win{border-color:var(--pc);box-shadow:0 0 0 4px color-mix(in srgb,var(--pc) 22%,transparent)}
+.rank u{text-decoration:none;width:30px;height:30px;border-radius:50%;background:var(--pc);color:#fff;font-family:var(--head);display:grid;place-items:center;padding-top:2px}
+.rank em{font-style:normal;font-size:13px;color:var(--mut);display:block}
+.rank b{font-family:var(--head);font-size:24px}
+
+
+/* phones: the lobby and the locked-in bar */
+.lobbycard{max-width:860px;margin:6px auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:22px;text-align:center}
+.lobbycard h2{font-family:var(--head);font-weight:800;font-size:clamp(30px,5vw,46px);margin:0 0 12px;line-height:1.05}
+.lobbycard .kick{justify-content:center}
+.joinrow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:left}
+.qrbox{width:186px;height:186px;border-radius:18px;background:#fff;padding:8px;flex:none;box-shadow:0 0 0 2px var(--line)}
+.qrbox img{display:block;width:100%;height:100%}
+.joinrow .lab{margin:0;font-weight:800;color:var(--mut);font-size:14px}
+.joinrow a{font-weight:900;font-size:clamp(17px,2.4vw,22px);word-break:break-all}
+.code{font-family:var(--head);font-weight:800;font-size:clamp(48px,9vw,84px);letter-spacing:.14em;line-height:1;margin:4px 0 0;color:var(--ice)}
+.lmsg{font-weight:800;margin:16px 0 8px}
+.netlist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:40px}
+.netlist span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card-2);border:1.5px solid var(--line);font-weight:800}
+.netlist span i{width:12px;height:12px;border-radius:50%;background:var(--pc)}
+.netlist span.away{opacity:.55}
+.netlist em{color:var(--mut);font-weight:700}
+.err{color:#c4372a;font-weight:800;min-height:1.3em;margin:10px 0 0}
+.netbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;font-weight:800}
+.netbar .chips{display:flex;gap:4px;flex-wrap:wrap}
+.netbar .chips b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--head);padding-top:2px;background:var(--card-2);color:var(--mut);border:2px dashed var(--line)}
+.netbar .chips b.in{background:var(--pc);color:#fff;border:2px solid var(--pc);animation:pop .35s}
+.ntime{margin-left:auto;font-family:var(--head);font-size:24px;min-width:2.4ch;text-align:right}
+.ntime.low{color:#c4372a}
+.netissue{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;max-width:92vw;padding:10px 14px;border-radius:14px;background:#fff3f0;color:#7a1f14;border:1.5px solid #e9a99c;font-weight:800;box-shadow:var(--shadow)}
+
+/* temperature colours as text: a shade darker on light, lighter on dark, so every reading stays legible */
+.reading,.gauge .avg,#rating{color:color-mix(in srgb, var(--c) 78%, #11233a)}
+@media (prefers-color-scheme:dark){ .reading,.gauge .avg,#rating{color:color-mix(in srgb, var(--c) 55%, #ffffff)} }
+/* a television or a big monitor: everything a size up, so it reads from the sofa */
+@media (min-width:1600px) and (min-height:860px){ .top, main{zoom:1.3} }
+@media (min-width:2300px) and (min-height:1200px){ .top, main{zoom:1.75} }
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="frost" id="frost" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="TierBrain home">Tier<b>Brain</b></a>
+  <span class="tag">COLDEST ANSWER</span>
+  <div class="tools">
+    <button class="tool" id="cutsBtn" type="button" aria-pressed="true" aria-label="Cutscenes on. Turn them off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 6l2 4M12 6l2 4M17 6l2 4"/><path class="off" d="M3 3l18 18"/></svg></button>
+    <button class="tool" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on. Turn it off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+  </div>
+</header>
+<main>
+<section id="title" class="screen" aria-labelledby="gameTitle">
+  <div class="hero">
+    <div class="hero-art" id="heroArt"></div>
+    <h1 class="logo" id="gameTitle"><span>Coldest</span><span>Answer</span></h1>
+  </div>
+  <p class="lede">Every other quiz wants the right answer. This one wants the answer furthest from it.</p>
+  <ol class="how">
+    <li><b>1</b><span>Read the question. Somewhere in the answers is the truth.</span></li>
+    <li><b>2</b><span>Pick the answer you think is furthest from it. Not just wrong: the most wrong.</span></li>
+    <li><b>3</b><span>The colder your pick, the more you score. The right answer scores nothing.</span></li>
+  </ol>
+  <div class="who" id="who" role="radiogroup" aria-label="Who is playing?">
+    <button type="button" role="radio" data-who="solo" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Solo</button>
+    <button type="button" role="radio" data-who="pass" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3.4"/><circle cx="16.5" cy="9" r="3"/><path d="M2 20c.8-3.4 3-5 6-5s5.2 1.6 6 5M14 15.4c.8-.3 1.6-.4 2.5-.4 2.6 0 4.6 1.5 5.4 4.6"/></svg>Pass and play</button>
+    <button type="button" role="radio" data-who="teams" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Teams on the TV</button>
+    <button type="button" role="radio" data-who="phones" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Phones as controllers</button>
+  </div>
+  <div class="whopanel" id="whoPanel" hidden></div>
+  <div class="modes">
+    <button class="mode big" type="button" data-mode="freeze">
+      <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M26 10l6 6 6-6M26 54l6-6 6 6M10 27l8-2-2-8M54 37l-8 2 2 8M10 37l8 2-2 8M54 27l-8-2 2-8"/></g></svg>
+      <div><strong>The Big Freeze</strong><span>Twelve questions through all four levels, from Easy to Legends. Colder as you go.</span></div>
+      <em id="bestFreeze">Best: none yet</em>
+    </button>
+    <div class="levels" id="levels"></div>
+  </div>
+  <p class="fine" id="bankLine">Answers shuffle every time, and you won’t see a question again until you’ve seen the rest of its level.</p>
+</section>
+
+<section id="lobby" class="screen" hidden aria-labelledby="lobbyHead">
+  <div class="lobbycard">
+    <p class="kick" id="lobbyMode">The Big Freeze</p>
+    <h2 id="lobbyHead">Join on your phone</h2>
+    <div class="joinrow">
+      <div class="qrbox"><img id="qr" alt="QR code to join this game" hidden width="170" height="170"></div>
+      <div><p class="lab">Go to</p><a id="joinUrl" href="coldest-play.html" target="_blank" rel="noopener">tierbrain.co/coldest-play.html</a><p class="lab">and type the code</p><p class="code" id="roomCode">·····</p></div>
+    </div>
+    <p class="lmsg" id="lobbyMsg" role="status">Opening a room…</p>
+    <div class="netlist" id="netList"></div>
+    <div class="endbtns"><button class="btn" id="beginBtn" type="button" disabled>Begin</button><button class="btn ghost" id="lobbyBack" type="button">Back</button></div>
+    <p class="err" id="lobbyErr" role="alert"></p>
+  </div>
+</section>
+
+<section id="play" class="screen" hidden aria-label="Coldest Answer">
+  <div class="hud">
+    <span class="qn" id="qnum">Question 1 of 12</span>
+    <span class="lvl" id="lvl">Easy</span>
+    <span class="dots" id="dots" aria-hidden="true"></span>
+    <span class="score" aria-live="off"><span id="score">0</span> <small>points</small></span>
+  </div>
+  <div class="stage">
+    <div class="board">
+      <div class="qcard" id="qcard">
+        <p class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg><span id="kick">Pick the coldest answer</span></p>
+        <h2 id="q">Question</h2>
+        <div class="thinrow" id="thinRow" hidden><button class="thin" id="thinBtn" type="button" aria-pressed="false">Thin ice: double points</button><small>Once a game. Pick the right answer and you lose 10.</small></div>
+      </div>
+      <div class="opts" id="opts" role="group" aria-label="Answers"></div>
+      <div class="hand" id="hand" hidden><div class="handcard" id="handCard"><p class="kick">Pass to</p><h3 id="handName">Player</h3><p id="handLine">Everyone else, look away.</p><button class="btn" id="handBtn" type="button">I’m ready</button></div></div>
+      <div class="netbar" id="netBar" hidden><span class="chips" id="netChips"></span><span id="netCount">0 locked in</span><span class="ntime" id="netTime"></span><button class="btn ghost small" id="netReveal" type="button">Reveal now</button></div>
+      <div class="verdict" id="verdict" hidden></div>
+      <div class="nextrow"><button class="btn" id="nextBtn" type="button" hidden>Next question</button></div>
+    </div>
+    <aside class="gauge" aria-label="Your average temperature">
+      <div class="pipbox" id="pipPlay"></div>
+      <span class="hbar" id="hbar" style="--p:1"><i></i></span>
+      <div class="scores" id="scores"></div>
+      <div class="tx"><div class="lab">Average</div><div class="avg" id="avg">100°C</div><div class="avgl" id="avgl">Boiling</div></div>
+      <svg class="therm" id="therm" viewBox="0 0 120 330" aria-hidden="true"></svg>
+    </aside>
+  </div>
+</section>
+
+<section id="end" class="screen" hidden aria-labelledby="rating">
+  <div class="endcard" id="endcard">
+    <div class="endsky" id="endsky"></div>
+    <p class="kick" id="endKick">The Big Freeze</p>
+    <h2 id="rating">Arctic</h2>
+    <p id="rline"></p>
+    <div class="rank" id="rank" hidden></div>
+    <p class="bigscore"><span id="final">0</span> <small id="finalOf">of 120</small></p>
+    <div class="stats" id="stats"></div>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <div class="endbtns">
+      <button class="btn" id="againBtn" type="button">Play again</button>
+      <button class="btn ghost" id="menuBtn" type="button">Choose a level</button>
+      <button class="btn ghost" id="copyBtn" type="button">Copy your score</button>
+    </div>
+    <p class="copied" id="copied" aria-live="polite"></p>
+  </div>
+  <details class="recap"><summary>See every answer</summary><ol id="recap"></ol></details>
+</section>
+</main>
+<div class="netissue" id="netIssue" role="alert" hidden><span id="netIssueText"></span><button class="btn ghost small" id="netRetry" type="button" hidden>Retry</button></div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script src="coldest-bank.js"></script>
+<script src="coldest-scenes.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const STILL = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BANK = window.COLD_BANK || [];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------- the temperature scale: chill 0 is boiling, chill 10 is absolute zero ---------- */
+const LABELS = ['Boiling', 'Hot', 'Warm', 'Mild', 'Cool', 'Chilly', 'Cold', 'Freezing', 'Icy', 'Arctic', 'Absolute zero'];
+const SCALE = ['#d63d22', '#e2602a', '#e98a35', '#e2ad55', '#a9cfe0', '#86bfe0', '#62aadd', '#4795d6', '#337fca', '#2869b7', '#1f52a0'];
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const degOf = c => Math.round(100 - c * 37.3);
+const fmtDeg = d => (d < 0 ? '−' + (-d) : d) + '°C';
+const colour = c => SCALE[clamp(Math.round(c), 0, 10)];
+const label = c => LABELS[clamp(Math.round(c), 0, 10)];
+const TIER = {
+  1: { name: 'Easy', zone: 'The Frost Line', col: '#86bf9d', line: 'Four answers. One of them is miles off.' },
+  2: { name: 'Medium', zone: 'The Frozen Lake', col: '#e0a458', line: 'Five answers, and the ice starts to crack.' },
+  3: { name: 'Hard', zone: 'The Ice Caves', col: '#d9694f', line: 'Six answers. The strangest may be the right one.' },
+  4: { name: 'Legends', zone: 'Absolute Zero', col: '#f2d27a', line: 'Eight answers. Every one of them looks likely.' }
+};
+const RATINGS = [
+  { at: .9, name: 'Absolute zero', c: 10, line: 'Nothing moves. Every pick as far from the truth as it gets.' },
+  { at: .72, name: 'Arctic', c: 9, line: 'Bitterly, brilliantly wrong.' },
+  { at: .52, name: 'Freezing', c: 7, line: 'Properly cold, with a few warm moments.' },
+  { at: .32, name: 'Chilly', c: 5, line: 'A nip in the air, but you kept landing near the truth.' },
+  { at: 0, name: 'Lukewarm', c: 2, line: 'Too close to the right answers. Go colder.' }
+];
+const rate = r => RATINGS.find(x => r >= x.at);
+
+/* ---------- icons and Pip ---------- */
+const FLAKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>';
+const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9.5z" fill="#d63d22"/><path d="M12 12c.6 2 2.4 2.6 2.4 4.6a2.4 2.4 0 0 1-4.8 0c0-1.4.8-2 1.4-2.6 0 .9.4 1.3 1 1.3-.4-1.2-.4-2.2 0-3.3z" fill="#f6c453"/></svg>';
+const DROP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4.5 6 8 6 11.5a6 6 0 0 1-12 0C6 11 9 7.5 12 3z" fill="currentColor"/></svg>';
+function pipSVG(){
+  return '<svg class="pip" viewBox="0 0 120 150" aria-hidden="true">' +
+    '<ellipse cx="60" cy="145" rx="34" ry="4.5" fill="rgba(10,30,50,.18)"/>' +
+    '<g class="bod">' +
+      '<ellipse cx="44" cy="139" rx="13" ry="5.5" fill="#f29a2e"/><ellipse cx="76" cy="139" rx="13" ry="5.5" fill="#f29a2e"/>' +
+      '<path class="wingL" d="M28 76 C12 92 10 112 16 124 C24 116 30 104 32 92Z" fill="#1a2944"/>' +
+      '<path class="wingR" d="M92 76 C108 92 110 112 104 124 C96 116 90 104 88 92Z" fill="#1a2944"/>' +
+      '<ellipse cx="60" cy="90" rx="37" ry="50" fill="#1a2944"/>' +
+      '<ellipse cx="60" cy="102" rx="26" ry="35" fill="#fbfdff"/>' +
+      '<circle cx="49" cy="58" r="8" fill="#fbfdff"/><circle cx="71" cy="58" r="8" fill="#fbfdff"/>' +
+      '<circle cx="50" cy="59" r="4.2" fill="#11233a"/><circle cx="72" cy="59" r="4.2" fill="#11233a"/>' +
+      '<circle cx="51.4" cy="57.3" r="1.5" fill="#fff"/><circle cx="73.4" cy="57.3" r="1.5" fill="#fff"/>' +
+      '<rect class="lid" x="40" y="50" width="40" height="17" fill="#1a2944"/>' +
+      '<circle class="blush" cx="41" cy="70" r="4.2" fill="#f4a3a3" opacity=".75"/><circle class="blush" cx="79" cy="70" r="4.2" fill="#f4a3a3" opacity=".75"/>' +
+      '<path d="M53 67 L67 67 L60 76Z" fill="#f29a2e"/>' +
+      '<path d="M27 78 Q60 92 93 78 L93 88 Q60 102 27 88Z" fill="#d63d3d"/>' +
+      '<path d="M78 89 L90 116 L78 117 L71 92Z" fill="#b92f2f"/><path d="M80 100 L87 100 M82 108 L89 108" stroke="#fbfdff" stroke-width="2.4"/>' +
+      '<path d="M32 44 Q33 14 60 12 Q87 14 88 44Z" fill="#d63d3d"/><path d="M45 18 Q50 30 48 44 M60 12 V44 M75 18 Q70 30 72 44" stroke="#b92f2f" stroke-width="2" fill="none"/>' +
+      '<rect x="29" y="38" width="62" height="11" rx="5.5" fill="#eef5fb"/><circle cx="60" cy="10" r="8" fill="#eef5fb"/>' +
+    '</g>' +
+    '<g class="fx fx-sweat" fill="#7cc4ee"><path d="M24 48 q3 5 0 8 q-3-3 0-8z"/><path d="M96 44 q3 5 0 8 q-3-3 0-8z"/></g>' +
+    '<g class="fx fx-steam" fill="none" stroke="#c9d6e0" stroke-width="3" stroke-linecap="round"><path d="M44 8 q-5-6 0-12 q5-6 0-12"/><path d="M78 8 q-5-6 0-12 q5-6 0-12"/></g>' +
+    '<g class="fx fx-ice" fill="none" stroke="#9fdcff" stroke-width="2.4" stroke-linecap="round"><path d="M14 30v14M7 37h14M9 32l10 10M19 32l-10 10"/><path d="M104 22v12M98 28h12M100 24l8 8M108 24l-8 8"/><path d="M106 70v10M101 75h10"/></g>' +
+  '</svg>';
+}
+function setPip(el, pose){ const p = el && el.querySelector('.pip'); if (!p) return; p.classList.remove('shiver', 'cheer', 'sweat', 'scald', 'frozen'); void p.getBoundingClientRect(); if (pose) pose.split(' ').forEach(x => p.classList.add(x)); }
+const poseFor = c => c === 10 ? 'cheer frozen shiver' : c >= 7 ? 'shiver' : c >= 4 ? '' : c >= 1 ? 'sweat' : 'scald';
+
+function heroSVG(){
+  let flakes = '';
+  for (let i = 0; i < 34; i++) { const x = (i * 97) % 960, d = 5 + (i % 7), s = 1 + (i % 3) * .7; flakes += `<circle cx="${x}" cy="-10" r="${s}" fill="#fff" opacity=".85"><animate attributeName="cy" from="-10" to="310" dur="${d}s" begin="-${(i * 1.7) % d}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x};${x + 12};${x}" dur="${d / 2}s" repeatCount="indefinite"/></circle>`; }
+  let stars = ''; for (let i = 0; i < 60; i++) stars += `<circle cx="${(i * 151) % 960}" cy="${(i * 67) % 150}" r="${i % 5 ? .9 : 1.6}" fill="#fff" opacity="${.35 + (i % 4) * .15}"/>`;
+  return `<svg viewBox="0 0 960 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1f3b"/><stop offset=".55" stop-color="#17456f"/><stop offset="1" stop-color="#4f93c4"/></linearGradient>
+    <linearGradient id="au" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ff2b5" stop-opacity="0"/><stop offset=".3" stop-color="#5ff2b5" stop-opacity=".55"/><stop offset=".65" stop-color="#7ad7ff" stop-opacity=".45"/><stop offset="1" stop-color="#b38cff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="tm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d63d22"/><stop offset=".5" stop-color="#e2ad55"/><stop offset="1" stop-color="#1f52a0"/></linearGradient>
+  </defs>
+  <rect width="960" height="300" fill="url(#hs)"/>${stars}
+  <g opacity=".9"><path d="M-20 70 C160 20 330 120 540 60 S840 40 1000 90 L1000 120 C840 80 720 120 540 100 S160 70 -20 110Z" fill="url(#au)"><animateTransform attributeName="transform" type="translate" values="0 0;-30 6;0 0" dur="9s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;1;.6" dur="6s" repeatCount="indefinite"/></path>
+  <path d="M-20 40 C200 0 390 80 600 30 S870 20 1000 50 L1000 66 C870 40 690 70 600 56 S200 30 -20 70Z" fill="url(#au)" opacity=".6"><animateTransform attributeName="transform" type="translate" values="0 0;24 -4;0 0" dur="11s" repeatCount="indefinite"/></path></g>
+  <g transform="translate(320 0)"><path d="M-10 230 L70 150 L120 190 L190 120 L270 200 L340 140 L420 210 L500 130 L580 190 L650 150 L650 300 L-10 300Z" fill="#b9d6ea"/>
+  <path d="M70 150 L86 166 L74 170 L62 162Z M190 120 L210 140 L196 146 L178 134Z M340 140 L356 156 L344 160 L328 152Z M500 130 L520 150 L506 156 L488 144Z" fill="#fff"/></g>
+  <path d="M-330 230 L-250 160 L-190 200 L-120 140 L-40 205 L30 150 L110 215 L190 160 L260 200 L330 230 L330 300 L-330 300Z" fill="#9fc3de" opacity=".8"/>
+  <path d="M-10 250 C140 222 300 246 460 232 S800 214 970 240 L970 300 L-10 300Z" fill="#e6f1f9"/>
+  <path d="M-10 272 C180 258 380 276 560 264 S840 256 970 268 L970 300 L-10 300Z" fill="#f7fbfe"/>
+  <g transform="translate(842 54)">
+    <rect x="-14" y="0" width="28" height="196" rx="14" fill="#f7fbfe" stroke="#9cc3df" stroke-width="3"/>
+    <rect x="-6" y="14" width="12" height="170" rx="6" fill="#dbe9f4"/>
+    <rect x="-6" y="14" width="12" height="170" rx="6" fill="url(#tm)"><animate attributeName="y" values="14;120;150;120;14" dur="7s" repeatCount="indefinite"/><animate attributeName="height" values="170;64;34;64;170" dur="7s" repeatCount="indefinite"/></rect>
+    <circle cx="0" cy="206" r="22" fill="#1f52a0" stroke="#9cc3df" stroke-width="3"/>
+    <g stroke="#7aa6c8" stroke-width="2">${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M14 ${20 + i * 26}h8"/>`).join('')}</g>
+  </g>
+  <g transform="translate(640 112) scale(1.18)">${pipSVG().replace('<svg class="pip" viewBox="0 0 120 150" aria-hidden="true">', '<g class="pip shiver">').replace(/<\/svg>$/, '</g>')}</g>
+  ${flakes}
+</svg>`;
+}
+
+function thermSVG(){
+  let ticks = ''; [[100, '100°'], [0, '0°'], [-100, '−100°'], [-200, '−200°'], [-273, '−273°']].forEach(([d, t]) => { const y = 18 + (100 - d) / 373 * 248; ticks += `<path d="M38 ${y.toFixed(1)}h10" stroke="currentColor" stroke-width="2" opacity=".5"/><text x="34" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="800" fill="currentColor" opacity=".65">${t}</text>`; });
+  return `<rect x="50" y="8" width="28" height="270" rx="14" fill="var(--snow)" stroke="var(--line)" stroke-width="3"/>
+  <rect x="57" y="18" width="14" height="260" rx="7" fill="var(--snow-2)"/>
+  <rect class="merc" id="merc" x="57" y="18" width="14" height="262" rx="7" fill="#d63d22"/>
+  <circle class="bulb" id="bulb" cx="64" cy="298" r="22" fill="#d63d22" stroke="var(--line)" stroke-width="3"/>
+  <circle cx="57" cy="291" r="6" fill="#fff" opacity=".35"/>${ticks}`;
+}
+
+/* ---------- sound: ice, wind and steam, all made here ---------- */
+let ac = null, master = null, noiseBuf = null, soundOn = !window.tbMuted, wind = null;
+function actx(){
+  if (!soundOn) return null;
+  try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); } catch (e) { return null; }
+  return ac;
+}
+function tone(f, t, d, type, v, glide){
+  const a = actx(); if (!a) return; const T = a.currentTime + t, o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, T); if (glide) o.frequency.exponentialRampToValueAtTime(glide, T + d);
+  g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(v || .12, T + .015); g.gain.exponentialRampToValueAtTime(.0001, T + d);
+  o.connect(g); g.connect(master); o.start(T); o.stop(T + d + .05);
+}
+function bell(f, t, d, v){ tone(f, t, d, 'sine', v || .08); tone(f * 2.76, t, d * .5, 'sine', (v || .08) * .35); tone(f * 5.4, t, d * .25, 'sine', (v || .08) * .18); }
+function noise(t, d, f, q, v, type){
+  const a = actx(); if (!a) return;
+  if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+  const T = a.currentTime + t, s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = noiseBuf; s.loop = true; bp.type = type || 'bandpass'; bp.frequency.value = f; bp.Q.value = q || 1;
+  g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(v || .15, T + Math.min(.05, d * .25)); g.gain.exponentialRampToValueAtTime(.0001, T + d);
+  s.connect(bp); bp.connect(g); g.connect(master); s.start(T); s.stop(T + d + .05);
+}
+const NOTE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
+const SFX = {
+  pick(){ tone(520, 0, .07, 'triangle', .09); noise(0, .05, 3000, 2, .05); },
+  reveal(c){ bell(NOTE[clamp(c, 0, 10)] * .5, 0, .5, .045); },
+  coldest(){ [0, 2, 4, 7, 9, 10].forEach((n, i) => bell(NOTE[n], i * .07, 1.1, .07)); noise(0, .25, 4200, 1.5, .16); noise(.02, .5, 1800, 2.5, .08); tone(98, 0, .6, 'sine', .25, 55); },
+  cold(c){ bell(NOTE[c], 0, .9, .08); bell(NOTE[clamp(c - 3, 0, 10)], .09, .9, .05); noise(0, .18, 3800, 2, .06); },
+  mild(c){ bell(NOTE[c] * .5, 0, .6, .07); tone(NOTE[c] * .75, .08, .4, 'triangle', .04); },
+  warm(){ tone(330, 0, .35, 'triangle', .07, 262); noise(0, .6, 5000, .7, .05, 'highpass'); },
+  scald(){ noise(0, 1.1, 5200, .6, .16, 'highpass'); noise(.05, .8, 2200, 1, .06); tone(392, 0, .5, 'square', .05, 98); tone(196, .2, .6, 'sine', .14, 82); },
+  next(){ tone(880, 0, .06, 'triangle', .05); tone(1318.5, .05, .1, 'triangle', .05); },
+  freeze(){ [0, 4, 7, 10].forEach((n, i) => bell(NOTE[n], i * .12, 2.2, .07)); noise(.1, 2.6, 6000, .5, .05, 'highpass'); tone(65.4, 0, 2.6, 'sine', .18); },
+  thaw(){ for (let i = 0; i < 8; i++) tone(1400 - i * 60 + (i % 2) * 200, i * .28, .12, 'sine', .06, 700 - i * 30); tone(196, 0, 1.6, 'triangle', .05, 147); },
+  sting(){ bell(523.25, 0, 1.6, .06); bell(783.99, .12, 1.6, .05); bell(1046.5, .24, 1.8, .05); noise(0, 1.4, 900, .6, .05); tone(130.8, 0, 1.8, 'sine', .14); }
+};
+const SCENE_SFX = {
+  opening(){ noise(0, 6, 700, .4, .05); [0, .5, 1].forEach(t => tone(150, 1.6 + t, .25, 'triangle', .07)); tone(110, 2.6, .45, 'sine', .25, 60); noise(2.8, .9, 5200, .6, .1, 'highpass'); [10, 9, 7, 4, 2].forEach((n, i) => bell(NOTE[n], 3.6 + i * .08, 1.4, .05)); },
+  easy(){ noise(.4, 3.4, 2600, .5, .07, 'highpass'); tone(523, .3, .5, 'triangle', .05, 392); },
+  medium(){ [1.2, 1.9, 2.4].forEach((t, i) => { noise(t, .3, 1200 + i * 500, 2, .16); tone(80, t, .3, 'sine', .14, 50); }); noise(0, 4, 4000, .6, .03, 'highpass'); },
+  hard(){ [.6, 1.5, 2.2, 3.1].forEach((t, i) => bell(1568 + i * 140, t, .7, .05)); noise(2.6, .4, 3200, 2, .16); tone(70, 0, 4, 'sine', .06); },
+  legends(){ tone(55, 0, 5, 'sine', .14); [0, 4, 7, 10].forEach((n, i) => bell(NOTE[n], .8 + i * .5, 2.4, .05)); noise(0, 5, 7000, .5, .03, 'highpass'); },
+  frozen(){ [0, 4, 7, 10, 7, 10].forEach((n, i) => bell(NOTE[n], .4 + i * .18, 1.6, .06)); noise(1.6, 2, 5000, .5, .05, 'highpass'); },
+  thaw(){ SFX.thaw(); }
+};
+function startWind(){
+  const a = actx(); if (!a || wind || STILL) return;
+  if (!noiseBuf) noise(0, .01, 100, 1, .0002);
+  const s = a.createBufferSource(), lp = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+  s.buffer = noiseBuf; s.loop = true; lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 3;
+  lfo.frequency.value = .09; lg.gain.value = 260; lfo.connect(lg); lg.connect(lp.frequency);
+  g.gain.setValueAtTime(.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(.035, a.currentTime + 2);
+  s.connect(lp); lp.connect(g); g.connect(master); s.start(); lfo.start(); wind = { s, g, lfo };
+}
+function stopWind(){ if (!wind || !ac) return; const w = wind; wind = null; try { w.g.gain.setTargetAtTime(.0001, ac.currentTime, .4); setTimeout(() => { try { w.s.stop(); w.lfo.stop(); } catch (e) {} }, 1600); } catch (e) {} }
+function paintSound(){ $('soundBtn').setAttribute('aria-pressed', String(soundOn)); $('soundBtn').setAttribute('aria-label', soundOn ? 'Sound on. Turn it off' : 'Sound off. Turn it on'); }
+$('soundBtn').addEventListener('click', () => {
+  soundOn = !soundOn; if (window.tbSetMuted) window.tbSetMuted(!soundOn);
+  if (!soundOn) { if (master) master.gain.value = 0; } else { actx(); if (master) master.gain.value = .8; if (!$('play').hidden) startWind(); tone(880, 0, .08, 'triangle', .06); }
+  paintSound();
+});
+paintSound();
+
+let cutsOn = store.get('tb-cold-cuts', 'on') !== 'off';
+function paintCuts(){ $('cutsBtn').setAttribute('aria-pressed', String(cutsOn)); $('cutsBtn').setAttribute('aria-label', cutsOn ? 'Cutscenes on. Turn them off' : 'Cutscenes off. Turn them on'); }
+$('cutsBtn').addEventListener('click', () => { cutsOn = !cutsOn; store.set('tb-cold-cuts', cutsOn ? 'on' : 'off'); paintCuts(); });
+paintCuts();
+
+/* ---------- cutscenes: the scene plays, then the title arrives on a pane of ice ---------- */
+function cutscene(kind, small, big, line){
+  return new Promise(done => {
+    if (STILL || !cutsOn || !window.ColdScenes) { done(); return; }
+    const el = document.createElement('div'); el.className = 'cut'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', big);
+    el.innerHTML = `<div class="plaque"><small>${esc(small)}</small><b>${esc(big)}</b><span>${esc(line)}</span></div><button class="skip" type="button">Skip</button>`;
+    document.body.appendChild(el);
+    const run = ColdScenes.play(kind, el); el.insertBefore(el.querySelector('canvas'), el.firstChild);
+    (SCENE_SFX[kind] || (() => {}))();
+    const plq = el.querySelector('.plaque'), pt = setTimeout(() => { plq.classList.add('on'); if (kind !== 'thaw') SFX.sting(); }, run.at * 1000);
+    let over = false; const t = setTimeout(end, run.D * 1000);
+    function end(){ if (over) return; over = true; clearTimeout(t); clearTimeout(pt); document.removeEventListener('keydown', key, true); el.classList.add('out'); setTimeout(() => { run.stop(); el.remove(); }, 380); done(); }
+    function key(e){ if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); end(); } }
+    el.addEventListener('click', end); document.addEventListener('keydown', key, true);
+    el.querySelector('.skip').focus({ preventScroll: true });
+  });
+}
+
+/* ---------- the questions ---------- */
+const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+function shuffle(a){ a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+function fmtNum(v, x){ if (x.k === 'y') return String(v); const s = Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: 2 }); return (v < 0 ? '−' : '') + s + x.u; }
+function build(x){
+  if (x.o) return { t: x.t, q: x.q, opts: shuffle(x.o.map(o => ({ text: o[0], c: o[1], why: o[2] }))) };
+  const far = Math.max(...x.d.map(v => Math.abs(v - x.n)));
+  const opts = [{ text: fmtNum(x.n, x), c: 0, why: x.why }].concat(x.d.map(v => {
+    const dist = Math.abs(v - x.n); let c = Math.round(dist / far * 10); c = dist === far ? 10 : clamp(c, 1, 9);
+    const off = x.k === 'y' ? (dist === 1 ? 'One year out.' : dist + ' years out.') : 'Out by ' + fmtNum(dist, x) + '.';
+    const note = x.w[String(v)];
+    return { text: fmtNum(v, x), c, why: note ? note + '. ' + off : off };
+  }));
+  return { t: x.t, q: x.q, opts: shuffle(opts) };
+}
+let seen = new Set(store.get('tb-cold-seen', []));
+function draw(tier, used){
+  const pool = BANK.filter(x => x.t === tier && !used.has(x.q));
+  let fresh = pool.filter(x => !seen.has(hash(x.q)));
+  if (!fresh.length) { BANK.filter(x => x.t === tier).forEach(x => seen.delete(hash(x.q))); fresh = pool; }
+  const x = fresh[Math.floor(Math.random() * fresh.length)]; used.add(x.q); seen.add(hash(x.q)); store.set('tb-cold-seen', [...seen]);
+  return build(x);
+}
+
+/* ---------- who is playing ---------- */
+const PCOL = ['#d9503c', '#2f7fd0', '#2f9e62', '#c98a12', '#8a5cd6', '#d9468f', '#1f9fb0', '#6f8a1f', '#e0702a', '#5b6b80'];
+const TEAM_NAMES = ['Penguins', 'Polar Bears', 'Snowy Owls', 'Arctic Foxes'];
+const SPLIT_LINE = 'Pick the same answer as someone else and you share its points.';
+const party = store.get('tb-cold-party', { who: 'solo', pass: ['Player 1', 'Player 2'], teams: TEAM_NAMES.slice(0, 2) });
+if (!['solo', 'pass', 'teams', 'phones'].includes(party.who)) party.who = 'solo';
+const cleanName = (s, d) => (String(s || '').replace(/\s+/g, ' ').trim().slice(0, 14) || d);
+function saveParty(){ store.set('tb-cold-party', party); }
+function paintWho(){
+  document.querySelectorAll('#who [data-who]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.who === party.who)));
+  const P = $('whoPanel'), w = party.who;
+  if (w === 'solo') { P.hidden = true; P.innerHTML = ''; return; }
+  P.hidden = false;
+  if (w === 'phones') { P.innerHTML = '<p>Open a room on this screen, ideally the TV. Everyone joins on their own phone and picks in secret, then the big screen reveals every pick at once. ' + SPLIT_LINE + '</p><p style="margin:0;color:var(--mut)">Choose a game below to open the room.</p>'; return; }
+  const list = party[w], team = w === 'teams';
+  P.innerHTML = `<p>${team ? 'Teams take turns, one question each, and talk it over before they pick. Each team has one Thin ice bet a game: double the points, but pick the right answer and lose 10.' : 'Everyone picks in secret, passing the phone or laptop round, then the reveal shows every pick at once. ' + SPLIT_LINE}</p>
+    <div class="names">${list.map((n, i) => `<label style="--pc:${PCOL[i]}"><i></i><span class="sr">${team ? 'Team' : 'Player'} ${i + 1} name</span><input data-i="${i}" maxlength="14" autocomplete="off" value="${esc(n)}"></label>`).join('')}</div>
+    <div class="pbtns">${list.length < 4 ? `<button class="btn ghost small" type="button" data-act="add">Add a ${team ? 'team' : 'player'}</button>` : ''}${list.length > 2 ? `<button class="btn ghost small" type="button" data-act="drop">Remove one</button>` : ''}</div>`;
+}
+$('who').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (!b) return; party.who = b.dataset.who; saveParty(); paintWho(); paintTitle(); SFX.next(); });
+$('who').addEventListener('keydown', e => {
+  if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return; e.preventDefault();
+  const order = ['solo', 'pass', 'teams', 'phones'], i = order.indexOf(party.who), d = /Right|Down/.test(e.key) ? 1 : -1;
+  party.who = order[(i + d + 4) % 4]; saveParty(); paintWho(); paintTitle(); $('who').querySelector(`[data-who="${party.who}"]`).focus();
+});
+$('whoPanel').addEventListener('input', e => { const inp = e.target.closest('input[data-i]'); if (!inp) return; party[party.who][+inp.dataset.i] = inp.value.slice(0, 14); saveParty(); });
+$('whoPanel').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const list = party[party.who], team = party.who === 'teams';
+  if (b.dataset.act === 'add' && list.length < 4) list.push(team ? TEAM_NAMES[list.length] : 'Player ' + (list.length + 1));
+  if (b.dataset.act === 'drop' && list.length > 2) list.pop();
+  saveParty(); paintWho(); paintTitle();
+});
+function roster(){
+  if (party.who === 'solo') return [{ name: 'You', col: '#2f7fd0' }];
+  const team = party.who === 'teams', seen = new Set();
+  return party[party.who].map((n, i) => { let nm = cleanName(n, team ? TEAM_NAMES[i] : 'Player ' + (i + 1)); if (seen.has(nm.toLowerCase())) nm = (nm.slice(0, 12) + ' ' + (i + 1)); seen.add(nm.toLowerCase()); return { name: nm, col: PCOL[i] }; });
+}
+
+/* ---------- a round ---------- */
+const MODES = { freeze: { name: 'The Big Freeze', tiers: [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4] } };
+[1, 2, 3, 4].forEach(t => { MODES[t] = { name: TIER[t].name, tiers: Array(10).fill(t) }; });
+/* Teams take turns, so every team gets the same number of questions at every level. */
+function tiersFor(mode, kind, n){
+  if (kind !== 'teams') return MODES[mode].tiers;
+  const per = n <= 2 ? 2 : 1, out = [];
+  if (mode === 'freeze') [1, 2, 3, 4].forEach(t => { for (let k = 0; k < per * n; k++) out.push(t); });
+  else for (let k = 0; k < (n <= 2 ? 5 : 4) * n; k++) out.push(+mode);
+  return out;
+}
+let R = null, locked = true;
+const best = store.get('tb-cold-best', {});
+
+function paintTitle(){
+  const w = party.who, n = w === 'teams' ? party.teams.length : 0;
+  const count = t => w === 'teams' ? tiersFor(t, 'teams', n).length : t === 'freeze' ? 12 : 10;
+  $('levels').innerHTML = [1, 2, 3, 4].map(t => `<button class="mode lv" type="button" data-mode="${t}" style="--c:${TIER[t].col}"><strong><i></i>${TIER[t].name}</strong><span>${[4, 5, 6, 8][t - 1]} answers, ${count(t)} questions</span><small>${w === 'solo' && best[t] != null ? 'Best: ' + best[t] + ' of 100' : TIER[t].zone}</small></button>`).join('');
+  $('bestFreeze').textContent = w === 'solo' ? (best.freeze != null ? 'Best: ' + best.freeze + ' of 120' : 'Start here') : count('freeze') + ' questions';
+  $('bankLine').textContent = BANK.length + ' questions. Answers shuffle every time, and you won’t see a question again until you’ve seen the rest of its level.';
+}
+document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) start(b.dataset.mode); });
+
+function show(id){ ['title', 'lobby', 'play', 'end'].forEach(s => { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
+
+async function start(mode, again, preset){
+  actx(); SFX.next();
+  if (!again && !preset && party.who === 'phones') { ColdNet.lobby(mode); return; }
+  const kind = preset ? preset.kind : again ? R.kind : party.who, players = preset ? preset.players : again ? R.party.map(p => ({ name: p.name, col: p.col, mid: p.mid })) : roster();
+  const used = new Set(), tiers = tiersFor(mode, kind, players.length);
+  R = { mode, M: MODES[mode], kind, list: tiers.map(t => draw(t, used)), i: 0, streak: 0,
+    party: players.map(p => ({ name: p.name, col: p.col, mid: p.mid, score: 0, picks: [], chosen: [], thin: kind === 'teams' })) };
+  R.score = 0; R.picks = R.party[0].picks; R.chosen = R.party[0].chosen;
+  document.body.classList.toggle('multi', kind !== 'solo');
+  $('dots').innerHTML = R.list.map(() => '<i></i>').join('');
+  $('score').textContent = '0'; $('score').parentNode.hidden = kind !== 'solo';
+  setGauge(null); setFrost(0); paintScores();
+  if (mode === 'freeze') {
+    let first = false; try { first = !sessionStorage.getItem('tb-cold-opened'); sessionStorage.setItem('tb-cold-opened', '1'); } catch (e) {}
+    if (first) await cutscene('opening', 'TierBrain presents', 'Coldest Answer', 'The right answer scores nothing. Go cold.');
+  }
+  await levelIntro(R.list[0].t, mode === 'freeze' ? 1 : null);
+  show('play'); startWind(); ask();
+}
+function levelIntro(t, n){ const T = TIER[t]; return cutscene(['', 'easy', 'medium', 'hard', 'legends'][t], (n ? 'Level ' + n + ' · ' : '') + T.name, T.zone, T.line); }
+
+function paintScores(){
+  if (!R || R.kind === 'solo') { $('scores').innerHTML = ''; return; }
+  const turn = R.kind === 'teams' && R.list[R.i] ? R.i % R.party.length : -1;
+  $('scores').innerHTML = R.party.map((p, i) => `<div class="${i === turn ? 'turn' : ''}" style="--pc:${p.col}"><i></i><span>${esc(p.name)}</span><b>${p.score < 0 ? '−' + (-p.score) : p.score}</b></div>`).join('');
+}
+function owner(){ return R.kind === 'teams' ? R.i % R.party.length : 0; }
+function ask(){
+  const Q = R.list[R.i], T = TIER[Q.t];
+  document.documentElement.style.setProperty('--tier', T.col);
+  $('qnum').textContent = `Question ${R.i + 1} of ${R.list.length}`;
+  $('lvl').textContent = T.name; $('lvl').style.setProperty('--c', T.col);
+  $('qcard').style.setProperty('--c', T.col);
+  [...$('dots').children].forEach((d, k) => d.classList.toggle('now', k === R.i));
+  $('q').textContent = Q.q;
+  const tp = R.kind === 'teams' ? R.party[owner()] : null;
+  $('kick').textContent = tp ? tp.name + ': pick the coldest answer' : R.i === 0 ? 'Pick the answer furthest from the truth' : 'Pick the coldest answer';
+  const qc = $('qcard'); qc.classList.remove('in'); void qc.offsetWidth; qc.classList.add('in');
+  $('opts').innerHTML = Q.opts.map((o, k) => `<button class="opt" type="button" data-k="${k}" style="--n:${k}"><span class="key">${k + 1}</span><span class="txt">${esc(o.text)}</span><span class="fill"></span><span class="pins"></span><span class="temp"></span></button>`).join('');
+  $('verdict').hidden = true; $('nextBtn').hidden = true;
+  $('thinRow').hidden = !(tp && tp.thin); $('thinBtn').setAttribute('aria-pressed', 'false');
+  R.pending = []; R.thinNow = false; paintScores();
+  if (R.kind === 'pass') { locked = true; handTo(0); }
+  else if (R.kind === 'phones') { locked = true; $('opts').classList.remove('veiled'); $('hand').hidden = true; }
+  else { locked = false; $('opts').classList.remove('veiled'); $('hand').hidden = true; }
+  $('live').textContent = `Question ${R.i + 1}${tp ? ', for ' + tp.name : ''}. ${Q.q} ${Q.opts.length} answers.`;
+  setPip($('pipPlay'), R.party[0].picks.length ? poseFor(Math.round(avg())) : '');
+  if (R.kind === 'phones') ColdNet.open(Q);
+}
+/* pass and play: each player picks in secret, then the phone goes round */
+function handTo(p){
+  R.handP = p; locked = true; const P = R.party[p];
+  $('opts').classList.add('veiled'); $('hand').hidden = false; $('handCard').style.setProperty('--pc', P.col);
+  $('handName').textContent = P.name;
+  $('handLine').textContent = p === 0 ? 'Everyone else, look away while ' + P.name + ' picks.' : 'Locked in. Now ' + P.name + ' picks, and everyone else looks away.';
+  $('handBtn').textContent = 'I’m ' + P.name + ', show me the answers';
+  $('live').textContent = 'Pass to ' + P.name + '.';
+  setTimeout(() => $('handBtn').focus({ preventScroll: true }), 60);
+}
+$('handBtn').addEventListener('click', () => { SFX.next(); $('hand').hidden = true; $('opts').classList.remove('veiled'); locked = false; const b = $('opts').querySelector('.opt'); if (b) b.focus({ preventScroll: true }); });
+$('thinBtn').addEventListener('click', () => { if (locked) return; R.thinNow = !R.thinNow; $('thinBtn').setAttribute('aria-pressed', String(R.thinNow)); R.thinNow ? SFX.cold(9) : SFX.next(); });
+$('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !locked) choose(+b.dataset.k); });
+
+function choose(k){
+  locked = true;
+  if (R.kind === 'pass') {
+    SFX.pick(); R.pending.push({ p: R.handP, k });
+    if (R.handP + 1 < R.party.length) { const b = $('opts').children[k]; b.classList.add('chosen'); setTimeout(() => handTo(R.handP + 1), 220); }
+    else reveal(R.pending);
+    return;
+  }
+  reveal([{ p: owner(), k }]);
+}
+
+function avg(){ const all = R.party.flatMap(p => p.picks); return all.length ? all.reduce((s, p) => s + p, 0) / all.length : 0; }
+function setGauge(c){
+  const has = c != null, v = has ? c : 0, d = degOf(v), col = has ? colour(v) : '#d63d22';
+  const top = 18 + (100 - d) / 373 * 248, h = Math.max(8, 280 - top);
+  const m = $('merc'); if (m) { m.setAttribute('y', top.toFixed(1)); m.setAttribute('height', h.toFixed(1)); m.setAttribute('fill', col); $('bulb').setAttribute('fill', col); }
+  $('avg').textContent = has ? fmtDeg(d) : 'Ready';
+  $('avgl').textContent = has ? label(v) : 'No answers yet';
+  $('avg').style.setProperty('--c', has ? col : 'var(--mut)');
+  $('hbar').style.setProperty('--p', has ? (1 - v / 10).toFixed(3) : 1);
+}
+function setFrost(r){ $('frost').style.opacity = (clamp(r, 0, 1) * .95).toFixed(2); }
+const initial = n => esc(String(n).trim().charAt(0).toUpperCase() || '?');
+
+/* The reveal runs hot to cold. picks: [{ p: player, k: option }]; points may come ready-made from the server. */
+function reveal(picks, serverPts){
+  locked = true;
+  const Q = R.list[R.i], btns = [...$('opts').children], solo = R.kind === 'solo';
+  const right = Q.opts.find(x => x.c === 0), coldest = Q.opts.find(x => x.c === 10);
+  $('hand').hidden = true; $('opts').classList.remove('veiled'); $('thinRow').hidden = true;
+  if (solo || R.kind === 'teams') { SFX.pick(); btns[picks[0].k].classList.add('chosen'); }
+  btns.forEach(b => { b.disabled = true; b.classList.remove('chosen'); });
+  const mine = new Set(picks.map(x => x.k));
+  const order = Q.opts.map((x, i) => i).sort((a, b) => Q.opts[a].c - Q.opts[b].c);
+  const step = STILL ? 0 : 150;
+  order.forEach((i, n) => setTimeout(() => {
+    const x = Q.opts[i], b = btns[i], col = colour(x.c);
+    b.style.setProperty('--c', col); b.style.setProperty('--w', (.1 + x.c * .09).toFixed(2));
+    b.querySelector('.temp').innerHTML = (x.c === 0 ? FLAME : x.c === 10 ? FLAKE : '') + esc(fmtDeg(degOf(x.c)));
+    b.classList.add('shown'); if (!mine.has(i)) b.classList.add('dim');
+    const who = picks.filter(q => q.k === i).map(q => R.party[q.p].name);
+    b.setAttribute('aria-label', `${x.text}: ${fmtDeg(degOf(x.c))}, ${label(x.c)}${who.length ? '. Picked by ' + (solo ? 'you' : who.join(', ')) : ''}`);
+    if (!STILL) SFX.reveal(x.c);
+  }, 260 + n * step));
+  const after = 260 + order.length * step + (STILL ? 0 : 260);
+  setTimeout(() => {
+    /* the same answer picked by more than one player shares its points, rounded up */
+    const count = {}; picks.forEach(q => { count[q.k] = (count[q.k] || 0) + 1; });
+    const res = picks.map(q => {
+      const c = Q.opts[q.k].c, P = R.party[q.p];
+      let pts = serverPts && serverPts[q.p] != null ? serverPts[q.p] : R.kind === 'pass' || R.kind === 'phones' ? Math.ceil(c / count[q.k]) : c;
+      const thin = R.kind === 'teams' && R.thinNow; if (thin) { pts = c === 0 ? -10 : c * 2; P.thin = false; }
+      P.picks.push(c); P.chosen.push(Q.opts[q.k].text); P.score += pts;
+      return { p: q.p, k: q.k, c, pts, shared: count[q.k] > 1, thin };
+    });
+    R.lastRes = res; R.score = R.party[0].score;
+    picks.forEach(q => { const b = btns[q.k]; b.classList.add('mine'); if (!solo) b.querySelector('.pins').innerHTML += `<b style="--pc:${R.party[q.p].col}" title="${esc(R.party[q.p].name)}">${initial(R.party[q.p].name)}</b>`; });
+    if (!solo) btns.forEach(b => b.classList.add('many'));
+    if (!res.length) { noPicks(Q, right, coldest); return; }
+    const top = res.reduce((a, b) => (b.c > a.c ? b : a), res[0]), c = top.c;
+    if (solo) { R.streak = c === 10 ? R.streak + 1 : 0; const sc = $('score'); countTo(sc, R.score - top.pts, R.score, 600); sc.parentNode.classList.remove('bump'); void sc.offsetWidth; if (c) sc.parentNode.classList.add('bump'); }
+    $('dots').children[R.i].style.background = colour(c);
+    setGauge(avg()); setFrost(avg() / 10 * Math.min(1, (R.i + 1) / R.list.length) * 1.2 + (c === 10 ? .15 : 0));
+    setPip($('pipPlay'), poseFor(c)); paintScores();
+    const b = btns[top.k];
+    if (c === 10) { SFX.coldest(); burst(b, 'ice'); b.classList.add('frozen'); }
+    else if (c === 0) { SFX.scald(); burst(b, 'steam'); b.classList.add('scald'); }
+    else if (c >= 7) SFX.cold(c); else if (c >= 4) SFX.mild(c); else SFX.warm();
+    if (res.some(r => r.c === 0) && c !== 0) { const z = btns[res.find(r => r.c === 0).k]; burst(z, 'steam'); z.classList.add('scald'); }
+    solo || R.kind === 'teams' ? verdict(Q, Q.opts[top.k], right, coldest) : verdictMany(Q, res, right, coldest);
+  }, after);
+}
+function countTo(el, from, to, ms){ if (STILL || from === to) { el.textContent = to; return; } const t0 = performance.now(); (function f(t){ const p = clamp((t - t0) / ms, 0, 1); el.textContent = Math.round(from + (to - from) * p); if (p < 1) requestAnimationFrame(f); })(t0); }
+const headFor = c => c === 10 ? 'The coldest answer!' : c >= 7 ? 'Bitterly wrong. Lovely.' : c >= 5 ? 'Cold, but not the coldest.' : c === 4 ? 'Cool, but not cold.' : c >= 1 ? 'Too warm.' : 'Scalded! That’s the right answer.';
+function runReading(d){ const rd = $('reading'); if (STILL) rd.textContent = fmtDeg(d); else { const t0 = performance.now(); (function f(t){ const p = clamp((t - t0) / 900, 0, 1), e = 1 - Math.pow(1 - p, 3); rd.textContent = fmtDeg(Math.round(100 + (d - 100) * e)); if (p < 1) requestAnimationFrame(f); })(t0); } }
+function nextReady(v, said){
+  const nb = $('nextBtn'); nb.textContent = R.i === R.list.length - 1 ? (R.kind === 'solo' ? 'See how cold you got' : 'See who won') : 'Next question'; nb.hidden = false;
+  $('live').textContent = said;
+  setTimeout(() => { nb.focus({ preventScroll: true }); if (window.innerWidth < 861) { const r = v.getBoundingClientRect(); if (r.bottom > innerHeight) window.scrollBy({ top: r.bottom - innerHeight + 90, behavior: STILL ? 'auto' : 'smooth' }); } }, 120);
+}
+function verdict(Q, o, right, coldest){
+  const c = o.c, col = colour(c), d = degOf(c), res = R.lastRes[0];
+  let head = c === 10 && R.streak > 1 ? 'Coldest answer! ' + R.streak + ' in a row.' : headFor(c);
+  if (R.kind === 'teams') head = R.party[res.p].name + ': ' + head;
+  const v = $('verdict'); v.style.setProperty('--c', col);
+  let also = '';
+  if (c !== 0) also += `<b>Right answer:</b> ${esc(right.text)}. `;
+  if (c !== 10) also += `<b>Coldest:</b> ${esc(coldest.text)}, ${esc(fmtDeg(degOf(10)))}. ${esc(coldest.why)}`;
+  else if (right.why) also += `<b>Right answer:</b> ${esc(right.text)}. ${esc(right.why)}`;
+  else also += `<b>Right answer:</b> ${esc(right.text)}.`;
+  const thin = res.thin ? `<p class="also"><b>Thin ice:</b> ${c === 0 ? 'the ice gave way. Minus 10.' : 'it held. Points doubled.'}</p>` : '';
+  v.innerHTML = `<div class="vtop"><div class="reading" id="reading">100°C</div><div class="vhead"><strong>${esc(head)}</strong><span>${esc(label(c))}</span></div><div class="pts">${res.pts < 0 ? '−' + (-res.pts) : '+' + res.pts}</div></div><p class="why"><b>${esc(o.text)}:</b> ${esc(o.why || (c === 0 ? 'Spot on, which is exactly what you didn’t want.' : ''))}</p>${also ? `<p class="also">${also}</p>` : ''}${thin}`;
+  v.hidden = false; runReading(d);
+  nextReady(v, `${o.text}: ${fmtDeg(d)}, ${label(c)}. ${head} ${res.pts < 0 ? 'Minus ' + (-res.pts) : 'Plus ' + res.pts}. ${c !== 0 ? 'The right answer was ' + right.text + '.' : ''} ${c !== 10 ? 'The coldest was ' + coldest.text + '.' : ''}`);
+}
+function noPicks(Q, right, coldest){
+  const v = $('verdict'); v.style.setProperty('--c', colour(5));
+  v.innerHTML = `<div class="vtop"><div class="vhead"><strong>Nobody picked in time.</strong><span>No points this round</span></div></div><p class="also"><b>Right answer:</b> ${esc(right.text)}. <b>Coldest:</b> ${esc(coldest.text)}. ${esc(coldest.why)}</p>`;
+  v.hidden = false; nextReady(v, 'Nobody picked in time. The right answer was ' + right.text + '. The coldest was ' + coldest.text + '.');
+}
+function verdictMany(Q, res, right, coldest){
+  const sorted = res.slice().sort((a, b) => b.pts - a.pts || b.c - a.c), top = sorted[0], c = top.c, col = colour(c);
+  const winners = res.filter(r => r.c === c).map(r => R.party[r.p].name);
+  const head = c === 10 ? (winners.length > 1 ? winners.join(' and ') + ' found the coldest answer!' : winners[0] + ' found the coldest answer!') : c === 0 ? 'Everyone got scalded!' : 'Coldest pick: ' + winners.join(' and ');
+  const v = $('verdict'); v.style.setProperty('--c', col);
+  const rows = sorted.map(r => `<div style="--pc:${R.party[r.p].col};--tc:${colour(r.c)}"><i>${esc(R.party[r.p].name)}</i><span>${esc(Q.opts[r.k].text)}${r.shared ? '<small>Shared answer: points split</small>' : ''}</span><em>${esc(fmtDeg(degOf(r.c)))}</em><b>+${r.pts}</b></div>`).join('');
+  v.innerHTML = `<div class="vtop"><div class="reading" id="reading">100°C</div><div class="vhead"><strong>${esc(head)}</strong><span>${esc(label(c))}</span></div></div><div class="mres">${rows}</div>
+    <p class="also"><b>Right answer:</b> ${esc(right.text)}. <b>Coldest:</b> ${esc(coldest.text)}. ${esc(coldest.why)}</p>`;
+  v.hidden = false; runReading(degOf(c));
+  nextReady(v, head + ' ' + sorted.map(r => `${R.party[r.p].name} picked ${Q.opts[r.k].text}, ${fmtDeg(degOf(r.c))}, plus ${r.pts}.`).join(' ') + ` The right answer was ${right.text}. The coldest was ${coldest.text}.`);
+}
+function burst(b, kind){
+  if (STILL) return;
+  const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  if (kind === 'ice') {
+    const fl = document.createElement('div'); fl.className = 'flash'; fl.style.background = 'radial-gradient(circle at ' + cx + 'px ' + cy + 'px, rgba(190,230,255,.9), rgba(190,230,255,0) 60%)'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 800);
+    for (let i = 0; i < 22; i++) {
+      const s = document.createElement('div'); s.className = 'shard'; const a = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 160, sz = 8 + Math.random() * 14;
+      s.style.cssText = `width:${sz}px;height:${sz}px;--x0:${cx}px;--y0:${cy}px;--x1:${cx + Math.cos(a) * dist}px;--y1:${cy + Math.sin(a) * dist}px;--r:${(Math.random() * 540 - 270).toFixed(0)}deg;color:${i % 3 ? '#9fdcff' : '#ffffff'}`;
+      s.innerHTML = i % 2 ? FLAKE : '<svg viewBox="0 0 10 10"><path d="M5 0 L7 5 L5 10 L3 5Z" fill="currentColor"/></svg>';
+      document.body.appendChild(s); setTimeout(() => s.remove(), 1100);
+    }
+  } else {
+    for (let i = 0; i < 10; i++) { const p = document.createElement('div'); p.className = 'puff'; const x0 = r.left + Math.random() * r.width; p.style.cssText = `left:-17px;top:-17px;--x0:${x0}px;--y0:${r.top + 10}px;--x1:${x0 + (Math.random() * 40 - 20)}px;--y1:${r.top - 70 - Math.random() * 60}px;animation-delay:${i * 60}ms`; document.body.appendChild(p); setTimeout(() => p.remove(), 1500); }
+  }
+}
+
+$('nextBtn').addEventListener('click', async () => {
+  SFX.next(); const prev = R.list[R.i].t; R.i++;
+  if (R.i >= R.list.length) { finish(); return; }
+  const t = R.list[R.i].t;
+  if (R.mode === 'freeze' && t !== prev) { stopWind(); await levelIntro(t, t); startWind(); }
+  ask(); window.scrollTo({ top: 0, behavior: STILL ? 'auto' : 'smooth' });
+});
+
+async function finish(){
+  stopWind();
+  if (R.kind !== 'solo') { finishMany(); return; }
+  const max = R.list.length * 10, ratio = R.score / max, rt = rate(ratio), col = colour(rt.c);
+  const prevBest = best[R.mode]; const isBest = prevBest == null || R.score > prevBest; if (isBest) { best[R.mode] = R.score; store.set('tb-cold-best', best); }
+  await cutscene(ratio >= .52 ? 'frozen' : 'thaw', 'You finished ' + R.M.name, rt.name, R.score + ' points out of ' + max);
+  show('end'); setFrost(ratio); endParts(true);
+  $('endcard').style.setProperty('--c', col); $('rating').style.setProperty('--c', col);
+  $('endKick').textContent = R.M.name; $('rating').textContent = rt.name; $('rline').textContent = rt.line;
+  countTo($('final'), 0, R.score, 1000); $('finalOf').textContent = 'of ' + max;
+  const tens = R.picks.filter(c => c === 10).length, zeros = R.picks.filter(c => c === 0).length;
+  $('stats').innerHTML = `<span>Coldest picks: ${tens}</span><span>Scalded: ${zeros}</span><span>${isBest ? 'New best!' : 'Best: ' + prevBest}</span>`;
+  $('strip').innerHTML = R.picks.map((c, i) => `<i style="--c:${colour(c)};--n:${i}" title="${esc(fmtDeg(degOf(c)))}">${c}</i>`).join('');
+  $('recap').innerHTML = R.list.map((Q, i) => { const c = R.picks[i], cold = Q.opts.find(o => o.c === 10), right = Q.opts.find(o => o.c === 0); return `<li style="--c:${colour(c)}">${esc(Q.q)} You picked <b>${esc(R.chosen[i])}</b> (${esc(fmtDeg(degOf(c)))}). Right: ${esc(right.text)}. Coldest: ${esc(cold.text)}.</li>`; }).join('');
+  $('endsky').innerHTML = endSky(ratio) + '<div class="pipbox" id="pipEnd">' + pipSVG() + '</div>';
+  setPip($('pipEnd'), ratio >= .52 ? 'cheer frozen' : 'sweat');
+  ratio >= .52 ? SFX.freeze() : SFX.thaw();
+  $('live').textContent = `Finished. ${rt.name}. ${R.score} points out of ${max}.`;
+  $('againBtn').focus({ preventScroll: true });
+}
+function endParts(solo){ $('rank').hidden = solo; ['stats', 'strip', 'copyBtn'].forEach(id => { $(id).hidden = !solo; }); $('final').parentNode.hidden = !solo; $('copied').textContent = ''; }
+function standings(){
+  const order = R.party.map((p, i) => i).sort((a, b) => R.party[b].score - R.party[a].score || R.party[b].picks.filter(c => c === 10).length - R.party[a].picks.filter(c => c === 10).length);
+  const topScore = R.party[order[0]].score, winners = order.filter(i => R.party[i].score === topScore);
+  return { order, winners };
+}
+async function finishMany(){
+  if (R.kind === 'phones') ColdNet.finish();
+  const { order, winners } = standings(), W = R.party[winners[0]], draw = winners.length > 1;
+  const title = draw ? 'A frozen draw' : W.name + (R.kind === 'teams' && !/s$/i.test(W.name) ? ' win' : ' wins');
+  const line = draw ? winners.map(i => R.party[i].name).join(' and ') + ' share the crown on ' + W.score + ' points.' : W.score + ' points. ' + (R.party[order[1]] ? R.party[order[1]].name + ' next on ' + R.party[order[1]].score + '.' : '');
+  await cutscene('frozen', R.M.name, title, line);
+  show('end'); setFrost(.7); endParts(false);
+  $('endcard').style.setProperty('--c', W.col); $('rating').style.setProperty('--c', '#2869b7');
+  $('endKick').textContent = R.M.name + (R.kind === 'teams' ? ' · Teams' : R.kind === 'phones' ? ' · Phones' : ' · Pass and play');
+  $('rating').textContent = title; $('rline').textContent = draw ? 'Too cold to separate.' : 'The coldest heads in the room.';
+  $('rank').innerHTML = order.map((i, n) => { const P = R.party[i], tens = P.picks.filter(c => c === 10).length, zeros = P.picks.filter(c => c === 0).length;
+    return `<div class="${P.score === R.party[order[0]].score ? 'win' : ''}" style="--pc:${P.col}"><u>${n + 1}</u><span>${esc(P.name)}<em>Coldest picks: ${tens} · Scalded: ${zeros}</em></span><b>${P.score}</b></div>`; }).join('');
+  $('recap').innerHTML = R.list.map((Q, i) => { const cold = Q.opts.find(o => o.c === 10), right = Q.opts.find(o => o.c === 0);
+    let who; if (R.kind === 'teams') { const P = R.party[i % R.party.length], k = Math.floor(i / R.party.length); who = `${esc(P.name)} picked <b>${esc(P.chosen[k] || '')}</b>.`; }
+    else who = R.party.map(P => `${esc(P.name)}: <b>${esc(P.chosen[i] || 'no pick')}</b>`).join(', ') + '.';
+    return `<li style="--c:#2869b7">${esc(Q.q)} ${who} Right: ${esc(right.text)}. Coldest: ${esc(cold.text)}.</li>`; }).join('');
+  $('endsky').innerHTML = endSky(1) + '<div class="pipbox" id="pipEnd">' + pipSVG() + '</div>';
+  setPip($('pipEnd'), 'cheer frozen'); SFX.freeze();
+  $('live').textContent = title + '. ' + order.map(i => R.party[i].name + ' ' + R.party[i].score).join(', ') + '.';
+  $('againBtn').focus({ preventScroll: true });
+}
+function endSky(r){
+  const cold = r >= .52; let s = '';
+  for (let i = 0; i < 30; i++) s += `<circle cx="${(i * 37) % 100}%" cy="${(i * 53) % 80}%" r="${i % 4 ? 1 : 2}" fill="#fff" opacity="${cold ? .8 : .3}"/>`;
+  return `<svg viewBox="0 0 800 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}
+    ${cold ? '<path d="M0 60 C200 10 380 100 560 40 S760 30 800 50 L800 80 C700 60 600 90 480 80 S200 50 0 100Z" fill="#5ff2b5" opacity=".35"/>' : '<circle cx="520" cy="46" r="30" fill="#ffd36b"/><circle cx="520" cy="46" r="56" fill="#ffd36b" opacity=".25"/>'}
+    <path d="M0 140 C160 120 300 150 420 134 S660 120 800 136 L800 170 L0 170Z" fill="${cold ? '#eaf5fc' : '#cfe6f2'}"/></svg>`;
+}
+$('againBtn').addEventListener('click', () => { if (R.kind === 'phones') { ColdNet.again(R.mode); return; } start(R.mode, true); });
+$('menuBtn').addEventListener('click', () => { ColdNet.leave(); setFrost(0); document.body.classList.remove('multi'); paintWho(); paintTitle(); show('title'); });
+$('copyBtn').addEventListener('click', () => {
+  const rt = rate(R.score / (R.list.length * 10));
+  const txt = `Coldest Answer: ${rt.name}, ${R.score} of ${R.list.length * 10} on ${R.M.name}. ${R.picks.map(c => c === 10 ? '❄' : c === 0 ? '♨' : c >= 7 ? '▪' : '▫').join('')} https://tierbrain.co/coldest-answer.html`;
+  const ok = () => { $('copied').textContent = 'Copied. Paste it anywhere.'; }, no = () => { $('copied').textContent = txt; };
+  try { navigator.clipboard.writeText(txt).then(ok, no); } catch (e) { no(); }
+});
+
+document.addEventListener('keydown', e => {
+  if ($('play').hidden || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.cut')) return;
+  if (e.target && e.target.tagName === 'INPUT') return;
+  const n = parseInt(e.key, 10);
+  if (!locked && n >= 1 && n <= R.list[R.i].opts.length) { e.preventDefault(); choose(n - 1); }
+  else if (locked && e.key === 'Enter' && !$('nextBtn').hidden && document.activeElement !== $('nextBtn')) { e.preventDefault(); $('nextBtn').click(); }
+});
+
+/* ---------- phones as controllers ----------
+   The TV opens a room; phones join and pick in secret on their own screens. The server keeps every pick and every
+   temperature hidden until the round closes, then works out the scores (a shared answer splits its points).
+   The TV follows it and reveals. Until the room type is switched on, the lobby says so and one-screen play carries on. */
+window.ColdNet = (function(){
+  const SB_URL = 'https://cgrbwtcydgfkbqhseeap.supabase.co', SB_KEY = 'sb_publishable_YHNDjX8gcSYJYJVWo_TmMw_8z6BBVAU';
+  const WINDOW = { 1: 30000, 2: 35000, 3: 45000, 4: 60000 };
+  const N = { access: null, code: '', mode: null, members: [], lobbyTimer: 0, gameTimer: 0, gen: 0, busy: false, ticking: false, rid: null, opening: false, seen: 0, deadline: 0 };
+  function loadScript(src){ return new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error('load')); document.head.appendChild(el); }); }
+  async function access(){
+    if (N.access) return N.access;
+    if (!window.ColdAccess) { if (!window.supabase) await loadScript('vendor/supabase.js'); await loadScript('js/cold-access.js'); }
+    N.access = ColdAccess.create(SB_URL, SB_KEY);
+    N.access.onIssue(d => { if (d.recovered) issue(''); else issue(N.access.message(d.error), d.canRetry); });
+    return N.access;
+  }
+  const msg = e => N.access ? N.access.message(e) : 'Phone play could not load. Check your connection and try again.';
+  function issue(text, retry){ $('netIssue').hidden = !text; $('netIssueText').textContent = text || ''; $('netRetry').hidden = !retry; }
+  $('netRetry').addEventListener('click', () => { if (N.access) N.access.retry(); });
+  function paintJoin(){
+    const link = (/^https?:/.test(location.protocol) ? location.origin : 'https://tierbrain.co') + '/coldest-play.html?c=' + N.code;
+    $('roomCode').textContent = N.code; $('joinUrl').textContent = link.replace(/^https?:\/\//, ''); $('joinUrl').href = link;
+    $('qr').hidden = false; $('qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=' + encodeURIComponent(link);
+  }
+  const players = () => N.members.filter(m => m.seen).slice(0, 10);
+  function paintLobby(){
+    const ps = players(), ids = ps.map(m => m.id);
+    $('netList').innerHTML = N.members.length ? N.members.map(m => { const i = ids.indexOf(m.id); return `<span class="${m.seen ? '' : 'away'}" style="--pc:${i < 0 ? '#8aa0b4' : PCOL[i]}"><i></i>${esc(m.name)}${i < 0 ? (m.seen ? ' (watching)' : ' (away)') : ''}</span>`; }).join('') : '<em>Nobody yet</em>';
+    const n = ps.length;
+    $('lobbyMsg').textContent = n < 2 ? (n ? '1 player so far. ' : '') + 'Waiting for at least 2 players…' : n + ' players are in. Begin when everyone has joined.';
+    $('beginBtn').disabled = n < 2;
+  }
+  async function lobby(mode){
+    N.mode = mode || N.mode || 'freeze'; stopGame();
+    $('lobbyMode').textContent = MODES[N.mode].name; show('lobby'); $('beginBtn').disabled = true; $('lobbyErr').textContent = '';
+    if (N.lobbyTimer) return;
+    const g = ++N.gen; $('lobbyMsg').textContent = 'Opening a room…';
+    try {
+      const a = await access(); if (g !== N.gen) return;
+      let room = null; const saved = N.code || a.savedHostCode();
+      if (saved) { try { room = await a.hostState(saved); if (room.phase !== 'lobby') room = await a.setPhase('lobby'); }
+        catch (e) { if (e.code === '42501' || e.status === 403 || a.unavailable(e)) { a.forgetHost(); room = null; if (a.unavailable(e)) throw e; } else throw e; } }
+      if (!room) room = await a.createRoom();
+      if (g !== N.gen) return;
+      N.code = room.code; paintJoin(); issue('');
+      tick(); N.lobbyTimer = setInterval(tick, 1500);
+    } catch (e) { if (g === N.gen) { $('lobbyMsg').textContent = msg(e); $('roomCode').textContent = '·····'; $('qr').hidden = true; } }
+  }
+  async function tick(){
+    if (!N.code || N.busy || N.ticking || $('lobby').hidden) return; const g = N.gen; N.ticking = true;
+    try { const st = await N.access.hostState(N.code); if (g !== N.gen) return; issue(''); N.members = st.members || []; paintLobby(); }
+    catch (e) { if (g === N.gen) $('lobbyMsg').textContent = msg(e); }
+    finally { N.ticking = false; }
+  }
+  function stopLobby(){ clearInterval(N.lobbyTimer); N.lobbyTimer = 0; N.gen++; }
+  function stopGame(){ clearInterval(N.gameTimer); N.gameTimer = 0; N.rid = null; $('netBar').hidden = true; }
+  $('beginBtn').addEventListener('click', async () => {
+    if (!N.code) return; N.busy = true; $('beginBtn').disabled = true; $('lobbyErr').textContent = '';
+    try {
+      const st = await N.access.hostState(N.code); N.members = st.members || []; paintLobby();
+      const ps = players(); if (ps.length < 2) { $('lobbyErr').textContent = 'Waiting for at least 2 players to join.'; return; }
+      const room = await N.access.beginGame({ roster: ps.map(m => m.id) });
+      stopLobby();
+      const roster = room.game.roster.map((m, i) => ({ name: m.name, col: PCOL[i], mid: m.id }));
+      N.gameTimer = setInterval(gameTick, 600);
+      start(N.mode, false, { kind: 'phones', players: roster });
+    } catch (e) { $('lobbyErr').textContent = msg(e); if (e.code === 'PT412') tick(); }
+    finally { N.busy = false; if (!$('lobby').hidden) paintLobby(); }
+  });
+  $('lobbyBack').addEventListener('click', () => { stopLobby(); paintWho(); paintTitle(); show('title'); });
+  /* open a round on the phones; if that fails, the TV says so and the host can try again */
+  function open(Q){
+    N.rid = null; N.opening = true; N.seen = 0; N.deadline = 0; const mine = R;
+    $('netBar').hidden = false; $('netReveal').disabled = true; $('netCount').textContent = 'Sending the question to the phones…'; paintChips([]);
+    const round = { q: Q.q, opts: Q.opts.map(o => o.text), chills: Q.opts.map(o => o.c), window_ms: WINDOW[Q.t] };
+    N.access.openRound(round).then(st => { if (R !== mine) return; N.opening = false; N.rid = st.round.id; N.deadline = st.round.deadline - st.server_now + Date.now(); $('netReveal').disabled = false; apply(st.round); },
+      e => { if (R !== mine) return; N.opening = false; $('netCount').textContent = msg(e); $('netReveal').disabled = false; $('netReveal').textContent = 'Try again'; N.failed = Q; });
+  }
+  function paintChips(picked){
+    $('netChips').innerHTML = R.party.map(p => `<b class="${picked.includes(p.mid) ? 'in' : ''}" style="--pc:${p.col}" title="${esc(p.name)}">${initial(p.name)}</b>`).join('');
+    const n = R.party.filter(p => picked.includes(p.mid)).length;
+    $('netCount').textContent = n + ' of ' + R.party.length + ' locked in';
+  }
+  function apply(r){
+    if (!R || r.id !== N.rid) return;
+    const picked = r.picked || [];
+    if (picked.length > N.seen) { N.seen = picked.length; SFX.pick(); }
+    paintChips(picked);
+    if (!r.closed) return;
+    N.rid = null; $('netBar').hidden = true;
+    const at = id => R.party.findIndex(p => p.mid === id), pts = {};
+    const picks = (r.picks || []).map(x => { const p = at(x.member); pts[p] = x.points; return { p, k: x.choice }; }).filter(x => x.p >= 0);
+    if (!picks.length) { nobody(); return; }
+    reveal(picks, pts);
+  }
+  function nobody(){ const Q = R.list[R.i]; reveal([], {}); }
+  async function gameTick(){
+    if (!N.code || N.ticking || !R || !N.rid) { paintTime(); return; } N.ticking = true;
+    try { const st = await N.access.hostState(N.code); issue(''); if (st.round) apply(st.round); }
+    catch (e) { issue(msg(e)); }
+    finally { N.ticking = false; paintTime(); }
+  }
+  function paintTime(){ if (!N.rid || !N.deadline) { $('netTime').textContent = ''; return; } const s = Math.max(0, Math.ceil((N.deadline - Date.now()) / 1000)); $('netTime').textContent = s + 's'; $('netTime').classList.toggle('low', s <= 5); }
+  $('netReveal').addEventListener('click', () => {
+    if (N.failed) { const Q = N.failed; N.failed = null; $('netReveal').textContent = 'Reveal now'; open(Q); return; }
+    if (!N.rid) return; $('netReveal').disabled = true; const id = N.rid;
+    N.access.endRound(id).then(st => { if (st.round) apply(st.round); }, e => { issue(msg(e)); $('netReveal').disabled = false; });
+  });
+  function finish(){ stopGame(); if (N.access && N.code) N.access.setPhase('final').catch(e => issue(msg(e))); }
+  function again(mode){ lobby(mode); }
+  function leave(){ stopGame(); stopLobby(); }
+  return { lobby, open, finish, again, leave };
+})();
+
+/* ---------- snow ---------- */
+(function(){
+  const cv = $('snow'), X = cv.getContext('2d'); if (!X || STILL) return;
+  let W = 0, H = 0, flakes = [], dark = matchMedia('(prefers-color-scheme: dark)');
+  function size(){ const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; X.setTransform(d, 0, 0, d, 0, 0); const n = Math.round(Math.min(90, W * H / 14000)); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, s: .25 + Math.random() * .7, p: Math.random() * 6 })); }
+  size(); addEventListener('resize', size);
+  (function f(t){ requestAnimationFrame(f); if (document.hidden) return; X.clearRect(0, 0, W, H); X.fillStyle = dark.matches ? 'rgba(220,238,255,.55)' : 'rgba(120,170,210,.38)';
+    for (const k of flakes) { k.y += k.s; k.x += Math.sin(t / 1400 + k.p) * .3; if (k.y > H + 4) { k.y = -4; k.x = Math.random() * W; } X.beginPath(); X.arc(k.x, k.y, k.r, 0, 6.283); X.fill(); } })(0);
+})();
+
+/* ---------- start ---------- */
+$('heroArt').innerHTML = heroSVG();
+$('pipPlay').innerHTML = pipSVG();
+$('therm').innerHTML = thermSVG();
+$('frost').innerHTML = [1, 2, 3, 4].map(i => `<svg class="f${i}" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".85"><path d="M10 10 L120 120 M40 10 L60 40 M10 40 L40 60 M70 70 L110 60 M70 70 L60 110 M30 30 L55 22 M30 30 L22 55 M95 95 L140 100 M95 95 L100 140"/><path d="M150 20 l10 10 l-10 10 l-10-10z M20 150 l10 10 l-10 10 l-10-10z" stroke-width="1.6"/></g></svg>`).join('');
+paintWho(); paintTitle();
+window.ColdGame = { build, draw, BANK, rate, degOf, state: () => R };
+})();
+</script>
+<script src="tb-shell.js" data-tone="light" defer></script>
+</body>
+</html>
