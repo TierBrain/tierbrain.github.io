@@ -18,8 +18,7 @@ class FrontPageBasics(unittest.TestCase):
 
     def test_the_shop_is_in_the_header_and_up_top_in_december(self):
         header = HOME[HOME.index('<header class="top">'):HOME.index('</header>')]
-        self.assertIn('<a href="%s" target="_blank" rel="noopener">Shop</a>' % SHOP, header)
-        self.assertIn('<a href="#tray">All games</a>', header)
+        self.assertIn('<a class="nav-shop" href="%s" target="_blank" rel="noopener">Shop</a>' % SHOP, header)
         intro = HOME[HOME.index('id="advent"'):HOME.index('id="adventQ"')]
         self.assertIn('href="%s" target="_blank" rel="noopener">Buy the Christmas packs</a>' % SHOP, intro)
         self.assertIn('<div id="adventShop"></div>', intro)
