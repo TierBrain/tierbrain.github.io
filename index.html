@@ -85,11 +85,33 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
   .theme-toggle svg{width:20px;height:20px;}
   :root[data-theme="light"] .ico-sun{display:none;} :root:not([data-theme="light"]) .ico-moon{display:none;}
   .brand{display:inline-flex;align-items:center;gap:10px;}
-  .topnav{display:flex;align-items:center;gap:4px;margin-left:auto;font-weight:800;font-size:15px;}
-  .topnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;color:var(--ink);white-space:nowrap;}
-  @media(max-width:520px){ .topnav{gap:0;font-size:14px;} .topnav a{padding:0 8px;} }
-  @media(max-width:370px){ .topnav a[href="#tray"]{display:none;} }
-  .topnav a:hover{background:rgba(var(--w),.06);color:var(--gold);}
+  /* the menu: links across the header on wide screens, a Menu button on phones */
+  .topnav{display:flex;align-items:center;gap:2px;margin-left:24px;font-weight:800;font-size:15px;}
+  .nav-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 13px;border-radius:999px;color:var(--ink);white-space:nowrap;background:none;border:0;font:inherit;cursor:pointer;}
+  .nav-link:hover,.nav-link[aria-expanded="true"]{background:rgba(var(--w),.07);color:var(--gold);}
+  .nav-link .chev{width:14px;height:14px;transition:transform .16s;} .nav-link[aria-expanded="true"] .chev{transform:rotate(180deg);}
+  .nav-games{position:relative;}
+  .games-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:30;width:330px;padding:8px;border-radius:18px;background:var(--card1);border:1px solid var(--line);box-shadow:0 24px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px;}
+  .games-menu[hidden]{display:none;}
+  .games-menu a{display:flex;flex-direction:column;gap:2px;padding:11px 13px;border-radius:12px;color:var(--ink);}
+  .games-menu a:hover,.games-menu a:focus-visible{background:rgba(var(--w),.07);}
+  .games-menu b{font-weight:900;font-size:15.5px;} .games-menu span{color:var(--mut);font-weight:700;font-size:13px;}
+  .games-menu .gm-search{margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;}
+  .nav-shop{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-left:auto;border-radius:999px;background:var(--gold);color:var(--on-gold);font-weight:900;font-size:15px;white-space:nowrap;}
+  .nav-shop:hover{filter:brightness(1.06);}
+  .nav-menu{display:none;align-items:center;gap:6px;min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:900;font-size:15px;cursor:pointer;}
+  .nav-menu svg{width:20px;height:20px;} .nav-menu .ico-close{display:none;}
+  .nav-menu[aria-expanded="true"]{background:rgba(var(--w),.08);} .nav-menu[aria-expanded="true"] .ico-open{display:none;} .nav-menu[aria-expanded="true"] .ico-close{display:block;}
+  .phone-menu{display:flex;flex-direction:column;gap:6px;margin-top:14px;}
+  .phone-menu[hidden]{display:none;}
+  .phone-menu a{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 15px;border-radius:12px;background:rgba(var(--w),.05);color:var(--ink);font-weight:900;font-size:17px;}
+  .phone-menu a span{color:var(--mut);font-size:14px;}
+  .phone-menu .pm-search{background:none;border:1.5px solid var(--line);color:var(--mut);font-weight:700;}
+  .pm-head{margin-top:10px;padding:0 4px;color:var(--gold);font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;}
+  @media(max-width:900px){ .topnav{display:none;} .nav-menu{display:inline-flex;} .top{gap:8px;} }
+  @media(min-width:901px){ .phone-menu{display:none !important;} }
+  @media(max-width:400px){ .nav-menu span{display:none;} .nav-menu{padding:0 11px;} .nav-shop{padding:0 14px;} }
+  @media(max-width:360px){ .top{gap:6px;} .top .brand{gap:7px;} .top .brand svg{width:32px;height:32px;} .top .brand .word{font-size:19px;} .nav-shop{padding:0 12px;font-size:14px;} }
   .hero-kick{font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
   .brand svg{width:38px;height:38px;flex:none;}
   .word{font-family:var(--display);font-weight:500;font-size:26px;letter-spacing:-.01em;}
@@ -229,6 +251,7 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
   .tc .meta{color:var(--acc);font-weight:800;font-size:12px;margin-top:12px;}
   .newb{display:inline-block;background:var(--gold);color:var(--on-gold);border-radius:999px;padding:1px 8px;margin-right:6px;font-size:11px;font-weight:900;font-style:normal;}
   .tb-collapsed > .tb-more{display:none !important;}
+  @media(max-width:560px) and (min-width:360px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .tc{padding:13px 12px 12px;} .tc h3{font-size:15.5px;} .tc p{font-size:12.5px;-webkit-line-clamp:3;line-clamp:3;} .tc .meta{margin-top:9px;} }
   .tb-showall{display:block;margin:18px auto 0;font:inherit;font-weight:800;font-size:14.5px;color:var(--gold);background:rgba(var(--g),.06);border:1px solid rgba(var(--g),.45);border-radius:999px;min-height:46px;padding:0 24px;cursor:pointer;transition:background .16s;}
   .tb-showall:hover{background:rgba(var(--g),.14);}
   .tb-play-note{color:var(--mut);font-weight:700;font-size:14.5px;margin:-6px 0 18px;}
@@ -238,6 +261,9 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
   .qgname{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:700;font-size:17px;color:var(--ink);margin-bottom:11px;}
   .qgname::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--qc,var(--gold));}
   .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:11px;}
+  /* wide screens: the quiz subjects sit side by side as columns */
+  @media(min-width:900px){ #sec-quiz{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:16px;align-items:start;} #sec-quiz > :not(.qgroup){grid-column:1/-1;} #sec-quiz .qgrid{grid-template-columns:minmax(0,1fr);} }
+  @media(max-width:560px) and (min-width:360px){ #sec-quiz .qgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;} .qc{padding:12px 12px;} .qc h4{font-size:15px;} .qc span .pips{display:none;} }
   .qc{background:rgba(var(--w),.04);border-left:4px solid var(--qc,var(--gold));border-radius:6px 14px 14px 6px;padding:14px 15px;transition:background .16s ease,transform .16s ease;}
   .qc:hover{background:rgba(var(--w),.08);transform:translateX(3px);}
   .qc h4{font-family:var(--display);font-weight:700;font-size:16px;line-height:1.25;}
@@ -336,6 +362,15 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
   @media (prefers-reduced-motion: reduce){ .adv-door.open{transition:none;} .adv-door.open:hover{transform:none;} }
 
   /* tonight presets */
+  /* Start here: favourites or a mood, as tabs (the moods used to be "Playing tonight?") */
+  .sh-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+  .sh-tab{min-height:44px;padding:0 17px;border-radius:999px;border:1px solid var(--line);background:rgba(var(--w),.04);color:var(--ink);font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;}
+  .sh-tab:hover{border-color:rgba(var(--w),.3);}
+  .sh-tab[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:var(--on-gold);}
+  .sh-tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+  .sh-panel[hidden]{display:none;}
+  .sh-panel .tn{max-width:760px;}
+  @media(max-width:520px){ .sh-tabs{flex-wrap:nowrap;overflow-x:auto;margin-right:-20px;padding-right:20px;scrollbar-width:none;} .sh-tab{flex:none;} }
   .tonight{--acc:var(--gold);}
   .tonight .secrow{margin-top:56px;}
   .tn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
@@ -384,12 +419,23 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
 <div class="wrap">
 <header class="top">
     <a class="brand" href="./" aria-label="TierBrain home"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tbMark"/></svg><span class="word">Tier<b>Brain</b></span></a>
-    <nav class="topnav" aria-label="Main"><a href="#tray">All games</a><a href="https://www.etsy.com/uk/shop/TierBrain" target="_blank" rel="noopener">Shop</a></nav>
+    <nav class="topnav" aria-label="Main">
+      <div class="nav-games"><button class="nav-link" id="gamesBtn" type="button" aria-expanded="false" aria-controls="gamesMenu">Games<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="games-menu" id="gamesMenu" hidden><a href="#sec-multi"><b>Play together</b><span>16 games for a room full of people</span></a><a href="#sec-adv"><b>Adventures &amp; puzzles</b><span>15 worlds, cases and escapes</span></a><a href="#sec-quick"><b>Quick games</b><span>17 games for five spare minutes</span></a><a href="#sec-quiz"><b>Quizzes</b><span>25 topic quizzes, four tiers each</span></a><a href="bible-games.html"><b>Bible games</b><span>For church and youth groups</span></a><a class="gm-search" href="#tray" data-search><b>Search all 73 games</b></a></div></div>
+      <a class="nav-link" href="packs.html">Game Night Plans</a><a class="nav-link" href="quiz-maker.html">Quiz Maker</a><a class="nav-link" href="wall.html">Wall of Fame</a>
+    </nav>
+    <a class="nav-shop" href="https://www.etsy.com/uk/shop/TierBrain" target="_blank" rel="noopener">Shop</a>
+    <button class="nav-menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="phoneMenu" aria-label="Menu"><svg class="ico-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Menu</span></button>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode">
       <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
     </button>
   </header>
+  <nav class="phone-menu" id="phoneMenu" aria-label="Menu" hidden>
+    <a class="pm-search" href="#tray" data-search>Search all 73 games</a>
+    <p class="pm-head">Games</p><a href="#sec-multi">Play together<span>16</span></a><a href="#sec-adv">Adventures &amp; puzzles<span>15</span></a><a href="#sec-quick">Quick games<span>17</span></a><a href="#sec-quiz">Quizzes<span>25</span></a><a href="bible-games.html">Bible games<span></span></a>
+    <p class="pm-head">More</p><a href="packs.html">Game Night Plans</a><a href="quiz-maker.html">Quiz Maker</a><a href="#qotd">Today&rsquo;s question</a><a href="wall.html">Wall of Fame</a>
+  </nav>
   <main id="main" tabindex="-1">
 
   <section class="advent" id="advent" aria-labelledby="adventTitle">
@@ -438,36 +484,6 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
     </svg>
   </section>
 
-  <section class="tonight" id="tonight" aria-labelledby="tonightTitle">
-    <div class="secrow"><h2 class="sectitle" id="tonightTitle">Playing tonight?</h2><div class="secnote">Pick a mood, then a game, or <a href="#tray">browse everything</a></div></div>
-    <div class="tn-grid" data-scroll-label="Tonight presets">
-      <article class="tn" style="--acc:var(--sage)">
-        <h3>Family night</h3>
-        <p class="tn-meta">Shared boards</p>
-        <p class="tn-desc">Shared boards and races everyone can join from a phone.</p>
-        <div class="tn-chips"><a class="tn-chip" href="creak-multi.html">Creak &amp; Coil: Shared Climb</a><a class="tn-chip" href="standing-room-multi.html">Standing Room: Together</a><a class="tn-chip" href="spines.html">Spines</a><a class="tn-chip" href="finish-line.html">Finish Line</a></div>
-      </article>
-      <article class="tn" style="--acc:var(--pale)">
-        <h3>Church or small group</h3>
-        <p class="tn-meta">Bible · big screen</p>
-        <p class="tn-desc">Bible games for a group. Put it on the big screen and join on phones.</p>
-        <div class="tn-chips"><a class="tn-chip" href="show.html">Chapter &amp; Verse</a><a class="tn-chip" href="twelve-lamps.html">Twelve Lamps</a><a class="tn-chip" href="full-circuit-bible-host.html">Full Circuit: Bible Team</a><a class="tn-chip" href="throne-bible.html">Hold The Throne: Bible</a><a class="tn-chip" href="first-finger-bible.html">First Finger: Bible</a></div>
-      </article>
-      <article class="tn" style="--acc:var(--ember)">
-        <h3>Quiz night</h3>
-        <p class="tn-meta">Teams and buzzers</p>
-        <p class="tn-desc">A big screen, teams and buzzers. Best with three or more players.</p>
-        <div class="tn-chips"><a class="tn-chip" href="show-gen.html">The Big Quiz</a><a class="tn-chip" href="throne.html">Hold The Throne</a><a class="tn-chip" href="first-finger.html">First Finger</a><a class="tn-chip" href="tug-of-war.html">Tug of War</a><a class="tn-chip" href="quiz-maker.html">Quiz Maker</a></div>
-      </article>
-      <article class="tn" style="--acc:var(--amber)">
-        <h3>Just me, five minutes</h3>
-        <p class="tn-meta">Solo · quick rounds</p>
-        <p class="tn-desc">One phone and a few spare minutes. Quick rounds, four difficulty tiers.</p>
-        <div class="tn-chips"><a class="tn-chip" href="daily.html">Daily Ascent</a><a class="tn-chip" href="five-clues.html">Five Clues</a><a class="tn-chip" href="snap-sort.html">Snap Sort</a><a class="tn-chip" href="higher-lower.html">Higher or Lower</a><a class="tn-chip" href="wheel.html">Smudged</a></div>
-      </article>
-    </div>
-  </section>
-
   <section class="how" id="how" aria-labelledby="howTitle">
     <h2 class="sr" id="howTitle">How it works</h2>
     <div class="how-strip">
@@ -490,7 +506,41 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
   <div class="qotd-ph" aria-hidden="true">Loading today’s question…</div>
 
   <section class="sec" id="start" data-sec="feat" aria-label="Start here">
-    <div class="secrow"><h2 class="sectitle">Start here</h2><div class="secnote">our flagship games <button class="spot-pause" id="spotPause" type="button" hidden>Pause</button></div></div>
+    <div class="secrow"><h2 class="sectitle">Start here</h2><div class="secnote">our favourites, or pick a mood <button class="spot-pause" id="spotPause" type="button" hidden>Pause</button></div></div>
+    <div class="sh-tabs" role="tablist" aria-label="Start here"><button class="sh-tab" id="tab-fav" type="button" role="tab" aria-selected="true" aria-controls="panel-fav">Favourites</button><button class="sh-tab" id="tab-mood-family" type="button" role="tab" aria-selected="false" aria-controls="mood-family" tabindex="-1">Family night</button><button class="sh-tab" id="tab-mood-church" type="button" role="tab" aria-selected="false" aria-controls="mood-church" tabindex="-1">Church</button><button class="sh-tab" id="tab-mood-quiz" type="button" role="tab" aria-selected="false" aria-controls="mood-quiz" tabindex="-1">Quiz night</button><button class="sh-tab" id="tab-mood-solo" type="button" role="tab" aria-selected="false" aria-controls="mood-solo" tabindex="-1">Just me</button></div>
+    <div class="sh-panel" id="mood-family" role="tabpanel" aria-labelledby="tab-mood-family" hidden>
+      <article class="tn" style="--acc:var(--sage)">
+        <h3>Family night</h3>
+        <p class="tn-meta">Shared boards</p>
+        <p class="tn-desc">Shared boards and races everyone can join from a phone.</p>
+        <div class="tn-chips"><a class="tn-chip" href="creak-multi.html">Creak &amp; Coil: Shared Climb</a><a class="tn-chip" href="standing-room-multi.html">Standing Room: Together</a><a class="tn-chip" href="spines.html">Spines</a><a class="tn-chip" href="finish-line.html">Finish Line</a></div>
+      </article>
+    </div>
+    <div class="sh-panel" id="mood-church" role="tabpanel" aria-labelledby="tab-mood-church" hidden>
+      <article class="tn" style="--acc:var(--pale)">
+        <h3>Church or small group</h3>
+        <p class="tn-meta">Bible · big screen</p>
+        <p class="tn-desc">Bible games for a group. Put it on the big screen and join on phones.</p>
+        <div class="tn-chips"><a class="tn-chip" href="show.html">Chapter &amp; Verse</a><a class="tn-chip" href="twelve-lamps.html">Twelve Lamps</a><a class="tn-chip" href="full-circuit-bible-host.html">Full Circuit: Bible Team</a><a class="tn-chip" href="throne-bible.html">Hold The Throne: Bible</a><a class="tn-chip" href="first-finger-bible.html">First Finger: Bible</a></div>
+      </article>
+    </div>
+    <div class="sh-panel" id="mood-quiz" role="tabpanel" aria-labelledby="tab-mood-quiz" hidden>
+      <article class="tn" style="--acc:var(--ember)">
+        <h3>Quiz night</h3>
+        <p class="tn-meta">Teams and buzzers</p>
+        <p class="tn-desc">A big screen, teams and buzzers. Best with three or more players.</p>
+        <div class="tn-chips"><a class="tn-chip" href="show-gen.html">The Big Quiz</a><a class="tn-chip" href="throne.html">Hold The Throne</a><a class="tn-chip" href="first-finger.html">First Finger</a><a class="tn-chip" href="tug-of-war.html">Tug of War</a><a class="tn-chip" href="quiz-maker.html">Quiz Maker</a></div>
+      </article>
+    </div>
+    <div class="sh-panel" id="mood-solo" role="tabpanel" aria-labelledby="tab-mood-solo" hidden>
+      <article class="tn" style="--acc:var(--amber)">
+        <h3>Just me, five minutes</h3>
+        <p class="tn-meta">Solo · quick rounds</p>
+        <p class="tn-desc">One phone and a few spare minutes. Quick rounds, four difficulty tiers.</p>
+        <div class="tn-chips"><a class="tn-chip" href="daily.html">Daily Ascent</a><a class="tn-chip" href="five-clues.html">Five Clues</a><a class="tn-chip" href="snap-sort.html">Snap Sort</a><a class="tn-chip" href="higher-lower.html">Higher or Lower</a><a class="tn-chip" href="wheel.html">Smudged</a></div>
+      </article>
+    </div>
+    <div class="sh-panel" id="panel-fav" role="tabpanel" aria-labelledby="tab-fav">
     <div class="spot" id="spot" role="region" aria-roledescription="carousel" aria-label="Flagship games">
       <div class="spot-track" id="spotTrack">
       <div class="sp f-lantern" id="sp-1" role="group" aria-roledescription="slide" aria-label="1 of 8"><a class="sp-link" href="ten-lanterns.html">
@@ -551,6 +601,7 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
         <button class="st" type="button" aria-controls="sp-8" aria-label="Show Creak &amp; Coil"><img src="data:image/webp;base64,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" alt="" width="208" height="117" decoding="async" loading="lazy"><span>Creak &amp; Coil</span></button>
       </div>
     </div>
+  </div>
   </section>
 
   <div class="tray" id="tray">
@@ -568,7 +619,7 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
     <p class="tier-key"><span class="pips" aria-hidden="true"><b></b><b></b><b></b><b></b></span><span>Games with these dots climb four tiers: Easy, Medium, Hard and Legends.</span></p>
   </div>
 
-  <section class="sec" data-sec="multi" aria-label="Play together">
+  <section class="sec" id="sec-multi" data-sec="multi" aria-label="Play together">
 
     <div class="secrow"><h2 class="sectitle">Play together</h2><div class="secnote"><a href="packs.html">see the game night plans</a></div></div>
     <p class="tb-play-note">Got people coming round? Put it on the big screen, everyone joins on their phone.</p>
@@ -608,7 +659,7 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
     </div>
   </section>
 
-  <section class="sec" data-sec="adv" aria-label="Adventures and puzzles">
+  <section class="sec" id="sec-adv" data-sec="adv" aria-label="Adventures and puzzles">
     <div class="secrow"><h2 class="sectitle">Adventures &amp; puzzles</h2><div class="secnote">take your time</div></div>
     <div class="grid">
       <a class="tc" href="spines.html" data-cat="game puzzle multiplayer" data-title="Spines" data-blurb="A teetering pile of books, each spine a subject. Pull a book, answer its question and set it on top, but every pull costs the pile its balance. Play alone, or with friends on a big screen: whoever topples it is out.">
@@ -644,7 +695,7 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
     </div>
   </section>
 
-  <section class="sec" data-sec="quick" aria-label="Quick games">
+  <section class="sec" id="sec-quick" data-sec="quick" aria-label="Quick games">
     <div class="secrow"><h2 class="sectitle">Quick games</h2><div class="secnote">a few minutes each</div></div>
     <div class="grid">
       <a class="tc" href="daily.html" data-cat="game puzzle" data-title="Daily Ascent" data-blurb="A new six-question ladder every day, the same for everyone, climbing from Easy to Legends. Back your confidence with Hunch, Fair or Certain, build a streak and a calibration rating, then share your result.">
@@ -684,7 +735,7 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
     </div>
   </section>
 
-  <section class="sec" data-sec="quiz" aria-label="Quizzes">
+  <section class="sec" id="sec-quiz" data-sec="quiz" aria-label="Quizzes">
     <div class="secrow"><h2 class="sectitle">Quizzes</h2><div class="secnote">pick a subject, climb the tiers</div></div>
       <div class="qgroup" style="--qc:var(--sage)"><h3 class="qgname">Sport</h3>
         <div class="qgrid">
@@ -937,6 +988,19 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
     b.addEventListener('click', function(){ g.classList.remove('tb-collapsed'); b.remove(); g._btn = null; });
     g.after(b); g._btn = b;
   });
+  /* quizzes: the first two in each subject, then one "Show all" for the section */
+  var qsec = document.querySelector('.sec[data-sec="quiz"]');
+  if(qsec){
+    var qgrids = [].slice.call(qsec.querySelectorAll('.qgrid')), total = 0, extra = 0;
+    qgrids.forEach(function(q){ var it = [].slice.call(q.children); total += it.length; it.slice(2).forEach(function(x){ x.classList.add('tb-more'); extra++; }); });
+    if(extra){
+      qgrids.forEach(function(q){ q.classList.add('tb-collapsed'); });
+      var qb = document.createElement('button'); qb.type = 'button'; qb.className = 'tb-showall'; qb.textContent = 'Show all ' + total + ' quizzes';
+      var holder = { classList: { remove: function(){ qgrids.forEach(function(q){ q.classList.remove('tb-collapsed'); }); } }, _btn: qb };
+      qb.addEventListener('click', function(){ holder.classList.remove('tb-collapsed'); qb.remove(); holder._btn = null; });
+      qgrids[qgrids.length - 1].parentNode.after(qb); grids.push(holder);
+    }
+  }
   var openAll = function(){ grids.forEach(function(g){ g.classList.remove('tb-collapsed'); if(g._btn){ g._btn.remove(); g._btn = null; } }); };
   if(input) input.addEventListener('input', openAll, true);
   if(pills) pills.addEventListener('click', openAll, true);
@@ -1036,6 +1100,45 @@ var p=t.split('-').map(Number);if(p[1]===12&&p[2]>=1&&p[2]<=24){document.documen
 })();
 </script>
 <!-- Cloudflare Web Analytics: cookieless, counts page views only, stores nothing on the visitor's device --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4f4cccb5e14a4d8db10a955008b3eecf"}'></script><!-- End Cloudflare Web Analytics -->
+<script>
+/* the menu (Games dropdown on wide screens, Menu button on phones) and the Start here tabs */
+(function(){
+  var gb = document.getElementById('gamesBtn'), gmenu = document.getElementById('gamesMenu');
+  var mb = document.getElementById('menuBtn'), pmenu = document.getElementById('phoneMenu');
+  function setGames(open){ if(!gb) return; gb.setAttribute('aria-expanded', open ? 'true' : 'false'); gmenu.hidden = !open; }
+  function setMenu(open){ if(!mb) return; mb.setAttribute('aria-expanded', open ? 'true' : 'false'); pmenu.hidden = !open; }
+  if(gb){
+    gb.addEventListener('click', function(e){ e.stopPropagation(); setGames(gmenu.hidden); });
+    document.addEventListener('click', function(e){ if(!gmenu.hidden && !gmenu.contains(e.target)) setGames(false); });
+    gmenu.addEventListener('click', function(e){ if(e.target.closest('a')) setGames(false); });
+  }
+  if(mb){
+    mb.addEventListener('click', function(){ setMenu(pmenu.hidden); });
+    pmenu.addEventListener('click', function(e){ if(e.target.closest('a')) setMenu(false); });
+  }
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    if(gmenu && !gmenu.hidden){ setGames(false); gb.focus(); }
+    if(pmenu && !pmenu.hidden){ setMenu(false); mb.focus(); }
+  });
+  [].forEach.call(document.querySelectorAll('[data-search]'), function(a){
+    a.addEventListener('click', function(){ var q = document.getElementById('q'); if(q) setTimeout(function(){ q.focus({ preventScroll: true }); }, 0); });
+  });
+  var tabs = [].slice.call(document.querySelectorAll('.sh-tab'));
+  function pick(t, focus){
+    tabs.forEach(function(x){ var on = x === t; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1;
+      var panel = document.getElementById(x.getAttribute('aria-controls')); if(panel) panel.hidden = !on; });
+    if(focus) t.focus();
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ pick(t); });
+    t.addEventListener('keydown', function(e){
+      var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+      if(j === null) return; e.preventDefault(); pick(tabs[(j + tabs.length) % tabs.length], true);
+    });
+  });
+})();
+</script>
 <script src="advent.js" defer></script>
 </body>
 </html>
