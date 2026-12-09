@@ -198,7 +198,7 @@ main{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 16px 2
 .btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
 .btn svg{width:20px;height:20px}
 
-/* thermometer and Pip */
+/* thermometer and Bram */
 .gauge{position:sticky;top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:12px 10px 10px;box-shadow:var(--shadow);text-align:center}
 .gauge .lab{font-weight:900;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .gauge .avg{font-family:var(--head);font-weight:800;font-size:26px;line-height:1.05;color:var(--c)}
@@ -371,10 +371,10 @@ body.multi .opt.mine::after{display:none}
 .netissue{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;max-width:92vw;padding:10px 14px;border-radius:14px;background:#fff3f0;color:#7a1f14;border:1.5px solid #e9a99c;font-weight:800;box-shadow:var(--shadow)}
 
 /* the timer: an icicle that melts away */
-.tbar{position:relative;margin-top:12px;height:14px;border-radius:999px;background:var(--snow-2);overflow:visible}
+.tbar{position:relative;margin:14px 56px 0 0;height:14px;border-radius:999px;background:var(--snow-2);overflow:visible}
 .tbar i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:999px;background:linear-gradient(90deg,#7cc4ee,#2a73b8);transform-origin:left}
 .tbar.low i{background:linear-gradient(90deg,#e2ad55,#d63d22)}
-.tbar span{position:absolute;right:0;top:-26px;font-family:var(--head);font-weight:800;font-size:18px;color:var(--mut)}
+.tbar span{position:absolute;right:-56px;top:-6px;width:48px;text-align:right;font-family:var(--head);font-weight:800;font-size:18px;color:var(--mut)}
 .tbar.low span{color:#c4372a}
 .tool[aria-pressed="false"] .on{display:none}
 /* temperature colours as text: a shade darker on light, lighter on dark, so every reading stays legible */
@@ -383,6 +383,108 @@ body.multi .opt.mine::after{display:none}
 /* a television or a big monitor: everything a size up, so it reads from the sofa */
 @media (min-width:1600px) and (min-height:860px){ .top, main{zoom:1.3} }
 @media (min-width:2300px) and (min-height:1200px){ .top, main{zoom:1.75} }
+
+/* ---------- Bram's Expedition ---------- */
+.mode.big.exp{background:linear-gradient(120deg,#0a1f3b,#17456f 55%,#2a8a7a)}
+.mode.big.exp .ico{width:58px;height:66px}
+.mode.big.exp .ico svg{display:block;width:100%;height:auto}
+.opts.swapping .opt{animation:none}
+.opts.swapping .opt.chosen{animation:tap .3s ease}.opts.swapping .opt.frozen{animation:freeze 1s ease}.opts.swapping .opt.scald{animation:shake .5s ease}
+.exhead{max-width:1100px;margin:0 auto 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px 18px;flex-wrap:wrap}
+.exhead h2{margin:0;font-family:var(--head);font-size:clamp(28px,4.4vw,44px);line-height:1.02;color:var(--ink)}
+.extally{margin:0;display:flex;align-items:center;gap:6px;font-weight:900;font-size:15px;color:var(--ice)}
+.extally svg{width:20px;height:20px}
+.exmap{position:relative;max-width:1100px;margin:0 auto;aspect-ratio:1280 / 820;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#0f2a4a}
+.exart{position:absolute;inset:0;width:100%;height:100%;display:block}
+.exnode{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid #0f2a4a;background:#dceaf5;color:#0f2a4a;font-family:var(--head);font-weight:800;font-size:17px;display:grid;place-items:center;padding:2px 0 0;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.25);transition:transform .15s ease}
+.exnode:hover{transform:scale(1.08)}
+.exnode.done{background:#2a73b8;color:#fff}
+.exnode.locked{background:#8aa0b4;color:#eef5fb;border-color:#5b6b80}
+.exnode.locked svg{width:16px;height:16px}
+.exnode[aria-pressed="true"]{outline:4px solid #ffd36b;outline-offset:2px}
+.exnode.here{animation:here 1.6s ease-in-out infinite}
+@keyframes here{50%{box-shadow:0 0 0 8px rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.25)}}
+.exnode:focus-visible{outline:4px solid #ffd36b;outline-offset:2px}
+.exnode b{position:absolute;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--body);font-weight:900;font-size:13px;color:#0f2a4a;background:rgba(255,255,255,.92);border-radius:8px;padding:3px 8px;pointer-events:none}
+.exnode.r8 b{top:auto;bottom:44px}
+.exbram{position:absolute;width:56px;margin:-94px 0 0 4px;pointer-events:none;transition:left .6s ease, top .6s ease}
+.exbram svg{display:block;width:100%;height:auto}
+.excuth{position:absolute;width:92px;right:18px;top:16px;pointer-events:none}
+.excuth svg{display:block;width:100%;height:auto}
+.exsay{max-width:1100px;margin:12px auto 0;display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow)}
+.exsay svg{display:block;width:100%;height:auto}
+.exsay p{margin:0;font-weight:700;font-size:15.5px;line-height:1.45}
+.exsay p b{display:block;font-family:var(--head);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#8a5a00}
+.expanel{max-width:1100px;margin:12px auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow)}
+.expanel h3{margin:0;font-family:var(--head);font-size:clamp(24px,3vw,30px);line-height:1.05}
+.expanel .exline{margin:4px 0 12px;color:var(--mut);font-weight:700}
+.exstages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.exstage{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:78px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--snow);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.exstage:hover:not([disabled]){transform:translateY(-2px);border-color:var(--ice-2)}
+.exstage[disabled]{cursor:default;opacity:.6}
+.exstage strong{font-family:var(--head);font-size:18px;line-height:1.1}
+.exstage small{font-weight:800;font-size:12.5px;color:var(--mut)}
+.exstage .fl{display:flex;gap:3px;color:#b8c9d8}
+.exstage .fl svg{width:17px;height:17px}
+.exstage .fl .on{color:var(--ice)}
+.exnote{margin:10px 0 0;font-weight:700;color:var(--mut)}
+@media (max-width:860px){ .exnode b,.excuth{display:none} .exnode{width:32px;height:32px;margin:-16px 0 0 -16px;font-size:15px} .exbram{width:34px;margin:-58px 0 0 2px} .exstages{grid-template-columns:1fr 1fr} }
+/* the twists */
+.opt.snowed .txt{filter:blur(7px);opacity:.35}
+.opt .snow{position:absolute;inset:0;border-radius:14px;pointer-events:none;opacity:0;transition:opacity .35s ease;
+  background:radial-gradient(circle at 20% 40%,#fff 0 9px,transparent 10px),radial-gradient(circle at 55% 65%,#fff 0 12px,transparent 13px),radial-gradient(circle at 80% 35%,#fff 0 8px,transparent 9px),linear-gradient(180deg,rgba(255,255,255,.95),rgba(220,236,248,.95))}
+.opt.snowed .snow{opacity:1}
+.opt.snowed::before{content:"Tap to brush";position:absolute;right:12px;z-index:2;font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#2a5f93}
+.opt.melting{border-style:dashed;border-color:#f6a65a}
+.opt.melted{opacity:.55;border-color:transparent;background:color-mix(in srgb,#9fdcff 35%,var(--card));border-radius:26px 26px 14px 14px / 18px 18px 14px 14px}
+.opt.melted .txt{text-decoration:line-through}
+.opt.melted:not(.shown)::before{content:"Melted";position:absolute;right:12px;z-index:2;font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.meltbar{margin-top:12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-weight:800;font-size:13.5px;color:var(--mut)}
+.meltbar b{font-family:var(--head);font-size:17px;color:#b85d12}
+.meltbar i{grid-column:1 / -1;height:10px;border-radius:999px;background:var(--snow-2);overflow:hidden}
+.meltbar u{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f6a65a,#e2602a);transform-origin:left}
+.cuthsay{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;margin:10px 0 0;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,#c98a12 12%,var(--card))}
+.cuthsay svg{display:block;width:100%;height:auto}
+.cuthsay span{font-weight:700;font-style:italic}
+.cuthsay span b{font-style:normal;color:#8a5a00}
+@media (prefers-color-scheme:dark){ .cuthsay span b,.exsay p b{color:#e6b655} }
+.flakes3{display:flex;justify-content:center;gap:8px;margin:6px 0 2px;color:#b8c9d8}
+.flakes3 svg{width:34px;height:34px}
+.flakes3 .on{color:var(--ice);animation:pop .5s cubic-bezier(.2,.9,.3,1.4) both}
+.flakes3 .on:nth-child(2){animation-delay:.25s}.flakes3 .on:nth-child(3){animation-delay:.5s}
+.cuthbert .cb{transform-origin:80px 140px}
+.cuthbert .cfx{opacity:0}
+.cuthbert.fluster .cfx{opacity:1}
+.cuthbert.fluster .cb{animation:shiver .12s linear 6}
+
+/* ---------- Expedition polish: transitions and motion ---------- */
+.screen:not([hidden]){animation:scrin .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes scrin{from{opacity:0;transform:translateY(10px)}}
+.exart .xau{animation:xau 8s ease-in-out infinite;transform-origin:center}
+@keyframes xau{0%,100%{opacity:.55;transform:translateX(0)}50%{opacity:1;transform:translateX(-24px)}}
+.exart .trail.fresh{stroke-dasharray:1;stroke-dashoffset:1;animation:trail 1.4s ease .15s forwards}
+@keyframes trail{to{stroke-dashoffset:0}}
+.exnode.fresh{animation:pop .6s cubic-bezier(.2,.9,.3,1.4) 1.3s both}
+.exbram{transition:left 1.4s cubic-bezier(.45,.05,.35,1), top 1.4s cubic-bezier(.45,.05,.35,1)}
+.exbram.walking svg{animation:hop .35s ease-in-out 4}
+.excuth svg{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-2deg)}}
+.exstage .fl .new{animation:pop .5s cubic-bezier(.2,.9,.3,1.4) both;animation-delay:var(--d)}
+.cchip{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:13px;color:#8a5a00;background:color-mix(in srgb,#c98a12 16%,var(--card));border:1.5px solid color-mix(in srgb,#c98a12 45%,transparent);border-radius:999px;padding:3px 10px 3px 4px}
+.cchip svg{width:24px;height:auto}
+.cchip.beaten{color:#1f6f45;background:color-mix(in srgb,#2f9e62 16%,var(--card));border-color:color-mix(in srgb,#2f9e62 45%,transparent);animation:pop .5s cubic-bezier(.2,.9,.3,1.4)}
+.cchip.beaten b{text-decoration:line-through}
+@media (prefers-color-scheme:dark){ .cchip{color:#e6b655} .cchip.beaten{color:#7fd9a8} }
+.exquit{margin-left:auto;min-height:40px;font-size:15px;padding:4px 12px}
+.flurry{position:fixed;z-index:30;pointer-events:none;width:10px;height:10px;left:0;top:0;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(160,210,240,.9);animation:shard .8s cubic-bezier(.15,.7,.3,1) forwards}
+.opt.melted{animation:meltdown .8s ease}
+@keyframes meltdown{30%{transform:scaleY(.86) translateY(4px)}60%{transform:scaleY(1.03)}}
+.opt .drips{position:absolute;left:18%;right:18%;bottom:-10px;height:14px;display:flex;justify-content:space-around;pointer-events:none}
+.opt .drips i{width:7px;height:10px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:#7cc4ee;animation:drop 1.1s ease-in 3 both}
+.opt .drips i:nth-child(2){animation-delay:.3s}.opt .drips i:nth-child(3){animation-delay:.55s}
+@keyframes drop{0%{transform:translateY(-6px);opacity:0}25%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+.opt.aswap{animation:aswap .7s ease!important}
+@keyframes aswap{40%{box-shadow:0 0 0 4px rgba(95,242,181,.55),0 0 26px rgba(122,215,255,.8)}}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -426,9 +528,22 @@ body.multi .opt.mine::after{display:none}
       <div><strong>The Big Freeze</strong><span id="freezeLine">Twelve questions through all four levels, from Easy to Legends. Colder as you go.</span></div>
       <em id="bestFreeze">Best: none yet</em>
     </button>
+    <button class="mode big exp" type="button" data-mode="exp" id="expBtn">
+      <span class="ico" id="expIco"></span>
+      <div><strong>Bram’s Expedition</strong><span>Nine regions from the Frost Line to the Ice Palace, where Cuthbert the know-it-all is waiting.</span></div>
+      <em id="expTallyBtn">Start here</em>
+    </button>
     <div class="levels" id="levels"></div>
   </div>
   <p class="fine" id="bankLine">Answers shuffle every time, and you won’t see a question again until you’ve seen the rest of its level.</p>
+</section>
+
+<section id="exped" class="screen" hidden aria-labelledby="expHead">
+  <div class="exhead"><div><p class="kick">Bram’s Expedition</p><h2 id="expHead">The road to the Ice Palace</h2></div><p class="extally" id="expTally"></p></div>
+  <div class="exmap" id="exMap"></div>
+  <div class="exsay" id="exSay"></div>
+  <div class="expanel" id="exPanel" aria-live="polite"></div>
+  <div class="endbtns"><button class="btn ghost" id="exBack" type="button">Back to the menu</button></div>
 </section>
 
 <section id="lobby" class="screen" hidden aria-labelledby="lobbyHead">
@@ -452,6 +567,8 @@ body.multi .opt.mine::after{display:none}
     <span class="lvl" id="lvl">Easy</span>
     <span class="dots" id="dots" aria-hidden="true"></span>
     <span class="score" aria-live="off"><span id="score">0</span> <small id="scoreWord">points</small></span>
+    <span class="cchip" id="cuthChip" hidden></span>
+    <button class="btn ghost small exquit" id="exQuit" type="button" hidden aria-label="Leave this stage and go back to the map">Map</button>
   </div>
   <div class="stage">
     <div class="board">
@@ -459,6 +576,7 @@ body.multi .opt.mine::after{display:none}
         <p class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg><span id="kick">Pick the coldest answer</span></p>
         <h2 id="q">Question</h2>
         <div class="tbar" id="tbar" hidden><i id="tfill"></i><span id="tleft">20</span></div>
+        <div class="meltbar" id="meltBar" hidden><span>Next answer melts in</span><b id="meltLeft">4s</b><i><u id="meltFill"></u></i></div>
         <div class="thinrow" id="thinRow" hidden><button class="thin" id="thinBtn" type="button" aria-pressed="false">Thin ice: double points</button><small>Once a game. Pick the right answer and you lose 10.</small></div>
       </div>
       <div class="opts" id="opts" role="group" aria-label="Answers"></div>
@@ -482,6 +600,7 @@ body.multi .opt.mine::after{display:none}
     <div class="endsky" id="endsky"></div>
     <p class="kick" id="endKick">The Big Freeze</p>
     <h2 id="rating">Arctic</h2>
+    <div class="flakes3" id="endFlakes" hidden></div>
     <p id="rline"></p>
     <div class="rank" id="rank" hidden></div>
     <p class="bigscore"><span id="final">0</span> <small id="finalOf">of 120</small></p>
@@ -502,6 +621,7 @@ body.multi .opt.mine::after{display:none}
 
 <script src="coldest-bank.js"></script>
 <script src="coldest-scenes.js"></script>
+<script src="coldest-expedition.js"></script>
 <script>
 (function(){
 'use strict';
@@ -540,7 +660,7 @@ const skillOf = (score, list) => { const g = guessScore(list), m = list.length *
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
-/* ---------- icons and Pip ---------- */
+/* ---------- icons and Bram, the penguin ---------- */
 const FLAKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>';
 const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9.5z" fill="#d63d22"/><path d="M12 12c.6 2 2.4 2.6 2.4 4.6a2.4 2.4 0 0 1-4.8 0c0-1.4.8-2 1.4-2.6 0 .9.4 1.3 1 1.3-.4-1.2-.4-2.2 0-3.3z" fill="#f6c453"/></svg>';
 const DROP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4.5 6 8 6 11.5a6 6 0 0 1-12 0C6 11 9 7.5 12 3z" fill="currentColor"/></svg>';
@@ -559,10 +679,8 @@ function pipSVG(){
       '<rect class="lid" x="40" y="50" width="40" height="17" fill="#1a2944"/>' +
       '<circle class="blush" cx="41" cy="70" r="4.2" fill="#f4a3a3" opacity=".75"/><circle class="blush" cx="79" cy="70" r="4.2" fill="#f4a3a3" opacity=".75"/>' +
       '<path d="M53 67 L67 67 L60 76Z" fill="#f29a2e"/>' +
-      '<path d="M27 78 Q60 92 93 78 L93 88 Q60 102 27 88Z" fill="#d63d3d"/>' +
-      '<path d="M78 89 L90 116 L78 117 L71 92Z" fill="#b92f2f"/><path d="M80 100 L87 100 M82 108 L89 108" stroke="#fbfdff" stroke-width="2.4"/>' +
-      '<path d="M32 44 Q33 14 60 12 Q87 14 88 44Z" fill="#d63d3d"/><path d="M45 18 Q50 30 48 44 M60 12 V44 M75 18 Q70 30 72 44" stroke="#b92f2f" stroke-width="2" fill="none"/>' +
-      '<rect x="29" y="38" width="62" height="11" rx="5.5" fill="#eef5fb"/><circle cx="60" cy="10" r="8" fill="#eef5fb"/>' +
+      /* Bram's look: a navy-and-white striped scarf and ice-blue earmuffs */
+      '<path d="M78 89 L90 118 L77 119 L71 92Z" fill="#fbfdff" stroke="#0f2a4a" stroke-width="1.6" stroke-linejoin="round"/><path d="M71.7 95L80.5 95L82.1 99L72.6 99ZM73.4 103L83.8 103L85.4 107L74.3 107ZM75.2 111L87.1 111L88.8 115L76.1 115Z" fill="#2b4f93"/><path d="M27 78 Q60 92 93 78 L93 88 Q60 102 27 88Z" fill="#fbfdff"/><path d="M31 79.6L35.5 81.1L35.5 91.1L31 89.6ZM40 82.4L44.5 83.5L44.5 93.5L40 92.4ZM49 84.2L53.5 84.7L53.5 94.7L49 94.2ZM58 85.0L62.5 85.0L62.5 95.0L58 95.0ZM67 84.7L71.5 84.1L71.5 94.1L67 94.7ZM76 83.4L80.5 82.3L80.5 92.3L76 93.4ZM85 81.0L89.5 79.4L89.5 89.4L85 91.0Z" fill="#2b4f93"/><path d="M27 78 Q60 92 93 78 L93 88 Q60 102 27 88Z" fill="none" stroke="#0f2a4a" stroke-width="1.6" stroke-linejoin="round"/><path d="M25 66 C23 22 97 22 95 66" fill="none" stroke="#2a73b8" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="66" r="12.5" fill="#9fdcff" stroke="#2a73b8" stroke-width="2.2"/><circle cx="24" cy="66" r="6.5" fill="#d8f2ff"/><circle cx="96" cy="66" r="12.5" fill="#9fdcff" stroke="#2a73b8" stroke-width="2.2"/><circle cx="96" cy="66" r="6.5" fill="#d8f2ff"/>' +
     '</g>' +
     '<g class="fx fx-sweat" fill="#7cc4ee"><path d="M24 48 q3 5 0 8 q-3-3 0-8z"/><path d="M96 44 q3 5 0 8 q-3-3 0-8z"/></g>' +
     '<g class="fx fx-steam" fill="none" stroke="#c9d6e0" stroke-width="3" stroke-linecap="round"><path d="M44 8 q-5-6 0-12 q5-6 0-12"/><path d="M78 8 q-5-6 0-12 q5-6 0-12"/></g>' +
@@ -654,7 +772,14 @@ const SCENE_SFX = {
   hard(){ [.6, 1.5, 2.2, 3.1].forEach((t, i) => bell(1568 + i * 140, t, .7, .05)); noise(2.6, .4, 3200, 2, .16); tone(70, 0, 4, 'sine', .06); },
   legends(){ tone(55, 0, 5, 'sine', .14); [0, 4, 7, 10].forEach((n, i) => bell(NOTE[n], .8 + i * .5, 2.4, .05)); noise(0, 5, 7000, .5, .03, 'highpass'); },
   frozen(){ [0, 4, 7, 10, 7, 10].forEach((n, i) => bell(NOTE[n], .4 + i * .18, 1.6, .06)); noise(1.6, 2, 5000, .5, .05, 'highpass'); },
-  thaw(){ SFX.thaw(); }
+  thaw(){ SFX.thaw(); },
+  setoff(){ noise(0, 6, 2600, .5, .04, 'highpass'); [0, .3].forEach(t => noise(1.6 + t, .25, 3000, 3, .05)); tone(330, 3.45, .2, 'square', .05, 660); [0, 2, 4, 7].forEach((n, i) => bell(NOTE[n], 3.9 + i * .1, 1.2, .06)); },
+  blizzard(){ noise(0, 5.2, 500, .6, .12); noise(0, 5.2, 1400, 1, .05); noise(2.25, .5, 4200, .8, .1, 'highpass'); },
+  library(){ noise(0, 5, 300, .4, .03); noise(2.75, .15, 800, 1, .18); tone(110, 2.75, .25, 'sine', .2, 70); [0, .08, .16].forEach(t => noise(2.9 + t, .1, 5000, 2, .04)); },
+  observatory(){ noise(0, 5, 7000, .5, .03, 'highpass'); [1.2, 2.7].forEach(t => { tone(660, t, .9, 'sine', .04, 990); tone(990, t, .9, 'sine', .03, 660); }); [0, 4, 7].forEach((n, i) => bell(NOTE[n], 2.8 + i * .12, 1.2, .04)); },
+  interlude(){ noise(.5, .5, 900, 1, .14); tone(98, 1.3, .5, 'sawtooth', .04, 82); tone(87, 1.75, .6, 'sawtooth', .04, 73); tone(1320, 2.95, .12, 'triangle', .05); bell(NOTE[7], 3.05, 1, .05); noise(4.6, .5, 900, 1, .1); },
+  palace(){ noise(0, 5, 700, .4, .05); tone(98, .6, 1, 'sine', .14, 82); [0, 2, 4].forEach((n, i) => bell(NOTE[n] * .5, 1.6 + i * .22, 1.2, .05)); tone(196, 2.5, .5, 'triangle', .06, 147); tone(147, 2.95, .6, 'triangle', .06, 110); },
+  crowned(){ [0, 4, 7, 10, 7, 10].forEach((n, i) => bell(NOTE[n], .4 + i * .18, 1.6, .06)); noise(1.6, 2, 5000, .5, .05, 'highpass'); [0, 2, 4, 5, 7].forEach((n, i) => bell(NOTE[n], 2.4 + i * .12, 1.4, .05)); tone(110, 2, .8, 'square', .025, 82); }
 };
 function startWind(){
   const a = actx(); if (!a || wind || STILL) return;
@@ -694,20 +819,20 @@ function startTimer(secs, onEnd){
   };
   tick(); TM.to = setTimeout(function safety(){ if (performance.now() >= TM.end && TM.raf) { stopTimer(); onEnd(); } else if (TM.raf) TM.to = setTimeout(safety, 250); }, 250);
 }
-function secsFor(Q){ return TSECS[Q.t] + (R.kind === 'teams' ? 10 : 0); }
+function secsFor(Q){ const tw = R.exp && R.exp.G.twist; return TSECS[Q.t] + (R.kind === 'teams' ? 10 : 0) + (tw === 'snow' ? 8 : tw === 'swap' ? 5 : 0); }
 let cutsOn = store.get('tb-cold-cuts', 'on') !== 'off';
 function paintCuts(){ $('cutsBtn').setAttribute('aria-pressed', String(cutsOn)); $('cutsBtn').setAttribute('aria-label', cutsOn ? 'Cutscenes on. Turn them off' : 'Cutscenes off. Turn them on'); }
 $('cutsBtn').addEventListener('click', () => { cutsOn = !cutsOn; store.set('tb-cold-cuts', cutsOn ? 'on' : 'off'); paintCuts(); });
 paintCuts();
 
 /* ---------- cutscenes: the scene plays, then the title arrives on a pane of ice ---------- */
-function cutscene(kind, small, big, line){
+function cutscene(kind, small, big, line, opts){
   return new Promise(done => {
     if (STILL || !cutsOn || !window.ColdScenes) { done(); return; }
     const el = document.createElement('div'); el.className = 'cut'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', big);
     el.innerHTML = `<div class="plaque"><small>${esc(small)}</small><b>${esc(big)}</b><span>${esc(line)}</span></div><button class="skip" type="button">Skip</button>`;
     document.body.appendChild(el);
-    const run = ColdScenes.play(kind, el); el.insertBefore(el.querySelector('canvas'), el.firstChild);
+    const run = ColdScenes.play(kind, el, opts); el.insertBefore(el.querySelector('canvas'), el.firstChild);
     (SCENE_SFX[kind] || (() => {}))();
     const plq = el.querySelector('.plaque'), pt = setTimeout(() => { plq.classList.add('on'); if (kind !== 'thaw') SFX.sting(); }, run.at * 1000);
     let over = false; const t = setTimeout(end, run.D * 1000);
@@ -801,11 +926,12 @@ function paintTitle(){
   const nf = count('freeze'), nw = WORDS[nf] || String(nf);
   $('freezeLine').textContent = nw.charAt(0).toUpperCase() + nw.slice(1) + ' questions through all four levels, from Easy to Legends. Colder as you go.';
   $('bestFreeze').textContent = w === 'solo' ? (best.freeze != null ? 'Best: ' + best.freeze + ' of 120' : 'Start here') : count('freeze') + ' questions';
+  $('expBtn').hidden = w !== 'solo'; const xt = expTotal(); $('expTallyBtn').textContent = xt ? xt + ' of ' + EX.REGIONS.length * EX.STAGES * 3 + ' snowflakes' : 'New';
   $('bankLine').textContent = BANK.length + ' questions. Answers shuffle every time, and you won’t see a question again until you’ve seen the rest of its level.';
 }
-document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) start(b.dataset.mode); });
+document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b) return; if (b.dataset.mode === 'exp') { actx(); SFX.next(); openMap(); return; } start(b.dataset.mode); });
 
-function show(id){ ['title', 'lobby', 'play', 'end'].forEach(s => { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
+function show(id){ ['title', 'exped', 'lobby', 'play', 'end'].forEach(s => { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
 
 async function start(mode, again, preset){
   actx(); SFX.next();
@@ -818,6 +944,7 @@ async function start(mode, again, preset){
   document.body.classList.toggle('multi', kind !== 'solo');
   $('dots').innerHTML = R.list.map(() => '<i></i>').join('');
   $('score').textContent = '0'; $('scoreWord').textContent = 'points'; $('score').parentNode.hidden = kind !== 'solo';
+  $('exQuit').hidden = true; $('cuthChip').hidden = true;
   setGauge(null); setFrost(0); paintScores();
   if (mode === 'freeze') {
     let first = false; try { first = !sessionStorage.getItem('tb-cold-opened'); sessionStorage.setItem('tb-cold-opened', '1'); } catch (e) {}
@@ -837,14 +964,15 @@ function owner(){ return R.kind === 'teams' ? R.i % R.party.length : 0; }
 function ask(){
   const Q = R.list[R.i], T = TIER[Q.t];
   document.documentElement.style.setProperty('--tier', T.col);
-  $('qnum').textContent = `Question ${R.i + 1} of ${R.list.length}`;
-  $('lvl').textContent = T.name; $('lvl').style.setProperty('--c', T.col);
+  $('qnum').textContent = (R.exp ? `Stage ${R.exp.s + 1} · ` : '') + `Question ${R.i + 1} of ${R.list.length}`;
+  $('lvl').textContent = R.exp ? R.exp.G.name : T.name; $('lvl').style.setProperty('--c', T.col);
   $('qcard').style.setProperty('--c', T.col);
   [...$('dots').children].forEach((d, k) => d.classList.toggle('now', k === R.i));
   $('q').textContent = Q.q;
   const tp = R.kind === 'teams' ? R.party[owner()] : null;
-  $('kick').textContent = tp ? tp.name + ': pick the coldest answer' : R.i === 0 ? 'Pick the answer furthest from the truth' : 'Pick the coldest answer';
+  $('kick').textContent = tp ? tp.name + ': pick the coldest answer' : R.exp && R.exp.G.boss ? 'Cuthbert’s score to beat: ' + R.exp.target : R.i === 0 ? 'Pick the answer furthest from the truth' : 'Pick the coldest answer';
   const qc = $('qcard'); qc.classList.remove('in'); void qc.offsetWidth; qc.classList.add('in');
+  stopTwist(); $('opts').classList.remove('swapping');
   $('opts').innerHTML = Q.opts.map((o, k) => `<button class="opt" type="button" data-k="${k}" style="--n:${k}"><span class="key">${k + 1}</span><span class="txt">${esc(o.text)}</span><span class="fill"></span><span class="pins"></span><span class="temp"></span></button>`).join('');
   $('verdict').hidden = true; $('nextBtn').hidden = true;
   $('thinRow').hidden = !(tp && tp.thin); $('thinBtn').setAttribute('aria-pressed', 'false');
@@ -856,6 +984,7 @@ function ask(){
   $('live').textContent = `Question ${R.i + 1}${tp ? ', for ' + tp.name : ''}. ${Q.q} ${Q.opts.length} answers.`;
   setPip($('pipPlay'), R.party[0].picks.length ? poseFor(Math.round(avg())) : '');
   if (R.kind === 'phones') ColdNet.open(Q);
+  if (R.exp) applyTwist();
 }
 /* pass and play: each player picks in secret, then the phone goes round */
 function handTo(p){
@@ -870,12 +999,12 @@ function handTo(p){
 $('handBtn').addEventListener('click', () => { SFX.next(); $('hand').hidden = true; $('opts').classList.remove('veiled'); locked = false; const b = $('opts').querySelector('.opt'); if (b) b.focus({ preventScroll: true }); startTimer(secsFor(R.list[R.i]), timeUp); });
 /* time ran out: this turn has no pick */
 function timeUp(){
-  if (locked) return; locked = true; SFX.warm();
+  if (locked) return; locked = true; stopTwist(); SFX.warm();
   if (R.kind === 'pass') { R.pending.push({ p: R.handP, k: -1 }); if (R.handP + 1 < R.party.length) handTo(R.handP + 1); else reveal(R.pending, null, true); return; }
   reveal([{ p: owner(), k: -1 }], null, true);
 }
 $('thinBtn').addEventListener('click', () => { if (locked) return; R.thinNow = !R.thinNow; $('thinBtn').setAttribute('aria-pressed', String(R.thinNow)); R.thinNow ? SFX.cold(9) : SFX.next(); });
-$('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !locked) choose(+b.dataset.k); });
+$('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || locked) return; if (b.classList.contains('snowed')) { brush(b); return; } choose(+b.dataset.k); });
 
 function choose(k){
   locked = true; stopTimer();
@@ -903,11 +1032,13 @@ const initial = n => esc(String(n).trim().charAt(0).toUpperCase() || '?');
 
 /* The reveal runs hot to cold. picks: [{ p: player, k: option }]; points may come ready-made from the server. */
 function reveal(all, serverPts, timedOut){
-  locked = true; stopTimer(); $('tbar').hidden = true;
+  locked = true; stopTimer(); stopTwist(); $('tbar').hidden = true;
   const picks = all.filter(x => x.k >= 0);
   /* everyone who should have picked this round but didn't gets a blank, so every list stays one entry per question */
   const expected = R.kind === 'solo' ? [0] : R.kind === 'teams' ? [owner()] : R.party.map((p, i) => i);
-  const Q = R.list[R.i], btns = [...$('opts').children], solo = R.kind === 'solo';
+  /* buttons in answer order: in the Aurora Observatory they may have swapped places on screen */
+  const Q = R.list[R.i], btns = [...$('opts').children].sort((a, b) => a.dataset.k - b.dataset.k), solo = R.kind === 'solo';
+  btns.forEach(b => b.classList.remove('snowed'));
   const right = Q.opts.find(x => x.c === 0), coldest = Q.opts.find(x => x.c === 10);
   $('hand').hidden = true; $('opts').classList.remove('veiled'); $('thinRow').hidden = true;
   if ((solo || R.kind === 'teams') && picks.length) { SFX.pick(); btns[picks[0].k].classList.add('chosen'); }
@@ -936,10 +1067,10 @@ function reveal(all, serverPts, timedOut){
       return { p: q.p, k: q.k, c, pts, shared: count[q.k] > 1, thin };
     });
     expected.forEach(p => { if (!picks.some(q => q.p === p)) { R.party[p].picks.push(null); R.party[p].chosen.push('No pick'); } });
-    R.lastRes = res; R.score = R.party[0].score; paintScores();
+    R.lastRes = res; R.score = R.party[0].score; paintScores(); paintChip();
     picks.forEach(q => { const b = btns[q.k]; b.classList.add('mine'); if (!solo) b.querySelector('.pins').innerHTML += `<b style="--pc:${R.party[q.p].col}" title="${esc(R.party[q.p].name)}">${initial(R.party[q.p].name)}</b>`; });
     if (!solo) btns.forEach(b => b.classList.add('many'));
-    if (!res.length) { $('dots').children[R.i].style.background = '#8aa0b4'; setPip($('pipPlay'), 'sweat'); noPicks(Q, right, coldest, timedOut); return; }
+    if (!res.length) { $('dots').children[R.i].style.background = '#8aa0b4'; setPip($('pipPlay'), 'sweat'); noPicks(Q, right, coldest, timedOut); cuthSays(-1); return; }
     const top = res.reduce((a, b) => (b.c > a.c ? b : a), res[0]), c = top.c;
     if (solo) { R.streak = c === 10 ? R.streak + 1 : 0; const sc = $('score'); countTo(sc, R.score - top.pts, R.score, 600); $('scoreWord').textContent = R.score === 1 ? 'point' : 'points'; sc.parentNode.classList.remove('bump'); void sc.offsetWidth; if (c) sc.parentNode.classList.add('bump'); }
     $('dots').children[R.i].style.background = colour(c);
@@ -951,13 +1082,14 @@ function reveal(all, serverPts, timedOut){
     else if (c >= 7) SFX.cold(c); else if (c >= 4) SFX.mild(c); else SFX.warm();
     if (res.some(r => r.c === 0) && c !== 0) { const z = btns[res.find(r => r.c === 0).k]; burst(z, 'steam'); z.classList.add('scald'); }
     solo || R.kind === 'teams' ? verdict(Q, Q.opts[top.k], right, coldest) : verdictMany(Q, res, right, coldest);
+    cuthSays(c);
   }, after);
 }
 function countTo(el, from, to, ms){ if (STILL || from === to) { el.textContent = to; return; } const t0 = performance.now(); (function f(t){ const p = clamp((t - t0) / ms, 0, 1); el.textContent = Math.round(from + (to - from) * p); if (p < 1) requestAnimationFrame(f); })(t0); }
 const headFor = c => c === 10 ? 'The coldest answer!' : c >= 7 ? 'Bitterly wrong. Lovely.' : c >= 5 ? 'Cold, but not the coldest.' : c === 4 ? 'Cool, but not cold.' : c >= 1 ? 'Too warm.' : 'Scalded! That’s the right answer.';
 function runReading(d){ const rd = $('reading'); if (STILL) rd.textContent = fmtDeg(d); else { const t0 = performance.now(); (function f(t){ const p = clamp((t - t0) / 900, 0, 1), e = 1 - Math.pow(1 - p, 3); rd.textContent = fmtDeg(Math.round(100 + (d - 100) * e)); if (p < 1) requestAnimationFrame(f); })(t0); } }
 function nextReady(v, said){
-  const nb = $('nextBtn'); nb.textContent = R.i === R.list.length - 1 ? (R.kind === 'solo' ? 'See how cold you got' : 'See who won') : 'Next question'; nb.hidden = false;
+  const nb = $('nextBtn'); nb.textContent = R.i === R.list.length - 1 ? (R.exp ? 'See your snowflakes' : R.kind === 'solo' ? 'See how cold you got' : 'See who won') : 'Next question'; nb.hidden = false;
   $('live').textContent = said;
   setTimeout(() => { nb.focus({ preventScroll: true }); if (window.innerWidth < 861) { const r = v.getBoundingClientRect(); if (r.bottom > innerHeight) window.scrollBy({ top: r.bottom - innerHeight + 90, behavior: STILL ? 'auto' : 'smooth' }); } }, 120);
 }
@@ -1018,7 +1150,8 @@ $('nextBtn').addEventListener('click', async () => {
 
 async function finish(){
   stopWind();
-  stopTimer();
+  stopTimer(); stopTwist(); endButtons(false);
+  if (R.exp) { finishExp(); return; }
   if (R.kind !== 'solo') { finishMany(); return; }
   const max = R.list.length * 10, ratio = R.score / max, skill = skillOf(R.score, R.list), rt = rate(skill), col = colour(rt.c), guess = Math.round(guessScore(R.list));
   const prevBest = best[R.mode]; const isBest = prevBest == null || R.score > prevBest; if (isBest) { best[R.mode] = R.score; store.set('tb-cold-best', best); }
@@ -1044,6 +1177,7 @@ function standings(){
   return { order, winners };
 }
 async function finishMany(){
+  endButtons(false);
   if (R.kind === 'phones') ColdNet.finish();
   const { order, winners } = standings(), W = R.party[winners[0]], draw = winners.length > 1;
   const title = draw ? 'A frozen draw' : W.name + (R.kind === 'teams' && !/s$/i.test(W.name) ? ' win' : ' wins');
@@ -1071,8 +1205,211 @@ function endSky(r){
     ${cold ? '<path d="M0 60 C200 10 380 100 560 40 S760 30 800 50 L800 80 C700 60 600 90 480 80 S200 50 0 100Z" fill="#5ff2b5" opacity=".35"/>' : '<circle cx="520" cy="46" r="30" fill="#ffd36b"/><circle cx="520" cy="46" r="56" fill="#ffd36b" opacity=".25"/>'}
     <path d="M0 140 C160 120 300 150 420 134 S660 120 800 136 L800 170 L0 170Z" fill="${cold ? '#eaf5fc' : '#cfe6f2'}"/></svg>`;
 }
-$('againBtn').addEventListener('click', () => { if (R.kind === 'phones') { ColdNet.again(R.mode); return; } start(R.mode, true); });
-$('menuBtn').addEventListener('click', () => { stopTimer(); ColdNet.leave(); setFrost(0); document.body.classList.remove('multi'); paintWho(); paintTitle(); show('title'); });
+/* ---------- Bram's Expedition: nine regions of four short stages, solo ---------- */
+const EX = window.ColdExpedition || { REGIONS: [], SHELVES: [], STAGES: 4, PER_STAGE: 3, flakesFor: () => 0, mapSVG: () => '', cuthbertSVG: () => '', SAY: { map: [''] }, line: () => '' };
+const prog = store.get('tb-cold-exp', { f: {} }); if (!prog || typeof prog.f !== 'object' || !prog.f) { prog.f = {}; }
+if (!prog.i || typeof prog.i !== 'object') prog.i = {};
+let exGain = null;
+const pct = (v, of) => (v / of * 100).toFixed(2) + '%';
+const saveProg = () => store.set('tb-cold-exp', prog);
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const fk = (r, s) => +prog.f[EX.REGIONS[r].id + '-' + s] || 0;
+const need = r => EX.REGIONS[r].boss ? 2 : 1;
+const regionDone = r => [0, 1, 2, 3].every(s => fk(r, s) >= need(r));
+const regionOpen = r => r === 0 || regionDone(r - 1);
+const stageOpen = (r, s) => regionOpen(r) && (s === 0 || fk(r, s - 1) >= need(r));
+const regionFlakes = r => [0, 1, 2, 3].reduce((a, s) => a + fk(r, s), 0);
+const regionsDone = () => EX.REGIONS.filter((G, r) => regionDone(r)).length;
+const furthest = () => { let r = 0; while (r < EX.REGIONS.length - 1 && regionDone(r)) r++; return r; };
+function expTotal(){ return EX.REGIONS.reduce((a, G, r) => a + regionFlakes(r), 0); }
+const stageName = (G, s) => G.twist === 'shelf' ? EX.SHELVES[s].name : G.boss ? ['Round one', 'Round two', 'Round three', 'The final'][s] : 'Stage ' + (s + 1);
+let exSel = 0;
+
+function openMap(sel){
+  stopWind(); stopTimer(); stopTwist(); show('exped'); paintMap(sel == null ? furthest() : sel);
+  if (exGain && exGain.r === exSel) for (let i = exGain.from; i < exGain.to; i++) bell(NOTE[5 + (i - exGain.from) * 2], .35 + (i - exGain.from) * .25, 1, .05);
+  exGain = null;
+}
+function paintMap(sel){
+  exSel = sel; const here = furthest(), total = EX.REGIONS.length * EX.STAGES * 3;
+  /* when a new region opens, Bram walks there along the trail */
+  const from = typeof prog.at === 'number' && prog.at >= 0 && prog.at < here && !STILL ? prog.at : here, moved = from !== here;
+  if (prog.at !== here) { prog.at = here; saveProg(); }
+  $('expTally').innerHTML = FLAKE + esc(expTotal() + ' of ' + total + ' snowflakes');
+  const nodes = EX.REGIONS.map((G, r) => {
+    const open = regionOpen(r), done = regionDone(r);
+    return `<button class="exnode r${r}${done ? ' done' : ''}${open ? '' : ' locked'}${r === here && !done ? ' here' : ''}${moved && r === here ? ' fresh' : ''}" type="button" data-r="${r}" aria-pressed="${r === sel}" style="left:${pct(G.x, 1280)};top:${pct(G.y, 820)}" aria-label="${esc(G.name)}${open ? ', ' + regionFlakes(r) + ' of 12 snowflakes' : ', locked'}">${open ? r + 1 : LOCK}<b aria-hidden="true">${esc(G.name)}</b></button>`;
+  }).join('');
+  const F = EX.REGIONS[from], H = EX.REGIONS[here];
+  $('exMap').innerHTML = EX.mapSVG(here, moved ? here - 1 : -1) + nodes + `<div class="exbram${moved ? ' walking' : ''}" style="left:${pct(F.x, 1280)};top:${pct(F.y, 820)}">${pipSVG()}</div><div class="excuth">${EX.cuthbertSVG()}</div>`;
+  if (moved) {
+    requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('exMap').querySelector('.exbram'); if (b) { b.style.left = pct(H.x, 1280); b.style.top = pct(H.y, 820); } }));
+    for (let i = 0; i < 6; i++) noise(.1 + i * .22, .08, 2600, 2, .035);
+    bell(NOTE[4], 1.45, 1, .05); bell(NOTE[7], 1.6, 1.2, .05);
+    $('live').textContent = H.name + ' is open.';
+  }
+  $('exSay').innerHTML = EX.cuthbertSVG() + `<p><b>Cuthbert</b>“${esc(EX.SAY.map[Math.min(regionsDone(), EX.SAY.map.length - 1)])}”</p>`;
+  paintPanel();
+}
+function paintPanel(){
+  const r = exSel, G = EX.REGIONS[r], open = regionOpen(r);
+  const stages = [0, 1, 2, 3].map(s => {
+    const f = fk(r, s), ok = stageOpen(r, s), nm = stageName(G, s);
+    const g = exGain && exGain.r === r && exGain.s === s ? exGain : null;
+    const flk = [0, 1, 2].map(i => `<span class="${i < f ? 'on' : ''}${g && i >= g.from && i < g.to ? ' new' : ''}" style="--d:${g ? (.35 + (i - g.from) * .25).toFixed(2) : 0}s">${FLAKE}</span>`).join('');
+    return `<button class="exstage" type="button" data-s="${s}"${ok ? '' : ' disabled'} aria-label="${esc(nm)}: ${ok ? f + ' of 3 snowflakes' : 'locked'}"><strong>${esc(nm)}</strong><span class="fl" aria-hidden="true">${flk}</span><small aria-hidden="true">${ok ? (f ? plural(f, 'snowflake') : 'Not played yet') : 'Locked'}</small></button>`;
+  }).join('');
+  const note = !open ? 'Clear every stage of ' + EX.REGIONS[r - 1].name + ' to open this region.' : G.boss ? 'Cuthbert sets a score for every round. Beat it, which takes two snowflakes, to go on.' : 'One snowflake clears a stage. Three is as cold as it gets.';
+  $('exPanel').innerHTML = `<p class="kick">Region ${r + 1} of ${EX.REGIONS.length}</p><h3>${esc(G.name)}</h3><p class="exline">${esc(G.line)}</p><div class="exstages">${stages}</div><p class="exnote">${esc(note)}</p>`;
+}
+$('exMap').addEventListener('click', e => { const b = e.target.closest('.exnode'); if (!b) return; SFX.next(); const r = +b.dataset.r; paintMap(r); const nb = $('exMap').querySelector(`[data-r="${r}"]`); if (nb) nb.focus({ preventScroll: true }); if (window.innerWidth < 861) $('exPanel').scrollIntoView({ behavior: STILL ? 'auto' : 'smooth', block: 'nearest' }); });
+$('exPanel').addEventListener('click', e => { const b = e.target.closest('.exstage'); if (b && !b.disabled) startExp(exSel, +b.dataset.s); });
+$('exBack').addEventListener('click', () => { SFX.next(); paintTitle(); show('title'); });
+
+/* the Glacier Library draws from one shelf, still avoiding questions you've seen lately */
+function drawShelf(sh, n){
+  const want = new Set(sh.h), pool = BANK.filter(x => want.has(hash(x.q)));
+  let fresh = pool.filter(x => !seen.has(hash(x.q)));
+  if (fresh.length < n) { pool.forEach(x => seen.delete(hash(x.q))); fresh = pool; }
+  const out = shuffle(fresh).slice(0, n); out.forEach(x => seen.add(hash(x.q))); store.set('tb-cold-seen', [...seen]);
+  return out.map(build);
+}
+async function startExp(r, s){
+  actx(); SFX.next(); stopTimer(); stopTwist();
+  const G = EX.REGIONS[r], used = new Set();
+  const list = G.twist === 'shelf' ? drawShelf(EX.SHELVES[s], EX.PER_STAGE) : Array.from({ length: EX.PER_STAGE }, () => draw(G.tier, used));
+  R = { mode: 'exp', M: { name: G.name }, kind: 'solo', list, i: 0, streak: 0, exp: { r, s, G, next: null },
+    party: [{ name: 'You', col: '#2f7fd0', score: 0, picks: [], chosen: [] }] };
+  /* Cuthbert's score: the least that earns two snowflakes on these very questions */
+  if (G.boss) { const g = guessScore(list), m = list.length * 10; R.exp.target = Math.ceil(g + .35 * (m - g) - 1e-9); }
+  R.score = 0; R.picks = R.party[0].picks; R.chosen = R.party[0].chosen;
+  document.body.classList.remove('multi');
+  $('dots').innerHTML = R.list.map(() => '<i></i>').join('');
+  $('score').textContent = '0'; $('scoreWord').textContent = 'points'; $('score').parentNode.hidden = false;
+  setGauge(null); setFrost(0); paintScores();
+  $('exQuit').hidden = false; $('cuthChip').hidden = !G.boss; R.exp.beat = false; paintChip();
+  /* the story: Cuthbert's letter first, then each region's scene the first time you arrive, and his last stand */
+  if (!prog.i.setoff) { prog.i.setoff = 1; saveProg(); await cutscene('setoff', 'Bram’s Expedition', 'A letter from the Ice Palace', '“' + EX.SAY.letter + '”'); }
+  if (s === 0 && !prog.i[G.id]) { prog.i[G.id] = 1; saveProg(); await cutscene(G.scene, 'Region ' + (r + 1) + ' of ' + EX.REGIONS.length, G.name, G.intro); }
+  else if (G.boss && s === 3 && !prog.i.final) { prog.i.final = 1; saveProg(); await cutscene('palace', 'Ice Palace · The final', 'Cuthbert’s last stand', '“' + EX.SAY.final + '”'); }
+  show('play'); startWind(); ask();
+}
+
+function paintChip(){
+  if (!R || !R.exp || !R.exp.G.boss) return;
+  const beat = R.score >= R.exp.target, chip = $('cuthChip');
+  chip.innerHTML = EX.cuthbertSVG() + `<span>Cuthbert <b>${R.exp.target}</b></span>`;
+  chip.setAttribute('aria-label', beat ? 'You have beaten Cuthbert’s score of ' + R.exp.target : 'Cuthbert’s score to beat: ' + R.exp.target);
+  chip.classList.toggle('beaten', beat);
+  if (beat && !R.exp.beat) { R.exp.beat = true; SFX.cold(9); setTimeout(() => { $('live').textContent = 'You’ve beaten Cuthbert’s score.'; }, 900); }
+}
+$('exQuit').addEventListener('click', () => { if (!R || !R.exp) return; locked = true; SFX.next(); setFrost(0); openMap(R.exp.r); });
+function flurry(b){
+  if (STILL) return;
+  const r = b.getBoundingClientRect();
+  for (let i = 0; i < 12; i++) { const s = document.createElement('div'), x0 = r.left + r.width * (.15 + Math.random() * .7), y0 = r.top + r.height / 2, a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 70;
+    s.className = 'flurry'; s.style.cssText = `--x0:${x0}px;--y0:${y0}px;--x1:${x0 + Math.cos(a) * d}px;--y1:${y0 + Math.sin(a) * d - 20}px;--r:0deg;width:${5 + Math.random() * 7}px;height:${5 + Math.random() * 7}px`;
+    document.body.appendChild(s); setTimeout(() => s.remove(), 900); }
+}
+
+/* ---------- the twists ---------- */
+const TW = { timers: [], iv: 0, raf: 0 };
+function stopTwist(){ TW.timers.forEach(clearTimeout); TW.timers = []; clearInterval(TW.iv); TW.iv = 0; cancelAnimationFrame(TW.raf); TW.raf = 0; const mb = $('meltBar'); if (mb) mb.hidden = true; }
+const btnFor = k => $('opts').querySelector(`.opt[data-k="${k}"]`);
+function applyTwist(){
+  const tw = R.exp.G.twist;
+  if (tw === 'snow') [...$('opts').children].forEach(snowOver);
+  else if (tw === 'swap') TW.iv = setInterval(swapTwo, STILL ? 4200 : 3200);
+  else if (tw === 'melt') meltStart();
+}
+/* Blizzard Pass: snow covers every answer; a tap brushes one clear, and the snow drifts back */
+function snowOver(b){
+  b.classList.add('snowed'); if (!b.querySelector('.snow')) b.insertAdjacentHTML('beforeend', '<span class="snow" aria-hidden="true"></span>');
+  b.setAttribute('aria-label', 'Answer ' + ([...$('opts').children].indexOf(b) + 1) + ', under snow. Brush it clear.');
+}
+function brush(b){
+  b.classList.remove('snowed'); b.removeAttribute('aria-label'); noise(0, .22, 5200, .7, .06, 'highpass'); flurry(b);
+  $('live').textContent = b.querySelector('.txt').textContent;
+  TW.timers.push(setTimeout(() => { if (!locked && R && R.exp && R.exp.G.twist === 'snow' && b.isConnected) snowOver(b); }, 4500));
+}
+/* Aurora Observatory: two answers trade places every few seconds */
+function swapTwo(){
+  if (locked) return;
+  const box = $('opts'), kids = [...box.children]; if (kids.length < 2) return;
+  const a = Math.floor(Math.random() * kids.length); let c = Math.floor(Math.random() * (kids.length - 1)); if (c >= a) c++;
+  const A = kids[a], C = kids[c], ra = A.getBoundingClientRect(), rc = C.getBoundingClientRect();
+  box.classList.add('swapping');
+  const mark = document.createElement('i'); box.replaceChild(mark, A); box.replaceChild(A, C); box.replaceChild(C, mark);
+  [A, C].forEach(el => { el.classList.remove('aswap'); void el.offsetWidth; el.classList.add('aswap'); TW.timers.push(setTimeout(() => el.classList.remove('aswap'), 750)); });
+  [...box.children].forEach((b, i) => { b.querySelector('.key').textContent = i + 1; });
+  if (!STILL && A.animate) [[A, ra], [C, rc]].forEach(([el, r0]) => { const r1 = el.getBoundingClientRect(); el.animate([{ transform: `translate(${r0.left - r1.left}px, ${r0.top - r1.top}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+  tone(660, 0, .14, 'sine', .035, 990);
+}
+/* Meltdown: the coldest answer left melts away, then the next, until two remain */
+function meltStart(){
+  const Q = R.list[R.i], order = Q.opts.map((o, k) => k).sort((a, b) => Q.opts[b].c - Q.opts[a].c), melts = order.slice(0, Math.max(0, Q.opts.length - 2));
+  let n = 0, span = 6000, due = performance.now() + span;
+  $('meltBar').hidden = false;
+  const tick = () => {
+    if (locked || !R || !R.exp) { $('meltBar').hidden = true; return; }
+    const left = due - performance.now();
+    $('meltFill').style.transform = 'scaleX(' + clamp(left / span, 0, 1).toFixed(4) + ')'; $('meltLeft').textContent = Math.max(0, Math.ceil(left / 1000)) + 's';
+    if (left <= 0) {
+      const b = btnFor(melts[n]); n++;
+      if (b) { b.disabled = true; b.classList.add('melted'); if (!STILL) b.insertAdjacentHTML('beforeend', '<span class="drips" aria-hidden="true"><i></i><i></i><i></i></span>'); b.setAttribute('aria-label', b.querySelector('.txt').textContent + ': melted'); $('live').textContent = b.querySelector('.txt').textContent + ' melted away.'; noise(0, .5, 900, 1, .08); tone(520, 0, .4, 'sine', .05, 260); }
+      if (n >= melts.length) { $('meltBar').hidden = true; return; }
+      span = 4000; due = performance.now() + span;
+    }
+    TW.raf = requestAnimationFrame(tick);
+  };
+  TW.raf = requestAnimationFrame(tick);
+}
+/* Ice Palace: Cuthbert has something to say about every answer */
+function cuthSays(c){
+  if (!R || !R.exp || !R.exp.G.boss) return;
+  const text = c < 0 ? EX.SAY.slow : EX.line(c);
+  $('verdict').insertAdjacentHTML('beforeend', `<p class="cuthsay">${EX.cuthbertSVG().replace('class="cuthbert"', 'class="cuthbert' + (c >= 7 ? ' fluster' : '') + '"')}<span><b>Cuthbert:</b> “${esc(text)}”</span></p>`);
+}
+
+/* the end of a stage: snowflakes, saved progress, and the way on */
+function endButtons(exp, next, pass){
+  $('againBtn').textContent = exp ? (next ? 'Next stage' : pass ? 'Play it again' : 'Try again') : 'Play again';
+  $('menuBtn').textContent = exp ? 'Back to the map' : 'Choose a level';
+  $('endFlakes').hidden = !exp;
+}
+async function finishExp(){
+  const E = R.exp, G = E.G, max = R.list.length * 10, skill = skillOf(R.score, R.list), got = EX.flakesFor(skill), pass = got >= need(E.r);
+  const key = G.id + '-' + E.s, prev = fk(E.r, E.s), wasDone = regionDone(EX.REGIONS.length - 1), regionWas = regionDone(E.r);
+  if (got > prev) { prog.f[key] = got; saveProg(); }
+  exGain = got > prev ? { r: E.r, s: E.s, from: prev, to: got } : null;
+  $('exQuit').hidden = true; $('cuthChip').hidden = true;
+  const won = regionDone(EX.REGIONS.length - 1) && !wasDone, cleared = regionDone(E.r) && !regionWas;
+  if (pass) { if (E.s < 3) E.next = [E.r, E.s + 1]; else if (E.r < EX.REGIONS.length - 1) E.next = [E.r + 1, 0]; }
+  const guess = Math.round(guessScore(R.list)), col = colour(rate(skill).c);
+  const title = pass ? ['Too warm', 'One snowflake', 'Two snowflakes', 'Three snowflakes'][got] : G.boss ? 'Cuthbert wins this round' : 'Too warm to pass';
+  const line = G.boss ? '“' + (won ? EX.SAY.done : pass ? EX.SAY.win : EX.SAY.lose) + '” says Cuthbert.' : pass ? (cleared ? G.name + ' cleared! ' : '') + rate(skill).line : 'One snowflake clears a stage. Try again: the questions change every time.';
+  if (won) await cutscene('crowned', 'Bram’s Expedition', 'The Ice Palace is yours', 'Cuthbert has been out-chilled.');
+  else if (cleared && !G.boss) await cutscene('interlude', 'Region ' + (E.r + 1) + ' cleared', G.name, '“' + EX.SAY.map[Math.min(regionsDone(), EX.SAY.map.length - 1)] + '” says Cuthbert.', { r: E.r, mood: 'gloat' });
+  else if (G.boss && !pass) await cutscene('interlude', G.name + ' · ' + stageName(G, E.s), title, '“' + EX.SAY.lose + '”', { r: 8, mood: 'smug' });
+  else await cutscene(pass ? 'frozen' : 'thaw', G.name + ' · ' + stageName(G, E.s), title, plural(R.score, 'point') + ' out of ' + max);
+  show('end'); setFrost(pass ? Math.max(.4, skill) : .1); endParts(true); endButtons(true, E.next, pass);
+  $('endcard').style.setProperty('--c', col); $('rating').style.setProperty('--c', pass ? col : colour(2));
+  $('endKick').textContent = G.name + ' · ' + stageName(G, E.s); $('rating').textContent = won ? 'The Ice Palace is yours' : title; $('rline').textContent = line;
+  $('endFlakes').innerHTML = [0, 1, 2].map(i => `<span class="${i < got ? 'on' : ''}">${FLAKE}</span>`).join(''); $('endFlakes').setAttribute('aria-label', plural(got, 'snowflake') + ' out of 3'); $('endFlakes').setAttribute('role', 'img');
+  countTo($('final'), 0, R.score, 1000); $('finalOf').textContent = 'of ' + max;
+  $('stats').innerHTML = (G.boss ? `<span>Cuthbert’s score: ${E.target}</span>` : '') + `<span>Coldest picks: ${R.picks.filter(c => c === 10).length}</span><span>A blind guess: about ${guess}</span><span>${got > prev ? (prev ? 'New best!' : 'First go') : 'Best: ' + plural(prev, 'snowflake')}</span>`;
+  $('strip').innerHTML = R.picks.map((c, i) => c == null ? `<i style="--c:#8aa0b4;--n:${i}" title="No pick">·</i>` : `<i style="--c:${colour(c)};--n:${i}" title="${esc(fmtDeg(degOf(c)))}">${c}</i>`).join('');
+  $('recap').innerHTML = R.list.map((Q, i) => { const c = R.picks[i], cold = Q.opts.find(o => o.c === 10), right = Q.opts.find(o => o.c === 0); return `<li style="--c:${c == null ? '#8aa0b4' : colour(c)}">${esc(Q.q)} ${c == null ? '<b>No pick in time.</b>' : `You picked <b>${esc(R.chosen[i])}</b> (${esc(fmtDeg(degOf(c)))}).`} Right: ${esc(right.text)}. Coldest: ${esc(cold.text)}.</li>`; }).join('');
+  $('copyBtn').hidden = true;
+  $('endsky').innerHTML = endSky(pass ? 1 : 0) + '<div class="pipbox" id="pipEnd">' + pipSVG() + '</div>';
+  setPip($('pipEnd'), pass ? 'cheer frozen' : 'sweat'); pass ? SFX.freeze() : SFX.thaw();
+  for (let i = 0; i < got; i++) bell(NOTE[5 + i * 2], .45 + i * .25, 1.1, .06);
+  $('live').textContent = `${G.name}, ${stageName(G, E.s)}. ${title}. ${plural(R.score, 'point')} out of ${max}.${G.boss ? ' Cuthbert’s score was ' + E.target + '.' : ''}`;
+  $('againBtn').focus({ preventScroll: true });
+}
+
+$('againBtn').addEventListener('click', () => { if (R.exp) { const n = R.exp.next || [R.exp.r, R.exp.s]; startExp(n[0], n[1]); return; } if (R.kind === 'phones') { ColdNet.again(R.mode); return; } start(R.mode, true); });
+$('menuBtn').addEventListener('click', () => { if (R && R.exp) { stopTimer(); stopTwist(); setFrost(0); openMap(R.exp.next ? R.exp.next[0] : R.exp.r); return; } stopTimer(); ColdNet.leave(); setFrost(0); document.body.classList.remove('multi'); paintWho(); paintTitle(); show('title'); });
 $('copyBtn').addEventListener('click', () => {
   const rt = rate(skillOf(R.score, R.list));
   const txt = `Coldest Answer: ${rt.name}, ${R.score} of ${R.list.length * 10} on ${R.M.name}. ${R.picks.map(c => c == null ? '·' : c === 10 ? '❄' : c === 0 ? '♨' : c >= 7 ? '▪' : '▫').join('')} https://tierbrain.co/coldest-answer.html`;
@@ -1084,7 +1421,8 @@ document.addEventListener('keydown', e => {
   if ($('play').hidden || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.cut')) return;
   if (e.target && e.target.tagName === 'INPUT') return;
   const n = parseInt(e.key, 10);
-  if (!locked && n >= 1 && n <= R.list[R.i].opts.length) { e.preventDefault(); choose(n - 1); }
+  const nb = $('opts').children[n - 1];
+  if (!locked && n >= 1 && nb && !nb.disabled) { e.preventDefault(); nb.click(); }
   else if (locked && e.key === 'Enter' && !$('nextBtn').hidden && document.activeElement !== $('nextBtn')) { e.preventDefault(); $('nextBtn').click(); }
 });
 
@@ -1215,10 +1553,11 @@ window.ColdNet = (function(){
 /* ---------- start ---------- */
 $('heroArt').innerHTML = heroSVG();
 $('pipPlay').innerHTML = pipSVG();
+$('expIco').innerHTML = pipSVG();
 $('therm').innerHTML = thermSVG();
 $('frost').innerHTML = [1, 2, 3, 4].map(i => `<svg class="f${i}" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".85"><path d="M10 10 L120 120 M40 10 L60 40 M10 40 L40 60 M70 70 L110 60 M70 70 L60 110 M30 30 L55 22 M30 30 L22 55 M95 95 L140 100 M95 95 L100 140"/><path d="M150 20 l10 10 l-10 10 l-10-10z M20 150 l10 10 l-10 10 l-10-10z" stroke-width="1.6"/></g></svg>`).join('');
 paintWho(); paintTitle();
-window.ColdGame = { build, draw, BANK, rate, degOf, state: () => R };
+window.ColdGame = { build, draw, BANK, rate, degOf, state: () => R, exp: { start: startExp, open: openMap, progress: () => prog, hash } };
 })();
 </script>
 <script src="tb-shell.js" data-tone="light" defer></script>
