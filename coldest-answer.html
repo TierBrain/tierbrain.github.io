@@ -390,6 +390,9 @@ body.multi .opt.mine::after{display:none}
 .mode.big.exp .ico svg{display:block;width:100%;height:auto}
 .opts.swapping .opt{animation:none}
 .opts.swapping .opt.chosen{animation:tap .3s ease}.opts.swapping .opt.frozen{animation:freeze 1s ease}.opts.swapping .opt.scald{animation:shake .5s ease}
+.extop{max-width:1100px;margin:0 auto 6px;display:flex}
+.extop .btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px 6px 10px;font-size:16px}
+#exReset.sure{background:#d9503c;color:#fff;border-color:#d9503c}
 .exhead{max-width:1100px;margin:0 auto 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px 18px;flex-wrap:wrap}
 .exhead h2{margin:0;font-family:var(--head);font-size:clamp(28px,4.4vw,44px);line-height:1.02;color:var(--ink)}
 .extally{margin:0;display:flex;align-items:center;gap:6px;font-weight:900;font-size:15px;color:var(--ice)}
@@ -539,11 +542,12 @@ body.multi .opt.mine::after{display:none}
 </section>
 
 <section id="exped" class="screen" hidden aria-labelledby="expHead">
+  <div class="extop"><button class="btn ghost small" id="exBackTop" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menu</button></div>
   <div class="exhead"><div><p class="kick">Bram’s Expedition</p><h2 id="expHead">The road to the Ice Palace</h2></div><p class="extally" id="expTally"></p></div>
   <div class="exmap" id="exMap"></div>
   <div class="exsay" id="exSay"></div>
   <div class="expanel" id="exPanel" aria-live="polite"></div>
-  <div class="endbtns"><button class="btn ghost" id="exBack" type="button">Back to the menu</button></div>
+  <div class="endbtns"><button class="btn ghost" id="exBack" type="button">Back to the menu</button><button class="btn ghost" id="exReset" type="button" hidden>Start the expedition again</button></div>
 </section>
 
 <section id="lobby" class="screen" hidden aria-labelledby="lobbyHead">
@@ -1236,6 +1240,7 @@ function paintMap(sel){
   const from = typeof prog.at === 'number' && prog.at >= 0 && prog.at < here && !STILL ? prog.at : here, moved = from !== here;
   if (prog.at !== here) { prog.at = here; saveProg(); }
   $('expTally').innerHTML = FLAKE + esc(expTotal() + ' of ' + total + ' snowflakes');
+  $('exReset').hidden = !Object.keys(prog.f).length;
   const nodes = EX.REGIONS.map((G, r) => {
     const open = regionOpen(r), done = regionDone(r);
     return `<button class="exnode r${r}${done ? ' done' : ''}${open ? '' : ' locked'}${r === here && !done ? ' here' : ''}${moved && r === here ? ' fresh' : ''}" type="button" data-r="${r}" aria-pressed="${r === sel}" style="left:${pct(G.x, 1280)};top:${pct(G.y, 820)}" aria-label="${esc(G.name)}${open ? ', ' + regionFlakes(r) + ' of 12 snowflakes' : ', locked'}">${open ? r + 1 : LOCK}<b aria-hidden="true">${esc(G.name)}</b></button>`;
@@ -1264,7 +1269,16 @@ function paintPanel(){
 }
 $('exMap').addEventListener('click', e => { const b = e.target.closest('.exnode'); if (!b) return; SFX.next(); const r = +b.dataset.r; paintMap(r); const nb = $('exMap').querySelector(`[data-r="${r}"]`); if (nb) nb.focus({ preventScroll: true }); if (window.innerWidth < 861) $('exPanel').scrollIntoView({ behavior: STILL ? 'auto' : 'smooth', block: 'nearest' }); });
 $('exPanel').addEventListener('click', e => { const b = e.target.closest('.exstage'); if (b && !b.disabled) startExp(exSel, +b.dataset.s); });
-$('exBack').addEventListener('click', () => { SFX.next(); paintTitle(); show('title'); });
+const exLeave = () => { SFX.next(); resetSure(false); paintTitle(); show('title'); };
+$('exBack').addEventListener('click', exLeave); $('exBackTop').addEventListener('click', exLeave);
+/* starting again wipes the snowflakes, so it takes a second tap to confirm */
+let sureT = 0;
+function resetSure(on){ const b = $('exReset'); clearTimeout(sureT); b.classList.toggle('sure', on); b.textContent = on ? 'Tap again to wipe every snowflake' : 'Start the expedition again'; if (on) sureT = setTimeout(() => resetSure(false), 5000); }
+$('exReset').addEventListener('click', () => {
+  if (!$('exReset').classList.contains('sure')) { SFX.next(); resetSure(true); return; }
+  resetSure(false); prog.f = {}; prog.i = {}; delete prog.at; saveProg(); exGain = null;
+  SFX.thaw(); paintMap(0); $('live').textContent = 'The expedition starts again from the Frost Line.'; $('expHead').scrollIntoView({ behavior: STILL ? 'auto' : 'smooth', block: 'start' });
+});
 
 /* the Glacier Library draws from one shelf, still avoiding questions you've seen lately */
 function drawShelf(sh, n){
