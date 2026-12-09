@@ -358,6 +358,33 @@ class ExpeditionBrowserTests(unittest.TestCase):
         self.assertEqual(pg.locator('.exbram.walking').count(), 0, 'he only walks once')
         self.assertEqual(errors, [])
 
+    def test_the_map_has_a_way_out_at_the_top(self):
+        pg, errors = self.open()
+        pg.click('#expBtn')
+        box = pg.locator('#exBackTop').bounding_box()
+        self.assertLess(box['y'] + box['height'], 844, 'visible without scrolling on a phone')
+        pg.click('#exBackTop')
+        pg.wait_for_selector('#title:not([hidden])')
+        self.assertEqual(errors, [])
+
+    def test_starting_again_takes_two_taps_and_wipes_the_snowflakes(self):
+        pg, errors = self.open()
+        pg.click('#expBtn')
+        self.assertTrue(pg.is_hidden('#exReset'), 'nothing to wipe yet')
+        pg.click('#exBack')
+        pg.evaluate("localStorage.setItem('tb-cold-exp', JSON.stringify({f: {'frost-0': 3, 'frost-1': 2}, i: {setoff: 1, frost: 1}, at: 0}))")
+        pg.reload(); pg.click('#expBtn')
+        pg.click('#exReset')
+        self.assertIn('Tap again', pg.text_content('#exReset'))
+        self.assertEqual(pg.evaluate("JSON.parse(localStorage.getItem('tb-cold-exp')).f"), {'frost-0': 3, 'frost-1': 2}, 'one tap wipes nothing')
+        pg.click('#exReset')
+        saved = pg.evaluate("JSON.parse(localStorage.getItem('tb-cold-exp'))")
+        self.assertEqual(saved['f'], {}); self.assertEqual(saved['i'], {})
+        self.assertIn('0 of 108 snowflakes', pg.text_content('#expTally'))
+        self.assertTrue(pg.is_hidden('#exReset'))
+        self.assertTrue(pg.is_disabled('.exstage[data-s="1"]'))
+        self.assertEqual(errors, [])
+
     def test_the_end_screen_buttons_go_back_to_normal_after_the_expedition(self):
         pg, errors = self.open()
         pg.evaluate('ColdGame.exp.start(0, 0)')
