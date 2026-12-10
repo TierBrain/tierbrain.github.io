@@ -85,7 +85,7 @@ class ColdestBankTests(unittest.TestCase):
 
     def test_the_bank_is_large_and_every_level_is_well_stocked(self):
         per = {t: sum(1 for q in self.qs if q['t'] == t) for t in (1, 2, 3, 4)}
-        self.assertGreaterEqual(len(self.qs), 220)
+        self.assertGreaterEqual(len(self.qs), 270)
         self.assertTrue(all(n >= 40 for n in per.values()), per)
         self.assertEqual(len({q['q'] for q in self.qs}), len(self.qs))
 
