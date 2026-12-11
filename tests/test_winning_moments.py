@@ -133,6 +133,25 @@ class WinningMomentBrowser(unittest.TestCase):
                 self.assertIsNone(AWARD_EMOJI.search(pg.inner_text('#banner') + pg.inner_text('#hofList')))
                 ctx.close()
 
+    def test_show_titles_fit_the_screen_on_an_upright_phone(self):
+        # The Big Quiz sign and the Hold The Throne banner shrink their lettering to fit a narrow screen
+        for page, show, title in (('show-gen.html', 'quiz', 'The Big Quiz'), ('throne.html', 'throne', 'Hold The Throne')):
+            with self.subTest(show=show):
+                ctx, pg, errors = self.open(page, 390, 844, motion='no-preference')
+                pg.evaluate("""(title) => { window.__fit = []; const f = CanvasRenderingContext2D.prototype.fillText;
+                  CanvasRenderingContext2D.prototype.fillText = function (t, x, y) {
+                    if (t === title) { const m = this.getTransform(), w = this.measureText(t).width * m.a, cx = x * m.a + m.e;
+                      window.__fit.push([cx - w / 2, cx + w / 2, this.canvas.width]); }
+                    return f.apply(this, arguments); };
+                  const st = document.createElement('div'); st.style.cssText = 'position:fixed;inset:0;z-index:99999';
+                  document.body.appendChild(st); TBScenes.play(st, %r, 'opening', { muted:true }); }""" % show, title)
+                pg.wait_for_function('window.__fit.length > 20', timeout=15000)
+                left, right, width = pg.evaluate('window.__fit[window.__fit.length - 1]')
+                self.assertGreaterEqual(left, 0, title)
+                self.assertLessEqual(right, width, title)
+                self.assertEqual(errors, [])
+                ctx.close()
+
     def test_creak_summit_uses_drawn_icons(self):
         ctx, pg, errors = self.open('creak.html', 390, 844)
         pg.evaluate("() => { try { localStorage.setItem('tb-cutscenes-guide', '0'); } catch (e) {} win(); }")
