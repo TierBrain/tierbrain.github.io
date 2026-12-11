@@ -356,6 +356,7 @@
   .queue .qq span{background:linear-gradient(180deg,#7a2a1f,#5a1e16); color:#fbf1e2; border-radius:4px 4px 10px 10px; clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%); padding:6px 14px 10px;}
   .banner{font-family:'Baloo 2','Nunito',sans-serif; position:relative; margin:30px 0; border-radius:4px; color:#fbf1e2;
     background:linear-gradient(180deg,#a8362a,#7a2a1f); box-shadow:0 0 0 3px var(--brass), 0 20px 40px rgba(0,0,0,.5);}
+  .banner .ans{font-family:'Nunito',sans-serif; font-weight:700; font-size:clamp(18px,.62em,34px); color:#fbf1e2; margin-top:12px;} .banner .ans b{color:#f2d27a; font-weight:900;}
   .banner::before, .banner::after{content:""; position:absolute; top:12px; bottom:-12px; width:44px; background:#5a1812; z-index:-1;}
   .banner::before{left:-30px; clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%);} .banner::after{right:-30px; clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%);}
 
@@ -996,6 +997,9 @@ function renderLobby(){
   else { pl.innerHTML=''; live.forEach(p=>{ const s=document.createElement('span'); s.className='pchip'; s.textContent=p.name; pl.appendChild(s); }); }
   $('startBtn').disabled = live.length<2||roomOpening||starting||access.busy();
 }
+// Everyone watching the big screen sees the right answer, including when nobody got it.
+function revealAnswer(){ const q=G.q; if(!q||!q.opts||!(q.correctIdx>=0)||q.correctIdx>=q.opts.length) return '';
+  return '<div class="ans">Answer: <b>'+esc(q.opts[q.correctIdx])+'</b></div>'; }
 function render(){
   if(G.phase==='lobby'){ renderLobby(); return; }
   const showBanner = (G.phase==='reveal'||G.phase==='between'||G.phase==='gameover'||G.phase==='finintro');
@@ -1007,7 +1011,7 @@ function render(){
     else if(G.phase==='reveal'){ const k=G.revealKind||''; const sig=G.qId+'|'+G.revealMsg; if(!(k && b.dataset.sig===sig)){   // a re-render must not restart the dethroning animation
     b.dataset.sig=k?sig:''; b.className='banner '+(G.revealOk?'good':'bad')+(k?(' fallen'+(k==='fallenbig'?' big':'')):'');
     const crown=k?'<svg class="fall-crown" viewBox="0 0 100 70" aria-hidden="true"><path d="M8 58 L14 18 L36 38 L50 8 L64 38 L86 18 L92 58 Z" fill="#e6b655" stroke="#f2d27a" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="58" width="84" height="8" rx="2" fill="#c98a1c"/><circle cx="14" cy="16" r="5" fill="#f2d27a"/><circle cx="50" cy="6" r="5" fill="#f2d27a"/><circle cx="86" cy="16" r="5" fill="#f2d27a"/></svg>':'';
-    b.innerHTML=(k?crown+'<div class="fall-title">THE THRONE HAS FALLEN!</div>':'')+esc(G.revealMsg)+'<div class="sub">'+esc(G.revealSub||'')+'</div>';
+    b.innerHTML=(k?crown+'<div class="fall-title">THE THRONE HAS FALLEN!</div>':'')+esc(G.revealMsg)+'<div class="sub">'+esc(G.revealSub||'')+'</div>'+revealAnswer();
     if(k==='fallenbig'){ document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); setTimeout(function(){ document.body.classList.remove('shake'); }, 700); } } }
     else if(G.phase==='between'){ b.className='banner'; b.innerHTML='<div class="sub" style="font-size:22px">'+esc(G.betweenMsg||'')+'</div>'; }
     else if(G.phase==='gameover'){ b.className='banner good'; const su=G.summary||{}; const sk=su.streakKing;
