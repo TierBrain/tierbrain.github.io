@@ -266,6 +266,20 @@ await afterReveal();assert.match(messages.at(-1),/Next:/);
 G.qIndex=G.qTotal;await afterReveal();assert.match(messages.at(-1),/last question/i);assert.doesNotMatch(messages.at(-1),/Next:/);
 ''')
 
+    def test_reveal_banner_shows_the_right_answer_even_when_nobody_got_it(self):
+        for name in HOSTS:
+            with self.subTest(name=name):
+                source=(ROOT/name).read_text()
+                helper=section(source,'function revealAnswer(){','function render(){')
+                reveal=section(source,"else if(G.phase==='reveal'){","else if(G.phase==='between'){")
+                self.assertIn('revealAnswer()', reveal)
+                self.node("function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}\nlet G={q:{q:'Which planet?',opts:['Venus','Jupiter','Mars','<Saturn>'],correctIdx:2}};\n"+helper,r'''
+assert.match(revealAnswer(),/Answer: <b>Mars<\/b>/);
+G.q.correctIdx=3;assert.match(revealAnswer(),/&lt;Saturn>/);
+G.q.correctIdx=-1;assert.equal(revealAnswer(),'');
+G.q=null;assert.equal(revealAnswer(),'');
+''')
+
     def test_delayed_transition_is_discarded_after_new_room(self):
         for name in HOSTS:
             with self.subTest(name=name):
