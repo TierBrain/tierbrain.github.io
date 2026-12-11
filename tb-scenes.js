@@ -113,7 +113,7 @@
       var on = RM || (Math.floor(t*8) + i) % 2 === 0; X.fillStyle = on ? '#ffe296' : 'rgba(150,110,60,.6)'; X.beginPath(); X.arc(px, py, Math.max(1.6, H*.006), 0, 7); X.fill(); }
     var g = X.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, '#f2d27a'); g.addColorStop(1, '#e0a458');
     X.fillStyle = g; X.textAlign = 'center'; X.textBaseline = 'middle';
-    X.font = '800 ' + Math.round(bh*(sub ? .32 : .44)) + 'px ' + FONT; X.fillText(title, W/2, by + bh*(sub ? .4 : .53));
+    var fs = Math.round(bh*(sub ? .32 : .44)); X.font = '800 ' + fs + 'px ' + FONT; while (fs > 12 && X.measureText(title).width > bw*.86) { fs -= 2; X.font = '800 ' + fs + 'px ' + FONT; } X.fillText(title, W/2, by + bh*(sub ? .4 : .53));
     if(sub){ X.fillStyle = '#fbf1e2'; X.font = '700 ' + Math.round(bh*.16) + 'px ' + FONT; X.fillText(sub, W/2, by + bh*.74); }
   }
 
@@ -224,7 +224,7 @@
     X.fillStyle = g; X.fillRect(cx - half, cy - rh/2, half*2, rh);
     X.fillStyle = '#e6b655'; X.fillRect(cx - half, cy - rh/2, half*2, Math.max(2, rh*.06)); X.fillRect(cx - half, cy + rh/2 - Math.max(2, rh*.06), half*2, Math.max(2, rh*.06));
     X.beginPath(); X.rect(cx - half, cy - rh/2, half*2, rh); X.clip();
-    X.fillStyle = '#fbf1e2'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.font = '800 ' + Math.round(rh*.58) + 'px ' + FONT; X.fillText(text, cx, cy + rh*.04);
+    X.fillStyle = '#fbf1e2'; X.textAlign = 'center'; X.textBaseline = 'middle'; var fs = Math.round(rh*.58); X.font = '800 ' + fs + 'px ' + FONT; while (fs > 12 && X.measureText(text).width > rw*.88) { fs -= 2; X.font = '800 ' + fs + 'px ' + FONT; } X.fillText(text, cx, cy + rh*.04);
     X.restore();
   }
 
