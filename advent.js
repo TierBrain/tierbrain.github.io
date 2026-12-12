@@ -46,6 +46,6 @@
   var q = document.getElementById('qotd'), slot = document.getElementById('adventQ');
   if(q && slot){ var ph = q.nextElementSibling; slot.appendChild(q); if(ph && ph.classList.contains('qotd-ph')) slot.appendChild(ph); }
   var more = document.getElementById('adventMore'), shop = document.getElementById('adventShop') || more;
-  if(shop) ['xmasOffer', 'xmasMore'].forEach(function(id){ var e = document.getElementById(id); if(e) shop.appendChild(e); });
+  if(shop) ['challengeCardHero', 'xmasOffer', 'xmasMore'].forEach(function(id){ var e = document.getElementById(id); if(e) shop.appendChild(e); });
   var qm = document.querySelector('.hero a.hero-new[href="quiz-maker.html"]'); if(more && qm) more.appendChild(qm);
 })();
