@@ -195,6 +195,8 @@ class ChallengeCardBrowserTests(unittest.TestCase):
         passed = p.evaluate('decodeCard(window.__copied.split("#c=")[1])')
         self.assertEqual(passed['m'], 'Ella'); self.assertEqual(passed['s'], 5); self.assertEqual(passed['k'], ids)
         self.assertEqual(passed['x'], ''); self.assertEqual(passed['t'], '')
+        self.assertNotIn('Mum', str(passed))
+        self.assertIn('so yours goes no further', page_text())
         self.assertEqual(self.errors, [])
         self.assertFalse(any('Mum' in u or 'Ella' in u for u in self.outside), self.outside)
 
@@ -210,6 +212,17 @@ class ChallengeCardBrowserTests(unittest.TestCase):
         p.goto(link); p.click('#openBtn'); p.click('#startBtn')
         self.answer_all(right=False)
         self.assertIn('A draw! You both scored 0.', p.inner_text('#endVerdict'))
+
+    def test_six_card_fronts_each_draw_and_can_be_sent(self):
+        p = self.page; p.goto(self.base); p.wait_for_selector('#fronts button')
+        self.assertEqual(p.locator('#fronts button').count(), 6)
+        self.assertEqual(p.evaluate('FRONTS.map(f => f.name)')[:3], ['Robin', 'Snowy cottage', 'Bram and Cuthbert'])
+        for i in range(6):
+            p.locator('#fronts button').nth(i).click()
+            self.assertEqual(p.locator('#fronts button').nth(i).get_attribute('aria-pressed'), 'true')
+            self.assertGreater(p.locator('#fronts button').nth(i).locator('svg *').count(), 10)
+        self.assertEqual(p.evaluate('cleanCard({v:1,f:5,m:"Mum",t:"",s:3,k:[0,1,2,3,4],x:""}).f'), 5)
+        self.assertEqual(self.errors, [])
 
     def test_broken_link_is_explained(self):
         p = self.page; p.goto(self.base + '#c=abc'); p.wait_for_selector('#badView', state='visible')
