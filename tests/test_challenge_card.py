@@ -21,7 +21,9 @@ PAGE = ROOT / 'challenge-card.html'
 ENGINE = ROOT / 'challenge-card.js'
 BIBLE_PAGE = ROOT / 'bible-challenge.html'
 FRONT_NAMES = ['Robin', 'Snowy cottage', 'Bram and Cuthbert', 'Night Express', 'Stable under the star', 'Robins and a cracker',
-               'Ark and rainbow', 'Lamp and scroll', 'Dove and olive leaf']
+               'Ark and rainbow', 'Lamp and scroll', 'Dove and olive leaf',
+               'Bram and Cuthbert on the ice', 'Big brain', 'Robins in the ring', 'Birthday cake']
+YEAR_ROUND = FRONT_NAMES[9:]
 
 
 def page_text():
@@ -352,7 +354,12 @@ class ChallengeCardBrowserTests(unittest.TestCase):
         p = self.page; p.goto(self.base); p.wait_for_selector('#setBtns .pick')
         self.assertEqual(p.locator('#setBtns .pick').all_inner_texts(), ['General knowledge', 'Bible'])
         self.assertEqual(p.inner_text('#setBtns [aria-pressed="true"]'), 'General knowledge')
-        self.assertGreater(p.locator('#fronts button').count(), 0)
+        self.assertEqual(self.front_names(), YEAR_ROUND)
+        for i in range(len(YEAR_ROUND)):
+            self.assertGreater(p.locator('#fronts button').nth(i).locator('svg *').count(), 10)
+        p.click('#setBtns .pick >> text="Bible"')
+        self.assertEqual(self.front_names(), ['Ark and rainbow', 'Lamp and scroll', 'Dove and olive leaf'])
+        p.click('#setBtns .pick >> text="General knowledge"')
         old = self.base + '#c=' + p.evaluate('c => encodeCard(c)', V1_CARD)
         self.take(old)
         self.assertEqual(p.evaluate('round.map(r => BANK.findIndex(b => b.q === r.q))'), V1_CARD['k'])
@@ -395,6 +402,17 @@ class ChallengeCardBrowserTests(unittest.TestCase):
             self.assertGreater(p.locator('#fronts button').nth(i).locator('svg *').count(), 10)
         self.assertEqual(p.evaluate('cleanCard({v:1,f:5,m:"Mum",t:"",s:3,k:[0,1,2,3,4],x:""}).f'), 5)
         self.assertEqual(self.errors, [])
+
+    def front_names(self):
+        return self.page.evaluate('[...document.querySelectorAll("#fronts button")].map(b => b.getAttribute("aria-label"))')
+
+    def test_fronts_suit_the_question_set_at_christmas(self):
+        p = self.page; p.goto(self.base); p.wait_for_selector('#fronts button')
+        self.assertEqual(self.front_names(), FRONT_NAMES[:6])
+        p.click('#setBtns .pick >> text="General knowledge"')
+        self.assertEqual(self.front_names(), FRONT_NAMES[:6] + YEAR_ROUND)
+        p.click('#setBtns .pick >> text="Bible"')
+        self.assertEqual(self.front_names(), ['Stable under the star', 'Ark and rainbow', 'Lamp and scroll', 'Dove and olive leaf'])
 
     def bible_page(self):
         return self.base.replace('challenge-card.html', 'bible-challenge.html')
