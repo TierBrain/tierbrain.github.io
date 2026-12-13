@@ -119,3 +119,12 @@ textarea{resize:vertical;min-height:70px}
 @media (hover:hover){ .pick:hover{border-color:var(--gold)} }
 .btn:disabled{opacity:.6;cursor:default}
 #introTitle{padding:0 26px}
+/* holly only on Christmas cards */
+body:not([data-deck="xmas"]) .holly{display:none}
+/* the Bible Challenge Card page */
+body[data-theme="bible"]{--ink:#0a0e1c;--plum:#121a34;--raised:#1b2446;background:radial-gradient(ellipse 120% 70% at 50% -10%,#26326a 0%,var(--plum) 45%,var(--ink) 100%) fixed,var(--ink)}
+/* non-Christmas cards come in a navy envelope; Bible cards use a blue accent */
+body:not([data-deck="xmas"]) .env-back{background:#1d3566}
+body:not([data-deck="xmas"]) .env-front{background:#24427e}
+body:not([data-deck="xmas"]) .env-flap::before{background:#2c4f93}
+body[data-deck="bible"]{--berry:#2f5fb3}

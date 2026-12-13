@@ -4,13 +4,16 @@
 const $ = id => document.getElementById(id);
 const ROUND = 5, LIMITS = { name: 20, msg: 200 };
 
-/* ---------- card fronts (original art; Bram and Cuthbert from Coldest Answer) ---------- */
+/* ---------- card fronts (original art; Bram and Cuthbert from Coldest Answer). 'season' limits when a front is offered, 'sets' which questions it suits ---------- */
 function snowDots(seed, n, w, h, col){ let s = seed, o = ''; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < n; i++) o += `<circle cx="${(r() * w).toFixed(1)}" cy="${(r() * h).toFixed(1)}" r="${(1 + r() * 2.2).toFixed(1)}" fill="${col}" opacity="${(.5 + r() * .5).toFixed(2)}"/>`; return o; }
 const TITLE = (fill, y) => `<text x="150" y="${y}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="700" font-size="30" fill="${fill}">Merry Christmas</text>`;
+const BFOOT = (fill) => `<text x="150" y="378" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="${fill}" opacity=".75">A CHALLENGE CARD</text>`;
+const BTITLE = (fill, y) => `<text x="150" y="${y}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="700" font-size="30" fill="${fill}">Bible Challenge</text>`;
+const BLINE = (fill, y, text) => `<text x="150" y="${y}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="14" fill="${fill}">${text}</text>`;
 const ROBIN_L = '<defs><radialGradient id="rbla" cx=".66" cy=".34" r=".8"><stop offset="0" stop-color="#f9884e"/><stop offset=".6" stop-color="#e2582c"/><stop offset="1" stop-color="#c8431d"/></radialGradient><linearGradient id="rblb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a07b54"/><stop offset="1" stop-color="#75563a"/></linearGradient><clipPath id="rblc"><ellipse cx="102" cy="108" rx="66" ry="60"/></clipPath></defs><g><path d="M46 116 Q6 108 2 136 Q30 140 54 132 Z" fill="#6e5236"/><path d="M52 124 Q18 130 12 152 Q40 148 60 136 Z" fill="#5c432c"/></g><path d="M92 160 L86 193 M112 160 L116 193 M76 194 L97 194 M107 194 L128 194" stroke="#8a6248" stroke-width="5" stroke-linecap="round" fill="none"/><g><ellipse cx="102" cy="108" rx="66" ry="60" fill="url(#rblb)"/><g clip-path="url(#rblc)"><ellipse cx="134" cy="102" rx="48" ry="50" fill="url(#rbla)"/><ellipse cx="108" cy="162" rx="56" ry="28" fill="#f7f1e6"/><ellipse cx="84" cy="66" rx="40" ry="18" fill="#fff" opacity=".1"/></g><g><path d="M58 96 Q86 86 106 112 Q94 142 58 138 Q44 116 58 96 Z" fill="#735638"/><path d="M64 110 Q84 110 97 123 M62 121 Q78 122 89 131" stroke="#5a4129" stroke-width="3" fill="none" stroke-linecap="round"/></g><g><circle cx="138" cy="76" r="9.5" fill="#1d130e"/><circle cx="141.5" cy="72.5" r="3.2" fill="#fff"/></g><path d="M162 81 L186 87 L162 89 Z" fill="#4a3526"/><path d="M162 88 L182 89 L162 95 Z" fill="#33241a"/><path d="M74 132 Q104 150 152 128 L156 142 Q106 166 72 146 Z" fill="#c8352b"/><path d="M74 132 Q104 150 152 128" stroke="rgba(255,255,255,.35)" stroke-width="2.5" fill="none"/><g><path d="M84 142 L78 178 L93 178 L97 146 Z" fill="#c8352b"/><path d="M80 168 L94 168 M80.5 173 L93.5 173" stroke="rgba(0,0,0,.28)" stroke-width="2"/></g></g>', ROBIN_R = '<defs><radialGradient id="rbra" cx=".66" cy=".34" r=".8"><stop offset="0" stop-color="#f9884e"/><stop offset=".6" stop-color="#e2582c"/><stop offset="1" stop-color="#c8431d"/></radialGradient><linearGradient id="rbrb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a07b54"/><stop offset="1" stop-color="#75563a"/></linearGradient><clipPath id="rbrc"><ellipse cx="102" cy="108" rx="66" ry="60"/></clipPath></defs><g><path d="M46 116 Q6 108 2 136 Q30 140 54 132 Z" fill="#6e5236"/><path d="M52 124 Q18 130 12 152 Q40 148 60 136 Z" fill="#5c432c"/></g><path d="M92 160 L86 193 M112 160 L116 193 M76 194 L97 194 M107 194 L128 194" stroke="#8a6248" stroke-width="5" stroke-linecap="round" fill="none"/><g><ellipse cx="102" cy="108" rx="66" ry="60" fill="url(#rbrb)"/><g clip-path="url(#rbrc)"><ellipse cx="134" cy="102" rx="48" ry="50" fill="url(#rbra)"/><ellipse cx="108" cy="162" rx="56" ry="28" fill="#f7f1e6"/><ellipse cx="84" cy="66" rx="40" ry="18" fill="#fff" opacity=".1"/></g><g><path d="M58 96 Q86 86 106 112 Q94 142 58 138 Q44 116 58 96 Z" fill="#735638"/><path d="M64 110 Q84 110 97 123 M62 121 Q78 122 89 131" stroke="#5a4129" stroke-width="3" fill="none" stroke-linecap="round"/></g><g><circle cx="138" cy="76" r="9.5" fill="#1d130e"/><circle cx="141.5" cy="72.5" r="3.2" fill="#fff"/></g><path d="M162 81 L186 87 L162 89 Z" fill="#4a3526"/><path d="M162 88 L182 89 L162 95 Z" fill="#33241a"/><path d="M74 132 Q104 150 152 128 L156 142 Q106 166 72 146 Z" fill="#1f6b45"/><path d="M74 132 Q104 150 152 128" stroke="rgba(255,255,255,.35)" stroke-width="2.5" fill="none"/><g><path d="M84 142 L78 178 L93 178 L97 146 Z" fill="#1f6b45"/><path d="M80 168 L94 168 M80.5 173 L93.5 173" stroke="rgba(0,0,0,.28)" stroke-width="2"/></g></g>';
 const FRONTS = [
-  { name: 'Robin', season: 'xmas', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A robin on a snowy holly branch">
+  { name: 'Robin', season: 'xmas', sets: ['xmas', 'gk'], svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A robin on a snowy holly branch">
     <defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf4e6"/><stop offset="1" stop-color="#efe0c6"/></linearGradient></defs>
     <rect width="300" height="400" fill="url(#rb)"/>${snowDots(7, 40, 300, 400, '#d9c7a8')}
     <rect x="12" y="12" width="276" height="376" rx="14" fill="none" stroke="#c8352b" stroke-width="3" opacity=".5"/>
@@ -33,7 +36,7 @@ const FRONTS = [
       <path d="M-6 84 L-6 100 M12 84 L12 100" stroke="#3a2614" stroke-width="3" stroke-linecap="round"/>
     </g>
     <text x="150" y="364" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#a32a22" opacity=".75">A CHALLENGE CARD</text></svg>` },
-  { name: 'Snowy cottage', season: 'xmas', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A snowy cottage at night with glowing windows">
+  { name: 'Snowy cottage', season: 'xmas', sets: ['xmas', 'gk'], svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A snowy cottage at night with glowing windows">
     <defs><linearGradient id="cs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a3a"/><stop offset=".7" stop-color="#253f73"/><stop offset="1" stop-color="#3b5f95"/></linearGradient>
     <radialGradient id="cg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd77a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd77a" stop-opacity="0"/></radialGradient></defs>
     <rect width="300" height="400" fill="url(#cs)"/>${snowDots(11, 46, 300, 260, '#ffffff')}
@@ -54,7 +57,7 @@ const FRONTS = [
     <rect x="140" y="270" width="20" height="42" rx="3" fill="#3b2216"/>
     <circle cx="150" cy="262" r="7" fill="none" stroke="#2a8457" stroke-width="4"/><circle cx="150" cy="268" r="2" fill="#c8352b"/>
     <text x="150" y="372" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#3b5f95" opacity=".85">A CHALLENGE CARD</text></svg>` },
-  { name: 'Bram and Cuthbert', season: 'xmas', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bram the penguin and Cuthbert the walrus by a Christmas tree">
+  { name: 'Bram and Cuthbert', season: 'xmas', sets: ['xmas', 'gk'], svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bram the penguin and Cuthbert the walrus by a Christmas tree">
     <defs><linearGradient id="bc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ee"/><stop offset="1" stop-color="#e3f2fb"/></linearGradient></defs>
     <rect width="300" height="400" fill="url(#bc)"/>${snowDots(5, 44, 300, 300, '#ffffff')}
     ${TITLE('#0f2a4a', 72)}
@@ -70,7 +73,7 @@ const FRONTS = [
     <g transform="translate(14 222) scale(.86)"><ellipse cx="60" cy="145" rx="34" ry="4.5" fill="rgba(10,30,50,.18)"/><g class="bod"><ellipse cx="44" cy="139" rx="13" ry="5.5" fill="#f29a2e"/><ellipse cx="76" cy="139" rx="13" ry="5.5" fill="#f29a2e"/><path class="wingL" d="M28 76 C12 92 10 112 16 124 C24 116 30 104 32 92Z" fill="#1a2944"/><path class="wingR" d="M92 76 C108 92 110 112 104 124 C96 116 90 104 88 92Z" fill="#1a2944"/><ellipse cx="60" cy="90" rx="37" ry="50" fill="#1a2944"/><ellipse cx="60" cy="102" rx="26" ry="35" fill="#fbfdff"/><circle cx="49" cy="58" r="8" fill="#fbfdff"/><circle cx="71" cy="58" r="8" fill="#fbfdff"/><circle cx="50" cy="59" r="4.2" fill="#11233a"/><circle cx="72" cy="59" r="4.2" fill="#11233a"/><circle cx="51.4" cy="57.3" r="1.5" fill="#fff"/><circle cx="73.4" cy="57.3" r="1.5" fill="#fff"/><rect class="lid" x="40" y="50" width="40" height="17" fill="#1a2944"/><circle class="blush" cx="41" cy="70" r="4.2" fill="#f4a3a3" opacity=".75"/><circle class="blush" cx="79" cy="70" r="4.2" fill="#f4a3a3" opacity=".75"/><path d="M53 67 L67 67 L60 76Z" fill="#f29a2e"/><path d="M78 89 L90 118 L77 119 L71 92Z" fill="#fbfdff" stroke="#0f2a4a" stroke-width="1.6" stroke-linejoin="round"/><path d="M71.7 95L80.5 95L82.1 99L72.6 99ZM73.4 103L83.8 103L85.4 107L74.3 107ZM75.2 111L87.1 111L88.8 115L76.1 115Z" fill="#2b4f93"/><path d="M27 78 Q60 92 93 78 L93 88 Q60 102 27 88Z" fill="#fbfdff"/><path d="M31 79.6L35.5 81.1L35.5 91.1L31 89.6ZM40 82.4L44.5 83.5L44.5 93.5L40 92.4ZM49 84.2L53.5 84.7L53.5 94.7L49 94.2ZM58 85.0L62.5 85.0L62.5 95.0L58 95.0ZM67 84.7L71.5 84.1L71.5 94.1L67 94.7ZM76 83.4L80.5 82.3L80.5 92.3L76 93.4ZM85 81.0L89.5 79.4L89.5 89.4L85 91.0Z" fill="#2b4f93"/><path d="M27 78 Q60 92 93 78 L93 88 Q60 102 27 88Z" fill="none" stroke="#0f2a4a" stroke-width="1.6" stroke-linejoin="round"/><path d="M25 66 C23 22 97 22 95 66" fill="none" stroke="#2a73b8" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="66" r="12.5" fill="#9fdcff" stroke="#2a73b8" stroke-width="2.2"/><circle cx="24" cy="66" r="6.5" fill="#d8f2ff"/><circle cx="96" cy="66" r="12.5" fill="#9fdcff" stroke="#2a73b8" stroke-width="2.2"/><circle cx="96" cy="66" r="6.5" fill="#d8f2ff"/></g></g>
     <g transform="translate(160 236) scale(.84)"><ellipse cx="80" cy="144" rx="52" ry="5" fill="rgba(10,30,50,.18)"/><g class="cb"><path d="M28 144 C20 100 34 50 80 46 C126 50 140 100 132 144Z" fill="#8b5e3c"/><path d="M22 132 C10 128 8 140 20 144 L40 144Z M138 132 C150 128 152 140 140 144 L120 144Z" fill="#6e4528"/><circle cx="66" cy="62" r="4" fill="#11233a"/><circle cx="94" cy="62" r="4" fill="#11233a"/><path d="M56 66 h20 a6 6 0 0 1 -20 0Z M84 66 h20 a6 6 0 0 1 -20 0Z" fill="none" stroke="#c98a12" stroke-width="2.4"/><path d="M76 66 h8" stroke="#c98a12" stroke-width="2.4"/><path class="brow" d="M60 58 l12 2 M100 58 l-12 2" stroke="#3b2414" stroke-width="3" stroke-linecap="round"/><ellipse cx="70" cy="82" rx="14" ry="11" fill="#c79a74"/><ellipse cx="90" cy="82" rx="14" ry="11" fill="#c79a74"/><circle cx="80" cy="74" r="4" fill="#3b2414"/><path d="M70 90 C68 104 70 112 72 116 C76 110 76 100 76 92Z M90 90 C92 104 90 112 88 116 C84 110 84 100 84 92Z" fill="#fbfdff" stroke="#b9c6d2" stroke-width="1.2"/><path d="M66 124 L80 130 L94 124 L94 136 L80 130 L66 136Z" fill="#2a73b8"/><circle cx="80" cy="130" r="3" fill="#0f2a4a"/></g><path d="M50 52 C54 26 92 14 112 30 L104 48 Z" fill="#c8352b"/><path d="M46 50 C70 42 96 42 116 48" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="114" cy="28" r="8" fill="#fff"/></g>
     <text x="150" y="384" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#2b4f93" opacity=".8">A CHALLENGE CARD</text></svg>` },
-  { name: 'Night Express', season: 'xmas', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A steam train with glowing windows crossing snowy hills under a big moon">
+  { name: 'Night Express', season: 'xmas', sets: ['xmas', 'gk'], svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A steam train with glowing windows crossing snowy hills under a big moon">
     <defs><linearGradient id="nx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0f2a"/><stop offset=".75" stop-color="#1b2440"/><stop offset="1" stop-color="#2f4a6e"/></linearGradient></defs>
     <rect width="300" height="400" fill="url(#nx)"/>${snowDots(13, 40, 300, 300, '#f3e6c8')}
     <circle cx="150" cy="178" r="82" fill="#f3e6c8" opacity=".12"/><circle cx="150" cy="178" r="62" fill="#f3e6c8"/><circle cx="150" cy="178" r="62" fill="none" stroke="#f2a93b" stroke-width="4" opacity=".6"/>
@@ -95,7 +98,7 @@ const FRONTS = [
       <path d="M132 43 L164 43" stroke="#f2a93b" stroke-width="3"/>
     </g>
     <text x="150" y="372" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#2f4a6e" opacity=".9">A CHALLENGE CARD</text></svg>` },
-  { name: 'Stable under the star', season: 'xmas', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A stable glowing under a bright star">
+  { name: 'Stable under the star', season: 'xmas', sets: ['xmas', 'gk', 'bible'], svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A stable glowing under a bright star">
     <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1030"/><stop offset=".7" stop-color="#24305e"/><stop offset="1" stop-color="#3d3a6a"/></linearGradient>
     <radialGradient id="sg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
     <linearGradient id="sb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c9" stop-opacity=".55"/><stop offset="1" stop-color="#fff4c9" stop-opacity="0"/></linearGradient></defs>
@@ -116,7 +119,7 @@ const FRONTS = [
     <g transform="translate(164 272)"><path d="M0 48 C0 16 8 4 18 2 C28 4 36 16 36 48Z" fill="#7a5233"/><circle cx="18" cy="-4" r="9" fill="#d9b28a"/><path d="M8 -8 C10 -16 26 -16 28 -8Z" fill="#a37a52"/></g>
     <g transform="translate(138 300)"><path d="M0 0 L24 0 L20 12 L4 12Z" fill="#8a5a36"/><path d="M2 16 L-4 22 M22 16 L28 22" stroke="#6b4429" stroke-width="3" stroke-linecap="round"/><path d="M2 0 Q12 -4 22 0" stroke="#e8c96a" stroke-width="3" fill="none"/><ellipse cx="12" cy="-2" rx="8" ry="4.5" fill="#fbf1e2"/><circle cx="17" cy="-3" r="2.6" fill="#e9c9a3"/></g>
     <text x="150" y="378" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#f2d27a" opacity=".75">A CHALLENGE CARD</text></svg>` },
-  { name: 'Robins and a cracker', season: 'xmas', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two robins in scarves pulling a Christmas cracker">
+  { name: 'Robins and a cracker', season: 'xmas', sets: ['xmas', 'gk'], svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two robins in scarves pulling a Christmas cracker">
     <defs><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a72"/><stop offset=".55" stop-color="#8a5f8e"/><stop offset="1" stop-color="#e6a98a"/></linearGradient></defs>
     <rect width="300" height="400" fill="url(#dk)"/>${snowDots(23, 46, 300, 320, '#ffffff')}
     ${TITLE('#fff4e3', 70)}
@@ -131,7 +134,78 @@ const FRONTS = [
       <path d="M-10 -8 V8 M10 -8 V8" stroke="#f2d27a" stroke-width="3"/><path d="M-3 -4 L3 4 M3 -4 L-3 4" stroke="#f2d27a" stroke-width="2"/>
     </g>
     <g fill="#f2d27a"><path d="M150 168 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1Z"/><circle cx="130" cy="178" r="2.5"/><circle cx="172" cy="174" r="2.5"/></g>
-    <text x="150" y="374" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#8a5f8e" opacity=".9">A CHALLENGE CARD</text></svg>` }
+    <text x="150" y="374" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#8a5f8e" opacity=".9">A CHALLENGE CARD</text></svg>` },
+  /* Bible fronts, added December 2026. Cards store a front by its number, so only ever add to the end. */
+  { name: 'Ark and rainbow', sets: ['bible'], svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Noah's ark on calm water under a rainbow">
+    <defs><linearGradient id="ak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6d9"/><stop offset=".6" stop-color="#cfe6ef"/><stop offset="1" stop-color="#f6efd9"/></linearGradient>
+    <linearGradient id="aw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fb0"/><stop offset="1" stop-color="#1f5f84"/></linearGradient>
+    <linearGradient id="ah" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a86a3c"/><stop offset="1" stop-color="#6e3f22"/></linearGradient></defs>
+    <rect width="300" height="400" fill="url(#ak)"/>
+    <g fill="none" stroke-width="9" opacity=".85">
+      <path d="M14 300 A136 136 0 0 1 286 300" stroke="#e5484d"/><path d="M23 300 A127 127 0 0 1 277 300" stroke="#f08a3c"/>
+      <path d="M32 300 A118 118 0 0 1 268 300" stroke="#f3cd4a"/><path d="M41 300 A109 109 0 0 1 259 300" stroke="#62b85c"/>
+      <path d="M50 300 A100 100 0 0 1 250 300" stroke="#3f8fd4"/><path d="M59 300 A91 91 0 0 1 241 300" stroke="#5a5fb8"/><path d="M68 300 A82 82 0 0 1 232 300" stroke="#8e5bb0"/></g>
+    <g fill="#ffffff" opacity=".95"><ellipse cx="38" cy="168" rx="34" ry="14"/><ellipse cx="62" cy="160" rx="22" ry="14"/><ellipse cx="258" cy="176" rx="36" ry="14"/><ellipse cx="236" cy="168" rx="20" ry="13"/></g>
+    ${BTITLE('#123a5c', 70)}
+    ${BLINE('#1f5f84', 94, 'I do set my bow in the cloud')}
+    <path d="M196 300 L226 262 L262 300Z" fill="#8a9a6a"/><path d="M216 300 L238 272 L270 300Z" fill="#6f8556"/>
+    <g transform="translate(0 4)">
+      <rect x="104" y="236" width="88" height="30" rx="3" fill="#c9915a"/><path d="M96 238 L148 214 L200 238Z" fill="#7a4a2a"/>
+      <rect x="120" y="244" width="12" height="11" rx="2" fill="#4a2c18"/><rect x="142" y="244" width="12" height="11" rx="2" fill="#4a2c18"/><rect x="164" y="244" width="12" height="11" rx="2" fill="#4a2c18"/>
+      <g transform="translate(176 228)"><path d="M0 16 L4 -18 L9 -18 L8 16Z" fill="#e8b14a"/><ellipse cx="7" cy="-21" rx="7" ry="4.5" fill="#e8b14a"/><circle cx="4" cy="-14" r="1.6" fill="#7a4a2a"/><circle cx="6" cy="2" r="2" fill="#a86a2a"/></g>
+      <g transform="translate(110 236)"><circle cx="0" cy="0" r="8" fill="#9b9b9b"/><path d="M-8 -2 Q-12 8 -6 10" stroke="#9b9b9b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="2" cy="-2" r="1.4" fill="#333"/></g>
+      <path d="M62 266 L238 266 Q228 304 196 312 L104 312 Q72 304 62 266Z" fill="url(#ah)"/>
+      <path d="M70 278 L230 278 M80 292 L222 292" stroke="#5a3219" stroke-width="2" opacity=".6"/></g>
+    <path d="M0 304 C40 296 70 312 110 304 C150 296 190 312 230 304 C260 298 280 306 300 302 L300 400 L0 400Z" fill="url(#aw)"/>
+    <path d="M20 326 q14 -8 28 0 M120 340 q14 -8 28 0 M220 324 q14 -8 28 0 M70 356 q14 -8 28 0 M180 358 q14 -8 28 0" stroke="#bfe3ef" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+    ${BFOOT('#f6efd9')}</svg>` },
+  { name: 'Lamp and scroll', sets: ['bible'], svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An oil lamp glowing beside an open scroll">
+    <defs><linearGradient id="lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1410"/><stop offset="1" stop-color="#3a2618"/></linearGradient>
+    <radialGradient id="lg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".75"/><stop offset=".5" stop-color="#ffb347" stop-opacity=".22"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+    <linearGradient id="lp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9d3a4"/><stop offset=".5" stop-color="#f7e9c8"/><stop offset="1" stop-color="#e2c894"/></linearGradient>
+    <linearGradient id="lc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8743c"/><stop offset="1" stop-color="#8a4622"/></linearGradient></defs>
+    <rect width="300" height="400" fill="url(#lk)"/>
+    <circle cx="112" cy="250" r="120" fill="url(#lg)"/>
+    ${BTITLE('#f7e9c8', 70)}
+    ${BLINE('#ffcf6a', 94, 'Thy word is a lamp unto my feet')}
+    <text x="150" y="112" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="11" letter-spacing="1.5" fill="#ffcf6a" opacity=".7">PSALM 119:105</text>
+    <path d="M0 300 L300 300 L300 400 L0 400Z" fill="#2a1a10"/><path d="M0 300 L300 300" stroke="#5a3a22" stroke-width="3"/>
+    <g transform="translate(188 282) scale(.82)">
+      <path d="M-20 -60 L110 -60 L110 6 L-20 6Z" fill="url(#lp)"/>
+      <path d="M45 -60 L45 6" stroke="#cfae74" stroke-width="1.5"/>
+      <g stroke="#9a7a4a" stroke-width="2" stroke-linecap="round" opacity=".6"><path d="M-8 -48 H34 M-8 -38 H30 M-8 -28 H34 M-8 -18 H26 M-8 -8 H32"/><path d="M56 -48 H98 M56 -38 H94 M56 -28 H98 M56 -18 H90 M56 -8 H96"/></g>
+      <rect x="-30" y="-66" width="14" height="78" rx="7" fill="#d2b27a"/><rect x="106" y="-66" width="14" height="78" rx="7" fill="#d2b27a"/>
+      <rect x="-27" y="-74" width="8" height="94" rx="3" fill="#6b4429"/><rect x="109" y="-74" width="8" height="94" rx="3" fill="#6b4429"/></g>
+    <g transform="translate(58 294)">
+      <path d="M-34 0 C-34 -22 30 -24 40 -8 L58 -10 C62 -9 62 -3 58 -2 L36 6 C20 14 -34 16 -34 0Z" fill="url(#lc)"/>
+      <ellipse cx="0" cy="-12" rx="12" ry="4" fill="#5a2c14"/>
+      <path d="M-34 0 C-30 8 20 10 36 6" stroke="#6e3416" stroke-width="2" fill="none"/>
+      <path d="M-40 -6 C-50 -6 -50 8 -38 6" stroke="#8a4622" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g transform="translate(56 -10)"><path d="M0 0 C-9 -10 -4 -24 2 -34 C6 -24 12 -12 0 0Z" fill="#ffb347"/><path d="M0 -2 C-4 -8 -2 -16 1 -22 C4 -16 6 -8 0 -2Z" fill="#fff4c9"/></g></g>
+    ${BFOOT('#ffcf6a')}</svg>` },
+  { name: 'Dove and olive leaf', sets: ['bible'], svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A white dove carrying an olive leaf over calm water">
+    <defs><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4b77e"/><stop offset=".55" stop-color="#f9dcb0"/><stop offset="1" stop-color="#fdf1dc"/></linearGradient>
+    <radialGradient id="ds" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7dc"/><stop offset="1" stop-color="#fff7dc" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa7b8"/><stop offset="1" stop-color="#4f7a92"/></linearGradient></defs>
+    <rect width="300" height="400" fill="url(#dk)"/>
+    <circle cx="150" cy="300" r="110" fill="url(#ds)"/>
+    ${BTITLE('#6a3418', 70)}
+    ${BLINE('#9a4e22', 94, 'Lo, in her mouth was an olive leaf')}
+    <path d="M0 304 C50 296 80 300 120 290 C150 284 170 296 210 300 C250 304 280 298 300 300 L300 400 L0 400Z" fill="#a89a6c" opacity=".55"/>
+    <path d="M0 316 C60 310 120 320 180 314 C230 310 270 318 300 314 L300 400 L0 400Z" fill="url(#dw)"/>
+    <path d="M30 340 q14 -7 28 0 M140 352 q14 -7 28 0 M230 336 q14 -7 28 0" stroke="#d7eaf0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+    <g transform="translate(150 206)">
+      <path d="M-14 -6 C-40 -70 -96 -86 -118 -74 C-96 -60 -78 -40 -66 -22 C-82 -26 -96 -22 -104 -14 C-80 -8 -50 0 -20 8Z" fill="#ffffff" stroke="#d9cbb4" stroke-width="2"/>
+      <path d="M-60 -58 C-56 -46 -48 -36 -40 -28 M-86 -70 C-78 -56 -68 -44 -58 -36" stroke="#d9cbb4" stroke-width="2" fill="none"/>
+      <path d="M-70 18 C-54 2 -18 -12 20 -14 C44 -16 58 -8 64 2 C54 10 36 18 10 22 C-14 26 -40 28 -70 18Z" fill="#ffffff" stroke="#d9cbb4" stroke-width="2"/>
+      <path d="M-70 18 L-100 10 L-96 26 L-104 36 L-66 26Z" fill="#f4efe6" stroke="#d9cbb4" stroke-width="2"/>
+      <path d="M6 -10 C10 -44 40 -86 92 -96 C82 -74 66 -52 44 -36 C60 -40 74 -38 84 -32 C62 -20 36 -12 14 -6Z" fill="#ffffff" stroke="#d9cbb4" stroke-width="2"/>
+      <path d="M46 -72 C40 -60 34 -50 28 -42 M70 -86 C62 -72 52 -60 44 -50" stroke="#d9cbb4" stroke-width="2" fill="none"/>
+      <circle cx="52" cy="-6" r="2.6" fill="#2a1a10"/>
+      <path d="M62 0 L74 2 L62 6Z" fill="#e39a4a"/>
+      <g transform="translate(72 3) rotate(18)"><path d="M0 0 C10 2 22 4 34 2" stroke="#5f7a3a" stroke-width="2" fill="none"/>
+        <path d="M10 1 C14 -8 22 -10 26 -8 C22 -2 16 0 10 1Z" fill="#7a9a4a"/><path d="M18 3 C24 10 32 12 36 10 C32 4 26 3 18 3Z" fill="#6a8a3e"/><path d="M26 2 C30 -5 38 -6 42 -4 C38 1 32 2 26 2Z" fill="#88a85a"/></g></g>
+    ${BFOOT('#fdf1dc')}</svg>` }
 ];
 
 let svgN = 0;
@@ -258,7 +332,7 @@ function setLabel(card){ const S = SETS[card.d]; return S.noun + ' questions' + 
 /* ---------- snow ---------- */
 const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 (function snow(){
-  const cv = $('snow'), x = cv.getContext && cv.getContext('2d'); if (!x || reduced) return;
+  const cv = $('snow'), x = cv.getContext && cv.getContext('2d'); if (!x || reduced || !inSeason('xmas')) return;
   let flakes = [], W = 0, H = 0;
   function size(){ const d = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
     flakes = Array.from({ length: Math.round(W * H / 14000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.2, s: .3 + Math.random() * .8, w: Math.random() * 6.28 })); }
@@ -298,7 +372,8 @@ function nextQ(){ at++; if (at < round.length) drawQ(); else afterRound(score); 
 
 /* ---------- making a challenge ---------- */
 let front = 0, mine = null, chosen = { d: null, l: 2 };
-function frontsFor(d){ const ok = FRONTS.map((f, i) => i).filter(i => (!FRONTS[i].season || inSeason(FRONTS[i].season)) && (!FRONTS[i].sets || FRONTS[i].sets.includes(d))); return ok.length ? ok : FRONTS.map((f, i) => i); }
+function frontsFor(d){ const all = FRONTS.map((f, i) => i), suits = all.filter(i => !FRONTS[i].sets || FRONTS[i].sets.includes(d)), now = suits.filter(i => !FRONTS[i].season || inSeason(FRONTS[i].season));
+  return now.length ? now : suits.length ? suits : all; }
 function drawFronts(){
   const box = $('fronts'); box.textContent = ''; const list = frontsFor(chosen.d); if (!list.includes(front)) front = list[0];
   list.forEach(i => { const f = FRONTS[i], b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(i === front)); b.setAttribute('aria-label', f.name);
@@ -319,7 +394,7 @@ async function startMaking(){
   const err = $('makeErr'); err.hidden = true;
   const m = clip($('fromName').value, LIMITS.name);
   if (!m){ err.textContent = 'Add your name so they know who to beat.'; err.hidden = false; $('fromName').focus(); return; }
-  const btn = $('playMineBtn'), d = chosen.d, l = SETS[d].levels ? chosen.l : 1; btn.disabled = true; btn.textContent = 'Getting your questions…';
+  const btn = $('playMineBtn'), d = chosen.d, l = SETS[d].levels ? chosen.l : 1; document.body.dataset.deck = d; btn.disabled = true; btn.textContent = 'Getting your questions…';
   let pool;
   try { pool = await loadSet(d); } catch (e) { err.textContent = 'The questions didn\'t load. Check your connection and try again.'; err.hidden = false; return; }
   finally { btn.disabled = false; btn.textContent = 'Play my five questions'; }
@@ -347,7 +422,7 @@ async function copyText(text, msgEl, note){
 /* ---------- taking a challenge ---------- */
 let card = null, cardQs = null;
 function openCard(c){
-  card = c; cardQs = null; show('playView'); ['introView', 'qView', 'endView'].forEach(id => { $(id).hidden = true; }); $('envView').hidden = false;
+  card = c; cardQs = null; document.body.dataset.deck = c.d; show('playView'); ['introView', 'qView', 'endView'].forEach(id => { $(id).hidden = true; }); $('envView').hidden = false;
   $('envCard').innerHTML = art(c.f); $('envName').textContent = c.t ? 'For ' + c.t : 'For you';
   $('envelope').classList.remove('open', 'out'); $('openBtn').hidden = false; $('openBtn').focus();
   document.title = 'A challenge from ' + c.m + ' | TierBrain';

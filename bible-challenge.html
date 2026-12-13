@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bible Challenge Card: can they beat your score? | TierBrain</title>
+<meta name="description" content="Answer five Bible questions, then send your score inside a card. Can they beat you? Pass it round your church, small group or family and see who knows their Bible best. Free, no sign-up.">
+<link rel="canonical" href="https://tierbrain.co/bible-challenge.html">
+<meta name="theme-color" content="#121a34">
+<meta property="og:title" content="A Bible Challenge Card: can you beat my score?">
+<meta property="og:description" content="A card you can play. Five Bible questions, one score to beat. Pass it on and see who knows their Bible best.">
+<meta property="og:url" content="https://tierbrain.co/bible-challenge.html">
+<meta property="og:image" content="https://tierbrain.co/og-image.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+(function(){ if(location.hostname==='tierbrain.github.io'){ location.replace('https://tierbrain.co'+location.pathname+location.search+location.hash); } })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700&display=swap">
+<link rel="stylesheet" href="challenge-card.css">
+</head>
+<body data-sets="bible" data-theme="bible">
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- MAKING A CHALLENGE -->
+<main class="wrap" id="makeView" hidden>
+  <div class="top">
+    <a class="brand" href="./" aria-label="TierBrain: all games">Tier<b>Brain</b></a>
+    <span class="chip">Free</span>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h1>Send a <em>Bible</em> challenge</h1>
+    <p class="lede">Answer five Bible questions, then send your score inside a card. Can they beat you? Pass it round your church, small group or family and find out who knows their Bible best. Free, with no sign-up.</p>
+  </div>
+  <ol class="steps">
+    <li><span>Pick a card</span>And how hard</li>
+    <li><span>Play five</span>Bible questions</li>
+    <li><span>Send it</span>Can they beat you?</li>
+  </ol>
+
+  <section class="panel" aria-labelledby="setT">
+    <h3 id="setT">How hard?</h3>
+    <div id="setRow"><div class="picks" id="setBtns" role="group" aria-label="Question set"></div></div>
+    <div id="levelRow"><p class="hint" style="margin:0 0 8px">Easy suits everyone. Hard will test the keenest Bible reader.</p><div class="picks" id="levelBtns" role="group" aria-label="Difficulty"></div></div>
+  </section>
+
+  <section class="panel" aria-labelledby="frontT">
+    <h3 id="frontT">Choose your card</h3>
+    <div class="fronts" id="fronts" role="group" aria-label="Card fronts"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="whoT">
+    <h3 id="whoT">Who&rsquo;s it from?</h3>
+    <div class="two">
+      <div><label for="fromName">Your name</label><input type="text" id="fromName" maxlength="20" placeholder="e.g. Pastor Dave" autocomplete="off"></div>
+      <div><label for="toName">To <span style="color:var(--muted);font-weight:700">(optional)</span></label><input type="text" id="toName" maxlength="20" placeholder="e.g. Home group, or everyone" autocomplete="off"></div>
+    </div>
+    <p class="hint">A first name or nickname is plenty. Your name and score go on the card you send. If they pass it on, it carries their name and score instead, so yours goes no further.</p>
+  </section>
+
+  <p class="err" id="makeErr" aria-live="polite" hidden></p>
+  <div class="row"><button class="btn" type="button" id="playMineBtn">Play my five questions</button></div>
+  <p class="note">There are no questions about you: everything comes from TierBrain&rsquo;s own Bible questions, which don&rsquo;t depend on any one translation. <a href="privacy.html#challenge-card">How it works</a></p>
+</main>
+
+<!-- SENDING IT -->
+<main class="wrap" id="readyView" hidden>
+  <div class="top">
+    <a class="brand" href="./" aria-label="TierBrain: all games">Tier<b>Brain</b></a>
+    <span class="chip">Ready</span>
+  </div>
+  <h1 id="readyTitle"></h1>
+  <div class="ready-card" id="readyFront" aria-hidden="true"></div>
+  <section class="panel" aria-labelledby="msgT">
+    <h3 id="msgT">Add a greeting <span style="color:var(--muted);font-weight:700;font-size:15px">(optional)</span></h3>
+    <label for="closing" class="hint" style="font-weight:700">They&rsquo;ll see it at the end, like the inside of a card. Anyone the card is passed to can read it too.</label>
+    <textarea id="closing" maxlength="200" rows="3" placeholder="See you on Sunday. Bet you can't beat me!"></textarea>
+  </section>
+  <div class="row"><button class="btn green" type="button" id="sendBtn">Send your challenge</button></div>
+  <div class="row">
+    <button class="btn ghost" type="button" id="waBtn">WhatsApp</button>
+    <button class="btn ghost" type="button" id="mailBtn">Email</button>
+    <button class="btn ghost" type="button" id="copyBtn">Copy link</button>
+  </div>
+  <p class="done" id="copyMsg" aria-live="polite" hidden></p>
+  <p class="note">Send it to one person or the whole church group chat. When they finish, they can pass it on with their own score.</p>
+  <div class="row"><button class="btn ghost" type="button" id="againBtn">Start again with new questions</button></div>
+</main>
+
+<!-- PLAYING -->
+<main class="stage" id="playView" hidden>
+  <section id="envView" hidden style="display:flex;flex-direction:column;align-items:center;gap:22px;width:100%">
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+      <div class="env-card" id="envCard"></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal"></div>
+      <div class="env-name" id="envName"></div>
+    </div>
+    <button class="btn" type="button" id="openBtn">Open your card</button>
+  </section>
+
+  <section id="introView" hidden style="width:100%;display:flex;flex-direction:column;gap:16px;align-items:center">
+    <div class="paper" style="text-align:center">
+      <svg class="holly" viewBox="0 0 100 100" aria-hidden="true"><use href="#hollySym"/></svg>
+      <p class="qnum">A challenge for you</p>
+      <p class="qtext" id="introTitle" style="margin-bottom:8px"></p>
+      <p class="hint" style="color:#6b4a46" id="introSub"></p>
+      <button class="btn next" type="button" id="startBtn">Take the challenge</button>
+      <p class="err" id="loadErr" hidden>The questions didn&rsquo;t load. Check your connection, then refresh this page.</p>
+    </div>
+  </section>
+
+  <section id="qView" hidden style="width:100%">
+    <div class="paper">
+      <svg class="holly" viewBox="0 0 100 100" aria-hidden="true"><use href="#hollySym"/></svg>
+      <div class="progress" id="progress" aria-hidden="true"></div>
+      <p class="qnum" id="qNum"></p>
+      <h2 class="qtext" id="qText"></h2>
+      <div class="opts" id="opts"></div>
+      <div class="reveal" id="reveal" aria-live="polite"></div>
+      <button class="btn next" type="button" id="nextBtn" hidden>Next question</button>
+    </div>
+  </section>
+
+  <section id="endView" hidden style="width:100%;display:flex;flex-direction:column;gap:16px;align-items:center">
+    <div class="paper" id="endPaper">
+      <svg class="holly" viewBox="0 0 100 100" aria-hidden="true"><use href="#hollySym"/></svg>
+      <p class="qnum">Your score</p>
+      <p class="score" id="score"></p>
+      <p class="endverdict" id="endVerdict"></p>
+      <p class="message" id="endMessage"></p>
+      <p class="sign" id="endSign"></p>
+    </div>
+    <div class="endbtns">
+      <button class="btn green" type="button" id="tellBtn"></button>
+      <section class="panel" aria-labelledby="passT" style="background:rgba(251,241,226,.06)">
+        <h3 id="passT">Pass it on</h3>
+        <p class="hint" style="margin:0">Challenge someone else with the same five questions and your score.</p>
+        <div><label for="passName">Your name</label><input type="text" id="passName" maxlength="20" placeholder="e.g. Ella" autocomplete="off"></div>
+        <button class="btn" type="button" id="passBtn">Challenge someone else</button>
+        <p class="err" id="passErr" aria-live="polite" hidden></p>
+        <p class="done" id="passMsg" aria-live="polite" hidden></p>
+      </section>
+      <a class="btn ghost" href="bible-challenge.html" id="newBtn" style="text-align:center;text-decoration:none">Make your own with new questions</a>
+    </div>
+    <p class="madewith">Made with TierBrain. Free Bible games at <a href="bible-games.html">tierbrain.co</a></p>
+  </section>
+</main>
+
+<main class="bad-link" id="badView" hidden>
+  <h1 style="font-size:32px">This card&rsquo;s link looks <em>incomplete</em></h1>
+  <p class="lede" style="margin:12px auto 20px">Part of the link may have been cut off. Ask whoever sent it to send it again, or make a challenge of your own.</p>
+  <a class="btn" href="bible-challenge.html" style="text-decoration:none;display:inline-block">Make a Bible Challenge Card</a>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="hollySym" viewBox="0 0 100 100">
+    <path d="M50 52 C38 30 22 30 8 34 C14 40 12 46 18 50 C14 54 16 60 10 64 C26 68 40 64 50 52Z" fill="#1f6b45"/>
+    <path d="M50 52 C56 30 68 18 84 10 C82 18 88 22 86 28 C92 30 92 36 96 40 C80 52 64 58 50 52Z" fill="#2a8457"/>
+    <circle cx="48" cy="56" r="7" fill="#c8352b"/><circle cx="58" cy="60" r="6.5" fill="#d7463a"/><circle cx="50" cy="66" r="6" fill="#b52e25"/>
+    <circle cx="46" cy="54" r="2" fill="#fff" opacity=".6"/>
+  </symbol>
+</svg>
+
+<script src="challenge-card.js"></script>
+<!-- Cloudflare Web Analytics: cookieless, counts page views only, stores nothing on the visitor's device --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4f4cccb5e14a4d8db10a955008b3eecf"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="tb-shell.js" data-tone="dark" data-hide-when="#playView,#badView" defer></script>
+</body>
+</html>
