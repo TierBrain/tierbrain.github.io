@@ -19,6 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / 'challenge-card.html'
 ENGINE = ROOT / 'challenge-card.js'
+BIBLE_PAGE = ROOT / 'bible-challenge.html'
+FRONT_NAMES = ['Robin', 'Snowy cottage', 'Bram and Cuthbert', 'Night Express', 'Stable under the star', 'Robins and a cracker',
+               'Ark and rainbow', 'Lamp and scroll', 'Dove and olive leaf']
 
 
 def page_text():
@@ -60,6 +63,22 @@ class ChallengeCardPageTests(unittest.TestCase):
         self.assertIn('<a href="challenge-card.html">Challenge Card</a>', home)
         self.assertIn('id="challengeCardHero" href="challenge-card.html"', home)
         self.assertIn("'challengeCardHero', 'xmasOffer', 'xmasMore'", (ROOT / 'advent.js').read_text(encoding='utf-8'))
+
+    def test_bible_page_is_published(self):
+        html = BIBLE_PAGE.read_text(encoding='utf-8')
+        self.assertIn('<link rel="canonical" href="https://tierbrain.co/bible-challenge.html">', html)
+        self.assertIn('<body data-sets="bible" data-theme="bible">', html)
+        self.assertIn('<script src="challenge-card.js"></script>', html)
+        self.assertIn('<link rel="stylesheet" href="challenge-card.css">', html)
+        self.assertIn('href="bible-challenge.html" id="newBtn"', html)
+        self.assertNotIn('Christmas', html)
+        self.assertIn('<loc>https://tierbrain.co/bible-challenge.html</loc>', (ROOT / 'sitemap.xml').read_text(encoding='utf-8'))
+        self.assertIn('href="bible-challenge.html">Bible Challenge Card</a>', (ROOT / 'privacy.html').read_text(encoding='utf-8'))
+
+    def test_card_fronts_never_move(self):
+        """Cards store their front by number, so fronts are only ever added to the end."""
+        names = re.findall(r"^  \{ name: '([^']+)'", card_script(), re.M)
+        self.assertEqual(names[:len(FRONT_NAMES)], FRONT_NAMES)
 
     def test_nothing_is_sent_or_stored(self):
         code = card_script()
@@ -369,13 +388,48 @@ class ChallengeCardBrowserTests(unittest.TestCase):
     def test_six_card_fronts_each_draw_and_can_be_sent(self):
         p = self.page; p.goto(self.base); p.wait_for_selector('#fronts button')
         self.assertEqual(p.locator('#fronts button').count(), 6)
-        self.assertEqual(p.evaluate('FRONTS.map(f => f.name)')[:3], ['Robin', 'Snowy cottage', 'Bram and Cuthbert'])
+        self.assertEqual(p.evaluate('FRONTS.map(f => f.name)')[:6], FRONT_NAMES[:6])
         for i in range(6):
             p.locator('#fronts button').nth(i).click()
             self.assertEqual(p.locator('#fronts button').nth(i).get_attribute('aria-pressed'), 'true')
             self.assertGreater(p.locator('#fronts button').nth(i).locator('svg *').count(), 10)
         self.assertEqual(p.evaluate('cleanCard({v:1,f:5,m:"Mum",t:"",s:3,k:[0,1,2,3,4],x:""}).f'), 5)
         self.assertEqual(self.errors, [])
+
+    def bible_page(self):
+        return self.base.replace('challenge-card.html', 'bible-challenge.html')
+
+    def test_bible_page_makes_and_plays_bible_cards(self):
+        p = self.page; p.goto(self.bible_page()); p.wait_for_selector('#levelBtns .pick')
+        self.assertFalse(p.is_visible('#setRow'))
+        self.assertEqual(p.locator('#levelBtns .pick').all_inner_texts(), ['Easy', 'Medium', 'Hard'])
+        self.assertEqual(p.inner_text('#levelBtns [aria-pressed="true"]'), 'Medium')
+        names = p.evaluate('[...document.querySelectorAll("#fronts button")].map(b => b.getAttribute("aria-label"))')
+        self.assertEqual(names, ['Stable under the star', 'Ark and rainbow', 'Lamp and scroll', 'Dove and olive leaf'])
+        for i in range(4):
+            self.assertGreater(p.locator('#fronts button').nth(i).locator('svg *').count(), 10)
+        p.locator('#fronts button').nth(2).click()
+        p.click('#levelBtns .pick >> text="Easy"'); p.fill('#fromName', 'Pastor Dave')
+        p.click('#playMineBtn'); p.wait_for_selector('#qView', state='visible')
+        self.assertFalse(p.is_visible('.holly'))
+        self.answer_all(right=False); p.wait_for_selector('#readyView', state='visible')
+        mine = p.evaluate('mine'); link = p.evaluate('cardLink(readyCard())')
+        self.assertEqual((mine['d'], mine['l'], mine['f']), ('bible', 1, 7))
+        self.assertIn('/bible-challenge.html#c=', link)
+        self.take(link)
+        self.assertEqual(p.evaluate('round.map(r => fp(r.q))'), mine['h'])
+        self.answer_all(right=True)
+        self.assertIn('You beat Pastor Dave!', p.inner_text('#endVerdict'))
+        self.assertEqual(p.get_attribute('#newBtn', 'href'), 'bible-challenge.html')
+        self.assertEqual(self.errors, [])
+
+    def test_bible_page_out_of_season(self):
+        self.when(self.OUT_OF_SEASON)
+        p = self.page; p.goto(self.bible_page()); p.wait_for_selector('#fronts button')
+        names = p.evaluate('[...document.querySelectorAll("#fronts button")].map(b => b.getAttribute("aria-label"))')
+        self.assertEqual(names, ['Ark and rainbow', 'Lamp and scroll', 'Dove and olive leaf'])
+        self.assertEqual(p.evaluate('document.getElementById("snow").width'), 300)  # never sized: no snow in May
+        self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'), 390)
 
     def test_broken_link_is_explained(self):
         p = self.page; p.goto(self.base + '#c=abc'); p.wait_for_selector('#badView', state='visible')
