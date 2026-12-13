@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Christmas Challenge Card: can they beat your score? | TierBrain</title>
-<meta name="description" content="Answer five Christmas questions, then send your score inside a Christmas card. Can they beat you? Pass it on and see who wins. Free, no sign-up.">
+<title>Challenge Card: can they beat your score? | TierBrain</title>
+<meta name="description" content="Answer five questions, then send your score inside a card. Can they beat you? Christmas, general knowledge or Bible questions. Pass it on and see who wins. Free, no sign-up.">
 <link rel="canonical" href="https://tierbrain.co/challenge-card.html">
 <meta name="theme-color" content="#1f0c11">
-<meta property="og:title" content="A Christmas Challenge Card: can you beat my score?">
-<meta property="og:description" content="A Christmas card you can play. Five Christmas questions, one score to beat. Pass it on and see who in the family wins.">
+<meta property="og:title" content="A Challenge Card: can you beat my score?">
+<meta property="og:description" content="A card you can play. Five questions, one score to beat. Pass it on and see who wins.">
 <meta property="og:url" content="https://tierbrain.co/challenge-card.html">
 <meta property="og:image" content="https://tierbrain.co/og-image.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -19,124 +19,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700&display=swap">
-<style>
-/* Christmas Challenge Card: five Christmas questions and a score to beat. The link carries names, a score and question numbers, never anything personal. */
-:root{
-  --ink:#13090d; --plum:#1f0c11; --raised:#2b121a; --line:rgba(251,241,226,.14);
-  --gold:#f2d27a; --cream:#fbf1e2; --muted:#cdb6a2; --berry:#c8352b; --holly:#1f6b45; --good:#2f8f5b; --bad:#c8352b;
-  --paper:#fbf4e6; --paperInk:#2a1416;
-  --display:'Baloo 2',ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;
-  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --tale:'Fraunces',Georgia,'Times New Roman',serif;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{min-height:100%}
-body{margin:0;background:radial-gradient(ellipse 120% 70% at 50% -10%,#3a1820 0%,var(--plum) 45%,var(--ink) 100%) fixed,var(--ink);color:var(--cream);font-family:var(--body);font-size:16px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
-button,input,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.2px;text-decoration:none;color:inherit}
-.brand b{color:var(--gold)}
-.chip{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--gold);border-radius:999px;padding:3px 10px}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,8vw,52px);line-height:1.02;margin:0;text-wrap:balance}
-h1 em{font-style:normal;color:var(--gold)}
-h2{font-family:var(--display);font-weight:800;font-size:24px;margin:0;line-height:1.15}
-h3{font-family:var(--display);font-weight:700;font-size:19px;margin:0;color:var(--gold)}
-.lede{color:var(--muted);font-weight:700;margin:0;max-width:60ch}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0;padding:0;list-style:none}
-.steps li{border-top:2px solid var(--gold);padding-top:8px;font-weight:800;font-size:14px;color:var(--muted)}
-.steps li span{display:block;font-family:var(--display);color:var(--cream);font-size:17px}
-.panel{background:rgba(251,241,226,.045);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
-.hint{color:var(--muted);font-size:14px;font-weight:700;margin:0}
-.note{font-size:14px;color:var(--muted);font-weight:700;margin:0}
-.note a{color:var(--gold)}
-label{font-weight:800;font-size:14px;display:block;margin-bottom:5px}
-input[type=text],textarea{width:100%;background:var(--ink);border:2px solid var(--line);border-radius:12px;padding:11px 12px;font-weight:700;font-size:16px}
-input[type=text]:focus,textarea:focus{border-color:var(--gold);outline:none}
-textarea{resize:vertical;min-height:70px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.fronts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.fronts button{border:3px solid transparent;border-radius:14px;padding:0;background:none;cursor:pointer;overflow:hidden;aspect-ratio:3/4;box-shadow:0 6px 16px rgba(0,0,0,.35)}
-.fronts button svg{display:block;width:100%;height:100%}
-.fronts button[aria-pressed="true"]{border-color:var(--gold)}
-.qblock{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:rgba(0,0,0,.18)}
-.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.qhead b{font-family:var(--display);font-size:18px}
-.mini{border:1.5px solid var(--line);background:var(--raised);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;cursor:pointer}
-@media (hover:hover){ .mini:hover{border-color:var(--gold)} }
-.wrongs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.right input{border-color:rgba(134,214,166,.55)}
-.qstate{font-size:13px;font-weight:800;color:var(--muted)}
-.qstate.ok{color:#86d6a6}
-.warn{margin:0;background:rgba(242,210,122,.12);border:1px solid rgba(242,210,122,.5);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:800;color:var(--gold)}
-.btn{border:0;border-radius:14px;padding:14px 20px;font-weight:900;font-size:17px;cursor:pointer;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #b48e2e}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b48e2e}
-.btn.ghost{background:transparent;color:var(--cream);border:2px solid var(--line);box-shadow:none}
-.btn.green{background:#3d9e6a;color:#fff;box-shadow:0 4px 0 #23663f}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row .btn{flex:1 1 auto}
-.err{color:#f2a0a0;font-weight:800;font-size:14px;margin:0}
-.done{color:#86d6a6;font-weight:800;font-size:14px;margin:0}
-.ready-card{width:min(240px,62vw);margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5)}
-.ready-card svg{display:block;width:100%}
-
-/* Playing a card */
-.stage{position:relative;z-index:1;max-width:460px;margin:0 auto;min-height:calc(100vh - 80px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
-.envelope{position:relative;width:min(300px,76vw);aspect-ratio:3/3.7;margin-top:24px;perspective:900px}
-.env-back{position:absolute;inset:0;background:#a82d25;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.45)}
-.env-card{position:absolute;left:8%;right:8%;top:6%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;z-index:1;transition:transform 1s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 24px rgba(0,0,0,.35)}
-.env-card svg{display:block;width:100%;height:100%}
-.env-front{position:absolute;inset:0;border-radius:12px;background:#cf3b30;clip-path:polygon(0 38%,50% 64%,100% 38%,100% 100%,0 100%);z-index:2;pointer-events:none}
-.env-flap{position:absolute;left:0;right:0;top:0;height:48%;transform-origin:top center;transition:transform .7s ease;z-index:4;pointer-events:none}
-.env-flap::before{content:"";position:absolute;inset:0;background:#d9473a;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:12px 12px 0 0}
-.env-name{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-family:var(--tale);font-style:italic;font-weight:700;font-size:clamp(20px,5.5vw,26px);color:#fff4e3;z-index:3;text-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}
-.seal{position:absolute;left:50%;top:48%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4d884,#c9a03a);box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:5;transition:opacity .3s;pointer-events:none}
-.envelope.open .env-flap{transform:rotateX(180deg);z-index:0}
-.envelope.open .seal{opacity:0}
-.envelope.out .env-card{transform:translateY(-58%) scale(1.03);z-index:3}
-.lead{font-family:var(--display);font-weight:800;font-size:clamp(24px,6vw,30px);text-align:center;margin:0;line-height:1.15;text-wrap:balance}
-.lead em{font-style:normal;color:var(--gold)}
-.paper{width:100%;background:var(--paper);color:var(--paperInk);border-radius:20px;padding:22px 20px 24px;box-shadow:0 22px 50px rgba(0,0,0,.5);position:relative;overflow:hidden}
-.paper::before{content:"";position:absolute;inset:8px;border:2px solid rgba(200,53,43,.25);border-radius:14px;pointer-events:none}
-.holly{position:absolute;top:-6px;right:-6px;width:86px;height:86px;opacity:.95}
-.progress{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
-.progress i{width:12px;height:12px;border-radius:50%;background:rgba(42,20,22,.15)}
-.progress i.on{background:var(--berry)}
-.progress i.good{background:var(--good)}
-.qnum{font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--berry);text-align:center;margin:0}
-.qtext{font-family:var(--display);font-weight:800;font-size:clamp(23px,6vw,28px);line-height:1.15;text-align:center;margin:6px 0 16px;text-wrap:balance}
-.opts{display:flex;flex-direction:column;gap:10px}
-.opt{background:#fff;border:2.5px solid rgba(42,20,22,.15);border-radius:14px;padding:13px 14px;font-weight:800;font-size:17px;text-align:left;cursor:pointer;color:var(--paperInk);transition:transform .15s,border-color .15s,background .2s}
-@media (hover:hover){ .opt:hover:not(:disabled){border-color:var(--berry)} }
-.opt:disabled{cursor:default}
-.opt.right{background:#dff3e6;border-color:var(--good)}
-.opt.wrong{background:#f8dcd8;border-color:var(--bad)}
-.opt.dim{opacity:.55}
-.opt.right::after{content:" ✓";color:var(--good);font-weight:900}
-.reveal{margin-top:14px;text-align:center;min-height:24px}
-.reveal .verdict{font-family:var(--display);font-weight:800;font-size:21px;margin:0}
-.reveal .verdict.yes{color:var(--good)} .reveal .verdict.no{color:var(--bad)}
-.reveal .story{font-family:var(--tale);font-style:italic;font-size:18px;margin:6px 0 0;color:#5a2c2c}
-.next{margin-top:16px;width:100%}
-.score{font-family:var(--display);font-weight:800;font-size:clamp(46px,14vw,64px);line-height:1;text-align:center;color:var(--berry);margin:0}
-.score small{font-size:.42em;color:var(--paperInk)}
-.endverdict{font-family:var(--display);font-weight:800;font-size:clamp(22px,6vw,27px);text-align:center;margin:8px 0 0;text-wrap:balance}
-.message{font-family:var(--tale);font-style:italic;font-size:19px;line-height:1.45;margin:18px 0 0;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
-.sign{font-family:var(--tale);font-style:italic;font-weight:700;font-size:20px;text-align:center;margin:10px 0 0;color:var(--berry)}
-.endbtns{display:flex;flex-direction:column;gap:10px;width:100%}
-.madewith{font-size:13px;color:var(--muted);font-weight:700;text-align:center;margin:0}
-.madewith a{color:var(--gold)}
-.bad-link{max-width:460px;margin:80px auto;text-align:center;position:relative;z-index:1}
-@media (max-width:420px){ .wrongs{grid-template-columns:1fr} .two{grid-template-columns:1fr} .steps li{font-size:13px} }
-@media (prefers-reduced-motion:reduce){ .env-card,.env-flap,.opt{transition:none} }
-</style>
+<link rel="stylesheet" href="challenge-card.css">
 </head>
-<body>
+<body data-sets="xmas,gk,bible">
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <!-- MAKING A CHALLENGE -->
@@ -146,14 +31,20 @@ textarea{resize:vertical;min-height:70px}
     <span class="chip">Free</span>
   </div>
   <div style="display:flex;flex-direction:column;gap:12px">
-    <h1>Send a Christmas <em>challenge</em></h1>
-    <p class="lede">Answer five Christmas questions, then send your score inside a Christmas card. Can they beat you? Pass it on and find out who in the family knows Christmas best. Free, with no sign-up.</p>
+    <h1>Send a <em>challenge</em> card</h1>
+    <p class="lede">Answer five questions, then send your score inside a card. Can they beat you? Pass it on and find out who knows best. Free, with no sign-up.</p>
   </div>
   <ol class="steps">
-    <li><span>Pick a card</span>Six designs</li>
-    <li><span>Play five</span>Christmas questions</li>
+    <li><span>Pick a card</span>And your questions</li>
+    <li><span>Play five</span>Christmas, general or Bible</li>
     <li><span>Send it</span>Can they beat you?</li>
   </ol>
+
+  <section class="panel" aria-labelledby="setT">
+    <h3 id="setT">Choose your questions</h3>
+    <div id="setRow"><div class="picks" id="setBtns" role="group" aria-label="Question set"></div></div>
+    <div id="levelRow"><p class="hint" style="margin:0 0 8px">How hard?</p><div class="picks" id="levelBtns" role="group" aria-label="Difficulty"></div></div>
+  </section>
 
   <section class="panel" aria-labelledby="frontT">
     <h3 id="frontT">Choose your card</h3>
@@ -171,7 +62,7 @@ textarea{resize:vertical;min-height:70px}
 
   <p class="err" id="makeErr" aria-live="polite" hidden></p>
   <div class="row"><button class="btn" type="button" id="playMineBtn">Play my five questions</button></div>
-  <p class="note">There are no questions about you: everything comes from TierBrain&rsquo;s own Christmas questions. <a href="privacy.html#challenge-card">How it works</a></p>
+  <p class="note">There are no questions about you: everything comes from TierBrain&rsquo;s own question banks. <a href="privacy.html#challenge-card">How it works</a></p>
 </main>
 
 <!-- SENDING IT -->
@@ -183,9 +74,9 @@ textarea{resize:vertical;min-height:70px}
   <h1 id="readyTitle"></h1>
   <div class="ready-card" id="readyFront" aria-hidden="true"></div>
   <section class="panel" aria-labelledby="msgT">
-    <h3 id="msgT">Add a Christmas greeting <span style="color:var(--muted);font-weight:700;font-size:15px">(optional)</span></h3>
+    <h3 id="msgT">Add a greeting <span style="color:var(--muted);font-weight:700;font-size:15px">(optional)</span></h3>
     <label for="closing" class="hint" style="font-weight:700">They&rsquo;ll see it at the end, like the inside of a card. Anyone the card is passed to can read it too.</label>
-    <textarea id="closing" maxlength="200" rows="3" placeholder="Merry Christmas! Bet you can't beat me."></textarea>
+    <textarea id="closing" maxlength="200" rows="3" placeholder="Bet you can't beat me!"></textarea>
   </section>
   <div class="row"><button class="btn green" type="button" id="sendBtn">Send your challenge</button></div>
   <div class="row">
@@ -215,10 +106,11 @@ textarea{resize:vertical;min-height:70px}
   <section id="introView" hidden style="width:100%;display:flex;flex-direction:column;gap:16px;align-items:center">
     <div class="paper" style="text-align:center">
       <svg class="holly" viewBox="0 0 100 100" aria-hidden="true"><use href="#hollySym"/></svg>
-      <p class="qnum">A Christmas challenge</p>
+      <p class="qnum">A challenge for you</p>
       <p class="qtext" id="introTitle" style="margin-bottom:8px"></p>
       <p class="hint" style="color:#6b4a46" id="introSub"></p>
       <button class="btn next" type="button" id="startBtn">Take the challenge</button>
+      <p class="err" id="loadErr" hidden>The questions didn&rsquo;t load. Check your connection, then refresh this page.</p>
     </div>
   </section>
 
@@ -255,7 +147,7 @@ textarea{resize:vertical;min-height:70px}
       </section>
       <a class="btn ghost" href="challenge-card.html" id="newBtn" style="text-align:center;text-decoration:none">Make your own with new questions</a>
     </div>
-    <p class="madewith">Made with TierBrain. Free games for Christmas night at <a href="./">tierbrain.co</a></p>
+    <p class="madewith">Made with TierBrain. Free quiz and party games at <a href="./">tierbrain.co</a></p>
   </section>
 </main>
 
@@ -274,356 +166,7 @@ textarea{resize:vertical;min-height:70px}
   </symbol>
 </svg>
 
-<script>
-'use strict';
-const $ = id => document.getElementById(id);
-const ROUND = 5, LIMITS = { name: 20, msg: 200 };
-
-/* ---------- card fronts (original art; Bram and Cuthbert from Coldest Answer) ---------- */
-function snowDots(seed, n, w, h, col){ let s = seed, o = ''; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < n; i++) o += `<circle cx="${(r() * w).toFixed(1)}" cy="${(r() * h).toFixed(1)}" r="${(1 + r() * 2.2).toFixed(1)}" fill="${col}" opacity="${(.5 + r() * .5).toFixed(2)}"/>`; return o; }
-const TITLE = (fill, y) => `<text x="150" y="${y}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="700" font-size="30" fill="${fill}">Merry Christmas</text>`;
-const ROBIN_L = '<defs><radialGradient id="rbla" cx=".66" cy=".34" r=".8"><stop offset="0" stop-color="#f9884e"/><stop offset=".6" stop-color="#e2582c"/><stop offset="1" stop-color="#c8431d"/></radialGradient><linearGradient id="rblb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a07b54"/><stop offset="1" stop-color="#75563a"/></linearGradient><clipPath id="rblc"><ellipse cx="102" cy="108" rx="66" ry="60"/></clipPath></defs><g><path d="M46 116 Q6 108 2 136 Q30 140 54 132 Z" fill="#6e5236"/><path d="M52 124 Q18 130 12 152 Q40 148 60 136 Z" fill="#5c432c"/></g><path d="M92 160 L86 193 M112 160 L116 193 M76 194 L97 194 M107 194 L128 194" stroke="#8a6248" stroke-width="5" stroke-linecap="round" fill="none"/><g><ellipse cx="102" cy="108" rx="66" ry="60" fill="url(#rblb)"/><g clip-path="url(#rblc)"><ellipse cx="134" cy="102" rx="48" ry="50" fill="url(#rbla)"/><ellipse cx="108" cy="162" rx="56" ry="28" fill="#f7f1e6"/><ellipse cx="84" cy="66" rx="40" ry="18" fill="#fff" opacity=".1"/></g><g><path d="M58 96 Q86 86 106 112 Q94 142 58 138 Q44 116 58 96 Z" fill="#735638"/><path d="M64 110 Q84 110 97 123 M62 121 Q78 122 89 131" stroke="#5a4129" stroke-width="3" fill="none" stroke-linecap="round"/></g><g><circle cx="138" cy="76" r="9.5" fill="#1d130e"/><circle cx="141.5" cy="72.5" r="3.2" fill="#fff"/></g><path d="M162 81 L186 87 L162 89 Z" fill="#4a3526"/><path d="M162 88 L182 89 L162 95 Z" fill="#33241a"/><path d="M74 132 Q104 150 152 128 L156 142 Q106 166 72 146 Z" fill="#c8352b"/><path d="M74 132 Q104 150 152 128" stroke="rgba(255,255,255,.35)" stroke-width="2.5" fill="none"/><g><path d="M84 142 L78 178 L93 178 L97 146 Z" fill="#c8352b"/><path d="M80 168 L94 168 M80.5 173 L93.5 173" stroke="rgba(0,0,0,.28)" stroke-width="2"/></g></g>', ROBIN_R = '<defs><radialGradient id="rbra" cx=".66" cy=".34" r=".8"><stop offset="0" stop-color="#f9884e"/><stop offset=".6" stop-color="#e2582c"/><stop offset="1" stop-color="#c8431d"/></radialGradient><linearGradient id="rbrb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a07b54"/><stop offset="1" stop-color="#75563a"/></linearGradient><clipPath id="rbrc"><ellipse cx="102" cy="108" rx="66" ry="60"/></clipPath></defs><g><path d="M46 116 Q6 108 2 136 Q30 140 54 132 Z" fill="#6e5236"/><path d="M52 124 Q18 130 12 152 Q40 148 60 136 Z" fill="#5c432c"/></g><path d="M92 160 L86 193 M112 160 L116 193 M76 194 L97 194 M107 194 L128 194" stroke="#8a6248" stroke-width="5" stroke-linecap="round" fill="none"/><g><ellipse cx="102" cy="108" rx="66" ry="60" fill="url(#rbrb)"/><g clip-path="url(#rbrc)"><ellipse cx="134" cy="102" rx="48" ry="50" fill="url(#rbra)"/><ellipse cx="108" cy="162" rx="56" ry="28" fill="#f7f1e6"/><ellipse cx="84" cy="66" rx="40" ry="18" fill="#fff" opacity=".1"/></g><g><path d="M58 96 Q86 86 106 112 Q94 142 58 138 Q44 116 58 96 Z" fill="#735638"/><path d="M64 110 Q84 110 97 123 M62 121 Q78 122 89 131" stroke="#5a4129" stroke-width="3" fill="none" stroke-linecap="round"/></g><g><circle cx="138" cy="76" r="9.5" fill="#1d130e"/><circle cx="141.5" cy="72.5" r="3.2" fill="#fff"/></g><path d="M162 81 L186 87 L162 89 Z" fill="#4a3526"/><path d="M162 88 L182 89 L162 95 Z" fill="#33241a"/><path d="M74 132 Q104 150 152 128 L156 142 Q106 166 72 146 Z" fill="#1f6b45"/><path d="M74 132 Q104 150 152 128" stroke="rgba(255,255,255,.35)" stroke-width="2.5" fill="none"/><g><path d="M84 142 L78 178 L93 178 L97 146 Z" fill="#1f6b45"/><path d="M80 168 L94 168 M80.5 173 L93.5 173" stroke="rgba(0,0,0,.28)" stroke-width="2"/></g></g>';
-const FRONTS = [
-  { name: 'Robin', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A robin on a snowy holly branch">
-    <defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf4e6"/><stop offset="1" stop-color="#efe0c6"/></linearGradient></defs>
-    <rect width="300" height="400" fill="url(#rb)"/>${snowDots(7, 40, 300, 400, '#d9c7a8')}
-    <rect x="12" y="12" width="276" height="376" rx="14" fill="none" stroke="#c8352b" stroke-width="3" opacity=".5"/>
-    ${TITLE('#a32a22', 74)}
-    <path d="M20 300 C90 280 170 268 290 236" stroke="#6b4429" stroke-width="12" stroke-linecap="round" fill="none"/>
-    <path d="M30 293 C90 276 160 266 280 236" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".95"/>
-    <g transform="translate(70 300) rotate(-20)"><path d="M0 0 C-20 -6 -34 4 -46 0 C-38 10 -40 16 -32 20 C-36 26 -30 30 -32 36 C-16 32 -6 18 0 0Z" fill="#1f6b45"/></g>
-    <g transform="translate(232 252) rotate(10)"><path d="M0 0 C20 -6 34 4 46 0 C38 10 40 16 32 20 C36 26 30 30 32 36 C16 32 6 18 0 0Z" fill="#2a8457"/></g>
-    <circle cx="74" cy="306" r="8" fill="#c8352b"/><circle cx="86" cy="312" r="7" fill="#d7463a"/><circle cx="228" cy="258" r="8" fill="#c8352b"/>
-    <g transform="translate(150 196)">
-      <path d="M-46 64 L-74 92 L-58 70Z" fill="#6b4429"/>
-      <ellipse cx="0" cy="40" rx="52" ry="46" fill="#8a5a36"/>
-      <ellipse cx="6" cy="50" rx="34" ry="32" fill="#f3e6d2"/>
-      <path d="M-14 6 C10 -4 40 10 42 40 C40 64 18 70 4 64 C-12 56 -24 30 -14 6Z" fill="#e2582f"/>
-      <circle cx="6" cy="-2" r="30" fill="#8a5a36"/>
-      <path d="M-8 6 C6 -2 28 4 34 22 C24 30 6 28 -4 20Z" fill="#e2582f"/>
-      <circle cx="14" cy="-8" r="5.5" fill="#1c0f0a"/><circle cx="16" cy="-10" r="1.8" fill="#fff"/>
-      <path d="M33 -4 L50 0 L33 5Z" fill="#3a2614"/>
-      <path d="M-40 30 C-60 40 -62 60 -50 74 C-40 64 -30 50 -30 38Z" fill="#6b4429"/>
-      <path d="M-6 84 L-6 100 M12 84 L12 100" stroke="#3a2614" stroke-width="3" stroke-linecap="round"/>
-    </g>
-    <text x="150" y="364" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#a32a22" opacity=".75">A CHALLENGE CARD</text></svg>` },
-  { name: 'Snowy cottage', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A snowy cottage at night with glowing windows">
-    <defs><linearGradient id="cs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a3a"/><stop offset=".7" stop-color="#253f73"/><stop offset="1" stop-color="#3b5f95"/></linearGradient>
-    <radialGradient id="cg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd77a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd77a" stop-opacity="0"/></radialGradient></defs>
-    <rect width="300" height="400" fill="url(#cs)"/>${snowDots(11, 46, 300, 260, '#ffffff')}
-    <circle cx="238" cy="132" r="20" fill="#f6efd4"/><circle cx="238" cy="132" r="30" fill="#f6efd4" opacity=".12"/>
-    ${TITLE('#fbf1e2', 76)}
-    <path d="M0 300 C70 270 150 286 300 262 L300 400 L0 400Z" fill="#dbe8f6"/>
-    <path d="M0 330 C90 312 200 330 300 312 L300 400 L0 400Z" fill="#f4f8fd"/>
-    <g transform="translate(40 232)"><path d="M0 70 L22 0 L44 70Z" fill="#163b2a"/><path d="M8 40 L22 2 L36 40Z" fill="#1f5038"/><path d="M14 18 L22 0 L30 18Z" fill="#f4f8fd"/><rect x="18" y="70" width="8" height="10" fill="#4a2e1c"/></g>
-    <g transform="translate(222 244)"><path d="M0 60 L18 0 L36 60Z" fill="#163b2a"/><path d="M12 16 L18 0 L24 16Z" fill="#f4f8fd"/></g>
-    <circle cx="150" cy="268" r="90" fill="url(#cg)"/>
-    <rect x="96" y="236" width="108" height="76" fill="#b5653e"/>
-    <path d="M86 240 L150 186 L214 240Z" fill="#6a2f24"/>
-    <path d="M82 242 L150 182 L218 242 L210 246 L150 194 L90 246Z" fill="#fff"/>
-    <rect x="176" y="194" width="16" height="30" fill="#7d3c2c"/><rect x="173" y="190" width="22" height="8" rx="3" fill="#fff"/>
-    <path d="M184 186 C176 172 192 164 184 150 C180 142 190 134 186 124" stroke="#c9d6ea" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
-    <rect x="108" y="254" width="26" height="24" rx="3" fill="#ffd77a"/><path d="M121 254v24M108 266h26" stroke="#b5653e" stroke-width="3"/>
-    <rect x="166" y="254" width="26" height="24" rx="3" fill="#ffd77a"/><path d="M179 254v24M166 266h26" stroke="#b5653e" stroke-width="3"/>
-    <rect x="140" y="270" width="20" height="42" rx="3" fill="#3b2216"/>
-    <circle cx="150" cy="262" r="7" fill="none" stroke="#2a8457" stroke-width="4"/><circle cx="150" cy="268" r="2" fill="#c8352b"/>
-    <text x="150" y="372" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#3b5f95" opacity=".85">A CHALLENGE CARD</text></svg>` },
-  { name: 'Bram and Cuthbert', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bram the penguin and Cuthbert the walrus by a Christmas tree">
-    <defs><linearGradient id="bc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ee"/><stop offset="1" stop-color="#e3f2fb"/></linearGradient></defs>
-    <rect width="300" height="400" fill="url(#bc)"/>${snowDots(5, 44, 300, 300, '#ffffff')}
-    ${TITLE('#0f2a4a', 72)}
-    <path d="M0 318 C80 302 210 312 300 300 L300 400 L0 400Z" fill="#fbfdff"/>
-    <g transform="translate(150 112)">
-      <path d="M0 0 L-58 96 L58 96Z" fill="#1f6b45"/><path d="M0 40 L-72 156 L72 156Z" fill="#2a8457"/><path d="M0 90 L-86 210 L86 210Z" fill="#1f6b45"/>
-      <rect x="-12" y="210" width="24" height="18" fill="#6b4429"/>
-      <path d="M0 -16 L5 -4 L18 -4 L8 4 L12 17 L0 9 L-12 17 L-8 4 L-18 -4 L-5 -4Z" fill="#f2d27a"/>
-      <circle cx="-20" cy="78" r="7" fill="#c8352b"/><circle cx="24" cy="70" r="6" fill="#f2d27a"/><circle cx="-36" cy="140" r="7" fill="#f2d27a"/><circle cx="30" cy="132" r="7" fill="#c8352b"/><circle cx="-4" cy="118" r="6" fill="#2b4f93"/><circle cx="-52" cy="196" r="7" fill="#c8352b"/><circle cx="48" cy="190" r="7" fill="#2b4f93"/><circle cx="6" cy="176" r="7" fill="#f2d27a"/>
-      <path d="M-50 100 Q0 124 50 100 M-64 160 Q0 186 64 160" stroke="#f2d27a" stroke-width="3" fill="none" opacity=".8"/>
-    </g>
-    <rect x="128" y="318" width="44" height="30" rx="3" fill="#c8352b"/><rect x="146" y="318" width="8" height="30" fill="#f2d27a"/>
-    <g transform="translate(14 222) scale(.86)"><ellipse cx="60" cy="145" rx="34" ry="4.5" fill="rgba(10,30,50,.18)"/><g class="bod"><ellipse cx="44" cy="139" rx="13" ry="5.5" fill="#f29a2e"/><ellipse cx="76" cy="139" rx="13" ry="5.5" fill="#f29a2e"/><path class="wingL" d="M28 76 C12 92 10 112 16 124 C24 116 30 104 32 92Z" fill="#1a2944"/><path class="wingR" d="M92 76 C108 92 110 112 104 124 C96 116 90 104 88 92Z" fill="#1a2944"/><ellipse cx="60" cy="90" rx="37" ry="50" fill="#1a2944"/><ellipse cx="60" cy="102" rx="26" ry="35" fill="#fbfdff"/><circle cx="49" cy="58" r="8" fill="#fbfdff"/><circle cx="71" cy="58" r="8" fill="#fbfdff"/><circle cx="50" cy="59" r="4.2" fill="#11233a"/><circle cx="72" cy="59" r="4.2" fill="#11233a"/><circle cx="51.4" cy="57.3" r="1.5" fill="#fff"/><circle cx="73.4" cy="57.3" r="1.5" fill="#fff"/><rect class="lid" x="40" y="50" width="40" height="17" fill="#1a2944"/><circle class="blush" cx="41" cy="70" r="4.2" fill="#f4a3a3" opacity=".75"/><circle class="blush" cx="79" cy="70" r="4.2" fill="#f4a3a3" opacity=".75"/><path d="M53 67 L67 67 L60 76Z" fill="#f29a2e"/><path d="M78 89 L90 118 L77 119 L71 92Z" fill="#fbfdff" stroke="#0f2a4a" stroke-width="1.6" stroke-linejoin="round"/><path d="M71.7 95L80.5 95L82.1 99L72.6 99ZM73.4 103L83.8 103L85.4 107L74.3 107ZM75.2 111L87.1 111L88.8 115L76.1 115Z" fill="#2b4f93"/><path d="M27 78 Q60 92 93 78 L93 88 Q60 102 27 88Z" fill="#fbfdff"/><path d="M31 79.6L35.5 81.1L35.5 91.1L31 89.6ZM40 82.4L44.5 83.5L44.5 93.5L40 92.4ZM49 84.2L53.5 84.7L53.5 94.7L49 94.2ZM58 85.0L62.5 85.0L62.5 95.0L58 95.0ZM67 84.7L71.5 84.1L71.5 94.1L67 94.7ZM76 83.4L80.5 82.3L80.5 92.3L76 93.4ZM85 81.0L89.5 79.4L89.5 89.4L85 91.0Z" fill="#2b4f93"/><path d="M27 78 Q60 92 93 78 L93 88 Q60 102 27 88Z" fill="none" stroke="#0f2a4a" stroke-width="1.6" stroke-linejoin="round"/><path d="M25 66 C23 22 97 22 95 66" fill="none" stroke="#2a73b8" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="66" r="12.5" fill="#9fdcff" stroke="#2a73b8" stroke-width="2.2"/><circle cx="24" cy="66" r="6.5" fill="#d8f2ff"/><circle cx="96" cy="66" r="12.5" fill="#9fdcff" stroke="#2a73b8" stroke-width="2.2"/><circle cx="96" cy="66" r="6.5" fill="#d8f2ff"/></g></g>
-    <g transform="translate(160 236) scale(.84)"><ellipse cx="80" cy="144" rx="52" ry="5" fill="rgba(10,30,50,.18)"/><g class="cb"><path d="M28 144 C20 100 34 50 80 46 C126 50 140 100 132 144Z" fill="#8b5e3c"/><path d="M22 132 C10 128 8 140 20 144 L40 144Z M138 132 C150 128 152 140 140 144 L120 144Z" fill="#6e4528"/><circle cx="66" cy="62" r="4" fill="#11233a"/><circle cx="94" cy="62" r="4" fill="#11233a"/><path d="M56 66 h20 a6 6 0 0 1 -20 0Z M84 66 h20 a6 6 0 0 1 -20 0Z" fill="none" stroke="#c98a12" stroke-width="2.4"/><path d="M76 66 h8" stroke="#c98a12" stroke-width="2.4"/><path class="brow" d="M60 58 l12 2 M100 58 l-12 2" stroke="#3b2414" stroke-width="3" stroke-linecap="round"/><ellipse cx="70" cy="82" rx="14" ry="11" fill="#c79a74"/><ellipse cx="90" cy="82" rx="14" ry="11" fill="#c79a74"/><circle cx="80" cy="74" r="4" fill="#3b2414"/><path d="M70 90 C68 104 70 112 72 116 C76 110 76 100 76 92Z M90 90 C92 104 90 112 88 116 C84 110 84 100 84 92Z" fill="#fbfdff" stroke="#b9c6d2" stroke-width="1.2"/><path d="M66 124 L80 130 L94 124 L94 136 L80 130 L66 136Z" fill="#2a73b8"/><circle cx="80" cy="130" r="3" fill="#0f2a4a"/></g><path d="M50 52 C54 26 92 14 112 30 L104 48 Z" fill="#c8352b"/><path d="M46 50 C70 42 96 42 116 48" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="114" cy="28" r="8" fill="#fff"/></g>
-    <text x="150" y="384" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#2b4f93" opacity=".8">A CHALLENGE CARD</text></svg>` },
-  { name: 'Night Express', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A steam train with glowing windows crossing snowy hills under a big moon">
-    <defs><linearGradient id="nx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0f2a"/><stop offset=".75" stop-color="#1b2440"/><stop offset="1" stop-color="#2f4a6e"/></linearGradient></defs>
-    <rect width="300" height="400" fill="url(#nx)"/>${snowDots(13, 40, 300, 300, '#f3e6c8')}
-    <circle cx="150" cy="178" r="82" fill="#f3e6c8" opacity=".12"/><circle cx="150" cy="178" r="62" fill="#f3e6c8"/><circle cx="150" cy="178" r="62" fill="none" stroke="#f2a93b" stroke-width="4" opacity=".6"/>
-    ${TITLE('#f3e6c8', 70)}
-    <text x="150" y="96" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="11" letter-spacing="2" fill="#f2a93b">ALL ABOARD THE NIGHT EXPRESS</text>
-    <path d="M0 262 C60 236 120 250 170 238 C220 226 260 236 300 226 L300 400 L0 400Z" fill="#2f7f7a"/>
-    <path d="M0 262 C60 236 120 250 170 238 C220 226 260 236 300 226 L300 236 C260 246 220 238 170 248 C120 258 60 246 0 272Z" fill="#f3e6c8"/>
-    <g fill="#16304a"><path d="M30 262 L42 222 L54 262Z"/><path d="M246 236 L258 198 L270 236Z"/><path d="M268 232 L278 204 L288 232Z"/></g>
-    <g fill="#f3e6c8"><path d="M36 242 L42 222 L48 242Z"/><path d="M252 216 L258 198 L264 216Z"/></g>
-    <path d="M0 312 C80 296 200 300 300 286 L300 400 L0 400Z" fill="#e9eef5"/>
-    <path d="M0 300 C80 284 200 288 300 274" stroke="#3a2a22" stroke-width="4" fill="none"/>
-    <path d="M0 307 C80 291 200 295 300 281" stroke="#3a2a22" stroke-width="2" fill="none" opacity=".6"/>
-    <g transform="translate(40 246) rotate(-4)">
-      <path d="M163 -4 C152 -24 136 -18 124 -34 C108 -50 88 -40 70 -54 C58 -62 44 -58 34 -66" stroke="#9fb3cf" stroke-width="13" stroke-linecap="round" fill="none" opacity=".95"/>
-      <rect x="0" y="8" width="52" height="34" rx="5" fill="#1b2440" stroke="#f2a93b" stroke-width="2"/>
-      <rect x="58" y="8" width="52" height="34" rx="5" fill="#1b2440" stroke="#f2a93b" stroke-width="2"/>
-      <g fill="#ffd98a"><rect x="6" y="15" width="11" height="11" rx="2"/><rect x="21" y="15" width="11" height="11" rx="2"/><rect x="36" y="15" width="11" height="11" rx="2"/><rect x="64" y="15" width="11" height="11" rx="2"/><rect x="79" y="15" width="11" height="11" rx="2"/><rect x="94" y="15" width="11" height="11" rx="2"/></g>
-      <rect x="116" y="-2" width="28" height="44" rx="4" fill="#d6452c"/><rect x="112" y="-7" width="36" height="7" rx="3" fill="#21160c"/><rect x="122" y="6" width="16" height="12" rx="2" fill="#ffd98a"/>
-      <rect x="140" y="14" width="40" height="28" rx="12" fill="#d6452c"/><rect x="158" y="2" width="10" height="14" rx="2" fill="#21160c"/><rect x="155" y="-1" width="16" height="5" rx="2" fill="#21160c"/>
-      <circle cx="150" cy="13" r="5" fill="#f2a93b"/><circle cx="178" cy="24" r="4" fill="#ffd98a"/><path d="M178 34 L192 42 L178 42Z" fill="#21160c"/>
-      <g fill="#21160c"><circle cx="14" cy="44" r="6"/><circle cx="40" cy="44" r="6"/><circle cx="72" cy="44" r="6"/><circle cx="98" cy="44" r="6"/><circle cx="132" cy="43" r="8"/><circle cx="164" cy="43" r="8"/></g>
-      <path d="M132 43 L164 43" stroke="#f2a93b" stroke-width="3"/>
-    </g>
-    <text x="150" y="372" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#2f4a6e" opacity=".9">A CHALLENGE CARD</text></svg>` },
-  { name: 'Stable under the star', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A stable glowing under a bright star">
-    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1030"/><stop offset=".7" stop-color="#24305e"/><stop offset="1" stop-color="#3d3a6a"/></linearGradient>
-    <radialGradient id="sg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
-    <linearGradient id="sb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c9" stop-opacity=".55"/><stop offset="1" stop-color="#fff4c9" stop-opacity="0"/></linearGradient></defs>
-    <rect width="300" height="400" fill="url(#sk)"/>${snowDots(17, 50, 300, 260, '#fff4c9')}
-    ${TITLE('#fbf1e2', 64)}
-    <text x="150" y="88" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="14" fill="#f2d27a">Glory to God in the highest</text>
-    <path d="M150 140 L96 300 L204 300Z" fill="url(#sb)"/>
-    <g transform="translate(150 132)"><circle r="26" fill="#fff4c9" opacity=".18"/>
-      <path d="M0 -40 L5 -6 L40 0 L5 6 L0 46 L-5 6 L-40 0 L-5 -6Z" fill="#fff4c9"/><path d="M0 -18 L14 -14 L18 0 L14 14 L0 18 L-14 14 L-18 0 L-14 -14Z" fill="#fff4c9" opacity=".7" transform="rotate(22)"/></g>
-    <path d="M0 330 C80 306 220 312 300 300 L300 400 L0 400Z" fill="#2a2148"/>
-    <path d="M0 346 C90 330 210 336 300 326 L300 400 L0 400Z" fill="#1c1636"/>
-    <circle cx="150" cy="290" r="78" fill="url(#sg)"/>
-    <path d="M84 240 L150 206 L216 240 L210 246 L150 216 L90 246Z" fill="#b98a4a"/>
-    <path d="M80 242 L150 204 L220 242" stroke="#d9b779" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <rect x="96" y="242" width="8" height="78" fill="#6b4429"/><rect x="196" y="242" width="8" height="78" fill="#6b4429"/>
-    <rect x="104" y="244" width="92" height="76" fill="#ffd98a" opacity=".22"/>
-    <g transform="translate(124 278)"><path d="M0 42 C0 14 8 2 18 0 C28 2 34 14 34 42Z" fill="#2b4f93"/><circle cx="17" cy="-4" r="9" fill="#e9c9a3"/><path d="M6 -4 C6 -18 28 -18 28 -4 C30 8 26 24 30 34 L4 34 C8 24 4 8 6 -4Z" fill="#4b6fb5" opacity=".9"/></g>
-    <g transform="translate(164 272)"><path d="M0 48 C0 16 8 4 18 2 C28 4 36 16 36 48Z" fill="#7a5233"/><circle cx="18" cy="-4" r="9" fill="#d9b28a"/><path d="M8 -8 C10 -16 26 -16 28 -8Z" fill="#a37a52"/></g>
-    <g transform="translate(138 300)"><path d="M0 0 L24 0 L20 12 L4 12Z" fill="#8a5a36"/><path d="M2 16 L-4 22 M22 16 L28 22" stroke="#6b4429" stroke-width="3" stroke-linecap="round"/><path d="M2 0 Q12 -4 22 0" stroke="#e8c96a" stroke-width="3" fill="none"/><ellipse cx="12" cy="-2" rx="8" ry="4.5" fill="#fbf1e2"/><circle cx="17" cy="-3" r="2.6" fill="#e9c9a3"/></g>
-    <text x="150" y="378" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#f2d27a" opacity=".75">A CHALLENGE CARD</text></svg>` },
-  { name: 'Robins and a cracker', svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two robins in scarves pulling a Christmas cracker">
-    <defs><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a72"/><stop offset=".55" stop-color="#8a5f8e"/><stop offset="1" stop-color="#e6a98a"/></linearGradient></defs>
-    <rect width="300" height="400" fill="url(#dk)"/>${snowDots(23, 46, 300, 320, '#ffffff')}
-    ${TITLE('#fff4e3', 70)}
-    <path d="M0 300 C90 286 210 292 300 282 L300 400 L0 400Z" fill="#f4f8fd"/>
-    <rect x="44" y="262" width="26" height="70" rx="3" fill="#7a5233"/><rect x="40" y="256" width="34" height="10" rx="5" fill="#fff"/>
-    <rect x="230" y="262" width="26" height="70" rx="3" fill="#7a5233"/><rect x="226" y="256" width="34" height="10" rx="5" fill="#fff"/>
-    <g transform="translate(4 150) scale(.58)">${ROBIN_L}</g>
-    <g transform="translate(296 150) scale(-.58 .58)">${ROBIN_R}</g>
-    <g transform="translate(150 202) rotate(-6)">
-      <rect x="-22" y="-8" width="44" height="16" rx="3" fill="#c8352b"/><rect x="-22" y="-8" width="44" height="16" rx="3" fill="none" stroke="#f2d27a" stroke-width="1.5"/>
-      <path d="M-22 -8 L-32 -13 L-36 -4 L-32 4 L-36 12 L-32 13 L-22 8Z" fill="#c8352b"/><path d="M22 -8 L32 -13 L36 -4 L32 4 L36 12 L32 13 L22 8Z" fill="#c8352b"/>
-      <path d="M-10 -8 V8 M10 -8 V8" stroke="#f2d27a" stroke-width="3"/><path d="M-3 -4 L3 4 M3 -4 L-3 4" stroke="#f2d27a" stroke-width="2"/>
-    </g>
-    <g fill="#f2d27a"><path d="M150 168 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1Z"/><circle cx="130" cy="178" r="2.5"/><circle cx="172" cy="174" r="2.5"/></g>
-    <text x="150" y="374" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="#8a5f8e" opacity=".9">A CHALLENGE CARD</text></svg>` }
-];
-
-let svgN = 0;
-function art(i){ const n = ++svgN; return FRONTS[i].svg().replace(/id="([a-z]+)"/g, (m, k) => `id="${k}${n}"`).replace(/url\(#([a-z]+)\)/g, (m, k) => `url(#${k}${n})`); }
-
-
-
-/* ---------- the questions: each card stores only their numbers, so NEVER reorder or remove; only add to the end ---------- */
-const BANK = [
-  { q: "In the carol, what did 'my true love' send on the first day of Christmas?", a: ['A partridge in a pear tree', 'Two turtle doves', 'Three French hens', 'A golden ring'], f: 'The carol was first printed in England in 1780.' },
-  { q: "Counting every repeat, how many gifts are given in 'The Twelve Days of Christmas'?", a: ['364', '78', '144', '365'], f: 'One for nearly every day of the year.' },
-  { q: 'Which country has sent a Christmas tree to Trafalgar Square every year since 1947?', a: ['Norway', 'Sweden', 'Denmark', 'Finland'], f: 'It is a thank-you for Britain’s help during the Second World War.' },
-  { q: 'Which prince helped make the Christmas tree popular in Victorian Britain?', a: ['Prince Albert', 'Prince Edward', 'Prince George', 'Prince Frederick'], f: 'A picture of the royal family round their tree appeared in 1848.' },
-  { q: "Who wrote 'A Christmas Carol'?", a: ['Charles Dickens', 'Jane Austen', 'Thomas Hardy', 'Lewis Carroll'], f: 'It was published in December 1843 and sold out by Christmas Eve.' },
-  { q: "What is Scrooge's first name in 'A Christmas Carol'?", a: ['Ebenezer', 'Jacob', 'Bob', 'Nathaniel'], f: 'Jacob is his late business partner, Marley.' },
-  { q: "In 'A Christmas Carol', who says 'God bless us, every one!'?", a: ['Tiny Tim', 'Bob Cratchit', 'Scrooge', 'Fred'], f: 'Tiny Tim is the youngest son of Bob Cratchit, Scrooge’s clerk.' },
-  { q: 'Who sent the first commercial Christmas card, in 1843?', a: ['Henry Cole', 'Charles Dickens', 'Tom Smith', 'Prince Albert'], f: 'Henry Cole also helped found the Victoria and Albert Museum.' },
-  { q: 'Who invented the Christmas cracker?', a: ['Tom Smith', 'Henry Cole', 'Thomas Edison', 'Isambard Kingdom Brunel'], f: 'He was a London sweet maker who started with wrapped sweets.' },
-  { q: 'What, besides a joke and a small toy, does a Christmas cracker usually contain?', a: ['A paper hat', 'A candle', 'A coin', 'A balloon'], f: 'The bang comes from a thin strip of card called a snap.' },
-  { q: "Which reindeer does NOT appear in the 1823 poem 'A Visit from St Nicholas'?", a: ['Rudolph', 'Dasher', 'Comet', 'Cupid'], f: 'Rudolph first appeared in a story written in 1939.' },
-  { q: 'What do people traditionally kiss under at Christmas?', a: ['Mistletoe', 'Holly', 'Ivy', 'A poinsettia'], f: 'The custom was popular in England by the 1700s.' },
-  { q: 'What colour are the berries of mistletoe?', a: ['White', 'Red', 'Black', 'Orange'], f: 'Holly has the red berries.' },
-  { q: 'Where does the poinsettia plant originally come from?', a: ['Mexico', 'Brazil', 'Spain', 'India'], f: 'It is named after Joel Poinsett, who brought it to the USA.' },
-  { q: 'In the Bible, in which town was Jesus born?', a: ['Bethlehem', 'Nazareth', 'Jerusalem', 'Jericho'], f: '“Jesus was born in Bethlehem of Judaea” (Matthew 2:1).' },
-  { q: 'Where did Mary lay the baby Jesus, “because there was no room for them in the inn”?', a: ['In a manger', 'In a cradle', 'In a basket', 'In a boat'], f: 'Luke 2:7. A manger is a feeding trough for animals.' },
-  { q: 'What gifts did the wise men bring?', a: ['Gold, frankincense and myrrh', 'Silver, spices and oil', 'Gold, silver and pearls', 'Bread, wine and honey'], f: 'Matthew 2:11. The Bible never actually says there were three wise men.' },
-  { q: "Who praised God saying 'Glory to God in the highest, and on earth peace, good will toward men'?", a: ['A multitude of the heavenly host', 'The shepherds', 'The wise men', 'Mary and Joseph'], f: 'Luke 2:13 to 14.' },
-  { q: 'Which song was the UK Christmas number one in 1984, 1989 and 2004?', a: ["Do They Know It's Christmas?", 'Last Christmas', 'Fairytale of New York', 'Merry Xmas Everybody'], f: "In 1984, 'Last Christmas' was kept at number two." },
-  { q: "Which band released 'Merry Xmas Everybody' in 1973?", a: ['Slade', 'Wizzard', 'Mud', 'The Pogues'], f: 'It went straight in at number one.' },
-  { q: "'Fairytale of New York' was recorded by The Pogues with which singer?", a: ['Kirsty MacColl', 'Kate Bush', 'Siouxsie Sioux', 'Bonnie Tyler'], f: 'It came out in 1987 and reached number two.' },
-  { q: "Which film, first shown on British TV in 1982, features the song 'Walking in the Air'?", a: ['The Snowman', 'The Polar Express', 'Arthur Christmas', 'Frozen'], f: "It is based on Raymond Briggs's picture book, which has no words." },
-  { q: 'In which film is young Kevin McCallister left behind at Christmas?', a: ['Home Alone', 'Elf', 'The Santa Clause', 'Jingle All the Way'], f: 'It came out in 1990.' },
-  { q: "In 'Home Alone', which city is Kevin's family flying to?", a: ['Paris', 'New York', 'Rome', 'London'], f: 'In the second film, he ends up in New York.' },
-  { q: "What is the name of Will Ferrell's character in the film 'Elf'?", a: ['Buddy', 'Walter', 'Bernard', 'Scott'], f: 'Walter is the name of Buddy’s dad.' },
-  { q: "In 'It's a Wonderful Life', what happens every time a bell rings?", a: ['An angel gets his wings', 'It starts to snow', 'A wish comes true', 'A star falls'], f: 'The angel in the film is called Clarence.' },
-  { q: "What is the name of the Grinch's dog?", a: ['Max', 'Spot', 'Rex', 'Buster'], f: 'The Grinch makes Max pull the sleigh, wearing a single antler.' },
-  { q: "Who composed the music for the ballet 'The Nutcracker'?", a: ['Tchaikovsky', 'Mozart', 'Beethoven', 'Vivaldi'], f: 'It was first performed in St Petersburg in 1892.' },
-  { q: 'How many points does a snowflake usually have?', a: ['Six', 'Five', 'Eight', 'Four'], f: 'It comes from the way water molecules fit together as they freeze.' },
-  { q: 'What was traditionally hidden in a Christmas pudding for luck?', a: ['A silver coin', 'A ring', 'A dried bean', 'A button'], f: 'Usually a silver sixpence.' },
-  { q: "When is 'Stir-up Sunday', the traditional day for making the Christmas pudding?", a: ['The Sunday before Advent', 'Christmas Eve', 'The first Sunday in December', 'The Sunday after Christmas'], f: 'Everyone in the house takes a turn to stir and make a wish.' },
-  { q: "Which saint's feast day is 26 December?", a: ['St Stephen', 'St Nicholas', 'St Andrew', 'St David'], f: "It is 'the feast of Stephen' in the carol 'Good King Wenceslas'." },
-  { q: 'St Nicholas was a bishop in a town that is now in which country?', a: ['Turkey', 'Italy', 'Greece', 'The Netherlands'], f: 'He was Bishop of Myra. His bones were later taken to Bari, in Italy.' },
-  { q: 'Which fruit bread is a traditional German Christmas treat?', a: ['Stollen', 'Panettone', 'Strudel', 'Brioche'], f: 'Dresden is famous for it, and holds a stollen festival every December.' },
-  { q: 'Panettone, the tall Christmas cake, comes from which Italian city?', a: ['Milan', 'Rome', 'Naples', 'Venice'], f: 'Pandoro, its star-shaped cousin, comes from Verona.' },
-  { q: 'In which country is it a popular tradition to eat fried chicken at Christmas?', a: ['Japan', 'South Korea', 'Australia', 'Brazil'], f: 'It began with an advertising campaign in the 1970s.' },
-  { q: "Which carol service is broadcast from King's College, Cambridge, every Christmas Eve?", a: ['A Festival of Nine Lessons and Carols', 'Songs of Praise', 'Carols by Candlelight', 'The Twelve Readings'], f: 'It has been on the radio almost every year since 1928.' },
-  { q: "Which Shakespeare play is named after the last night of the Christmas season?", a: ['Twelfth Night', "The Winter's Tale", 'Much Ado About Nothing', 'As You Like It'], f: 'Twelfth Night was once a night of parties, games and topsy-turvy fun.' },
-  { q: "Victorian postmen were nicknamed 'robins'. Why?", a: ['Their red uniforms', 'Their early starts', 'Their whistling', 'Their small size'], f: 'It is one reason robins appear on so many Christmas cards.' },
-  { q: 'What is the Scottish name for New Year’s Eve?', a: ['Hogmanay', 'Burns Night', 'Ne’erday', 'Up Helly Aa'], f: 'Ne’erday is New Year’s Day itself.' }
-];
-
-/* ---------- the link: front, names, score, question numbers and greeting. It lives after the #, so it never reaches a server ---------- */
-function clip(v, n){ return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); }
-function clipMsg(v, n){ return String(v == null ? '' : v).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, n); }
-function encodeCard(card){
-  const bytes = new TextEncoder().encode(JSON.stringify(card)); let bin = '';
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-function decodeCard(code){
-  try {
-    const b64 = String(code).replace(/-/g, '+').replace(/_/g, '/'); const pad = b64 + '==='.slice((b64.length + 3) % 4);
-    const bin = atob(pad); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return cleanCard(JSON.parse(new TextDecoder().decode(bytes)));
-  } catch (e) { return null; }
-}
-/* Never trust a link: rebuild the card from known fields and limits only. */
-function cleanCard(raw){
-  if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.k)) return null;
-  const k = raw.k.filter(n => Number.isInteger(n) && n >= 0 && n < BANK.length);
-  if (k.length !== ROUND || new Set(k).size !== ROUND) return null;
-  const m = clip(raw.m, LIMITS.name); if (!m) return null;
-  const s = Number.isInteger(raw.s) && raw.s >= 0 && raw.s <= ROUND ? raw.s : null; if (s === null) return null;
-  return { v: 1, f: Number.isInteger(raw.f) && raw.f >= 0 && raw.f < FRONTS.length ? raw.f : 0, m, t: clip(raw.t, LIMITS.name), s, k, x: clipMsg(raw.x, LIMITS.msg) };
-}
-function cardLink(card){ return location.origin + location.pathname + '#c=' + encodeCard(card); }
-
-/* ---------- snow ---------- */
-const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-(function snow(){
-  const cv = $('snow'), x = cv.getContext && cv.getContext('2d'); if (!x || reduced) return;
-  let flakes = [], W = 0, H = 0;
-  function size(){ const d = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
-    flakes = Array.from({ length: Math.round(W * H / 14000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.2, s: .3 + Math.random() * .8, w: Math.random() * 6.28 })); }
-  size(); addEventListener('resize', size);
-  (function tick(){ x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.75)';
-    for (const f of flakes){ f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .3; if (f.y > H + 4){ f.y = -4; f.x = Math.random() * W; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill(); }
-    requestAnimationFrame(tick); })();
-})();
-
-
-/* ---------- shared question player: used by the sender first, then by everyone they challenge ---------- */
-let round = null, at = 0, score = 0, marks = [], afterRound = null;
-const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-function deal(){ return shuffle(BANK.map((_, i) => i)).slice(0, ROUND); }
-function playRound(ids, done){
-  round = ids.map(i => ({ q: BANK[i].q, right: BANK[i].a[0], f: BANK[i].f, opts: shuffle(BANK[i].a) }));
-  at = 0; score = 0; marks = []; afterRound = done;
-  show('playView'); ['envView', 'introView', 'endView'].forEach(id => { $(id).hidden = true; }); $('qView').hidden = false; drawQ(); scrollTo(0, 0);
-}
-function drawQ(){
-  const item = round[at];
-  $('progress').innerHTML = round.map((_, i) => `<i class="${i < at ? (marks[i] ? 'good' : 'on') : i === at ? 'on' : ''}"></i>`).join('');
-  $('qNum').textContent = 'Question ' + (at + 1) + ' of ' + round.length; $('qText').textContent = item.q;
-  const box = $('opts'); box.textContent = ''; $('reveal').textContent = ''; $('nextBtn').hidden = true;
-  item.opts.forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = o; b.addEventListener('click', () => answer(b, o)); box.appendChild(b); });
-}
-const YES = ['Spot on!', 'Correct!', 'You know your stuff!', 'Yes! Well done.'], NO = ['Not quite!', 'Oh dear!', 'Close, but no.', 'Wrong! Shocking.'];
-function answer(btn, picked){
-  const item = round[at], ok = picked === item.right; marks[at] = ok; if (ok) score++;
-  [...$('opts').children].forEach(b => { b.disabled = true; if (b.textContent === item.right) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); else b.classList.add('dim'); });
-  const r = $('reveal'); r.textContent = '';
-  const v = document.createElement('p'); v.className = 'verdict ' + (ok ? 'yes' : 'no'); v.textContent = (ok ? YES : NO)[Math.floor(Math.random() * 4)] + (ok ? '' : ' It was ' + item.right + '.'); r.appendChild(v);
-  if (item.f){ const s = document.createElement('p'); s.className = 'story'; s.textContent = item.f; r.appendChild(s); }
-  const nb = $('nextBtn'); nb.textContent = at === round.length - 1 ? 'See my score' : 'Next question'; nb.hidden = false; nb.focus();
-}
-function nextQ(){ at++; if (at < round.length) drawQ(); else afterRound(score); }
-
-/* ---------- making a challenge ---------- */
-let front = 0, mine = null;
-function drawFronts(){
-  const box = $('fronts'); box.textContent = '';
-  FRONTS.forEach((f, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(i === front)); b.setAttribute('aria-label', f.name);
-    b.innerHTML = art(i); b.addEventListener('click', () => { front = i; drawFronts(); }); box.appendChild(b); });
-}
-function startMaking(){
-  const err = $('makeErr'); err.hidden = true;
-  const m = clip($('fromName').value, LIMITS.name);
-  if (!m){ err.textContent = 'Add your name so they know who to beat.'; err.hidden = false; $('fromName').focus(); return; }
-  const k = deal();
-  playRound(k, s => { mine = { v: 1, f: front, m, t: clip($('toName').value, LIMITS.name), s, k, x: '' }; showReady(); });
-}
-function showReady(){
-  show('readyView'); $('readyFront').innerHTML = art(mine.f);
-  $('readyTitle').innerHTML = ''; $('readyTitle').append('You scored ' + mine.s + ' out of ' + ROUND + '. '); const em = document.createElement('em'); em.textContent = 'Can they beat you?'; $('readyTitle').appendChild(em);
-  $('copyMsg').hidden = true; scrollTo(0, 0);
-}
-function readyCard(){ return Object.assign({}, mine, { x: clipMsg($('closing').value, LIMITS.msg) }); }
-function challengeText(card){ return (card.t ? card.t + ', I' : 'I') + ' scored ' + card.s + ' out of ' + ROUND + ' on this Christmas Challenge Card. Can you beat me? 🎄'; }
-async function shareCard(card, msgEl){
-  const url = cardLink(card), text = challengeText(card);
-  if (navigator.share){ try { await navigator.share({ title: 'A Christmas Challenge Card', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-  copyText(url, msgEl, 'Link copied. Paste it into WhatsApp, a text or an email.');
-}
-async function copyText(text, msgEl, note){
-  try { await navigator.clipboard.writeText(text); msgEl.textContent = note; }
-  catch (e) { window.prompt('Copy this link:', text); msgEl.textContent = 'Paste the link into a message.'; }
-  msgEl.hidden = false;
-}
-
-/* ---------- taking a challenge ---------- */
-let card = null;
-function openCard(c){
-  card = c; show('playView'); ['introView', 'qView', 'endView'].forEach(id => { $(id).hidden = true; }); $('envView').hidden = false;
-  $('envCard').innerHTML = art(c.f); $('envName').textContent = c.t ? 'For ' + c.t : 'For you';
-  $('envelope').classList.remove('open', 'out'); $('openBtn').hidden = false; $('openBtn').focus();
-  document.title = 'A Christmas challenge from ' + c.m + ' | TierBrain';
-}
-const reducedNow = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-function openEnvelope(){
-  $('openBtn').hidden = true; const env = $('envelope'), quick = reducedNow();
-  env.classList.add('open');
-  setTimeout(() => env.classList.add('out'), quick ? 0 : 650);
-  setTimeout(showIntro, quick ? 0 : 1900);
-}
-function showIntro(){
-  $('envView').hidden = true; $('introView').hidden = false;
-  $('introTitle').textContent = card.m + ' scored ' + card.s + ' out of ' + ROUND + '. Can you beat ' + card.m + '?';
-  $('introSub').textContent = 'Five Christmas questions. The same five ' + card.m + ' answered.';
-  $('startBtn').focus();
-}
-let myScore = 0;
-function finishChallenge(s){
-  myScore = s; show('playView'); $('qView').hidden = true; $('endView').hidden = false;
-  $('score').textContent = ''; $('score').append(String(s)); const sm = document.createElement('small'); sm.textContent = ' out of ' + ROUND; $('score').appendChild(sm);
-  $('endVerdict').textContent = s > card.s ? 'You beat ' + card.m + '! ' + card.m + ' scored ' + card.s + '.' : s === card.s ? 'A draw! You both scored ' + s + '.' : card.m + ' wins this time, with ' + card.s + '.';
-  $('endMessage').textContent = card.x || ''; $('endMessage').hidden = !card.x;
-  $('endSign').textContent = 'From ' + card.m;
-  $('tellBtn').textContent = 'Tell ' + card.m + ' your score';
-  ['passErr', 'passMsg'].forEach(id => { $(id).hidden = true; });
-  scrollTo(0, 0);
-  /* Once played, take the card out of the address bar so a refresh or the back button won't reopen it here. */
-  try { history.replaceState(null, '', location.pathname); } catch (e) {}
-}
-async function tellScore(){
-  const how = myScore > card.s ? 'Beat you! ' : myScore === card.s ? 'Same as you! ' : 'You win this time. ';
-  const text = 'I got ' + myScore + ' out of ' + ROUND + ' on your Christmas Challenge Card, ' + card.m + '. ' + how + '🎄';
-  if (navigator.share){ try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-  location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
-}
-function passItOn(){
-  const name = clip($('passName').value, LIMITS.name), err = $('passErr'); err.hidden = true;
-  if (!name){ err.textContent = 'Add your name so they know who to beat.'; err.hidden = false; $('passName').focus(); return; }
-  shareCard({ v: 1, f: card.f, m: name, t: '', s: myScore, k: card.k.slice(), x: '' }, $('passMsg'));
-}
-
-/* ---------- routing ---------- */
-function show(id){ ['makeView', 'readyView', 'playView', 'badView'].forEach(v => { $(v).hidden = v !== id; }); }
-function route(){
-  const h = location.hash.slice(1);
-  if (h.startsWith('c=')){ const c = decodeCard(h.slice(2)); if (c) openCard(c); else show('badView'); return; }
-  drawFronts(); show('makeView'); scrollTo(0, 0);
-}
-$('playMineBtn').addEventListener('click', startMaking);
-$('sendBtn').addEventListener('click', () => shareCard(readyCard(), $('copyMsg')));
-$('waBtn').addEventListener('click', () => { const c = readyCard(); location.href = 'https://wa.me/?text=' + encodeURIComponent(challengeText(c) + ' ' + cardLink(c)); });
-$('mailBtn').addEventListener('click', () => { const c = readyCard(); location.href = 'mailto:?subject=' + encodeURIComponent('A Christmas challenge for you') + '&body=' + encodeURIComponent(challengeText(c) + '\n\n' + cardLink(c)); });
-$('copyBtn').addEventListener('click', () => copyText(cardLink(readyCard()), $('copyMsg'), 'Link copied. Paste it into a message.'));
-$('againBtn').addEventListener('click', () => { mine = null; $('closing').value = ''; drawFronts(); show('makeView'); scrollTo(0, 0); });
-$('openBtn').addEventListener('click', openEnvelope);
-$('startBtn').addEventListener('click', () => playRound(card.k, finishChallenge));
-$('nextBtn').addEventListener('click', nextQ);
-$('tellBtn').addEventListener('click', tellScore);
-$('passBtn').addEventListener('click', passItOn);
-addEventListener('hashchange', route);
-route();
-</script>
+<script src="challenge-card.js"></script>
 <!-- Cloudflare Web Analytics: cookieless, counts page views only, stores nothing on the visitor's device --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4f4cccb5e14a4d8db10a955008b3eecf"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="tb-shell.js" data-tone="dark" data-hide-when="#playView,#badView" defer></script>
 </body>
