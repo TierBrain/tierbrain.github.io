@@ -11,6 +11,10 @@ const TITLE = (fill, y, text = 'Merry Christmas') => `<text x="150" y="${y}" tex
 const BFOOT = (fill) => `<text x="150" y="378" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="${fill}" opacity=".75">A CHALLENGE CARD</text>`;
 const BTITLE = (fill, y) => `<text x="150" y="${y}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="700" font-size="30" fill="${fill}">Bible Challenge</text>`;
 const BLINE = (fill, y, text) => `<text x="150" y="${y}" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="14" fill="${fill}">${text}</text>`;
+function burst(cx, cy, r, col, n, rot){ let o = '';
+  for (let i = 0; i < n; i++){ const a = (i / n) * Math.PI * 2 + (rot || 0), x1 = cx + Math.cos(a) * r * .28, y1 = cy + Math.sin(a) * r * .28, x2 = cx + Math.cos(a) * r, y2 = cy + Math.sin(a) * r;
+    o += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${(cx + Math.cos(a) * r * 1.12).toFixed(1)}" cy="${(cy + Math.sin(a) * r * 1.12).toFixed(1)}" r="2.2" fill="${col}"/>`; }
+  return `<g opacity=".95">${o}<circle cx="${cx}" cy="${cy}" r="${(r * .12).toFixed(1)}" fill="#fff4c9"/></g>`; }
 const FOOT = (fill, y = 378) => `<text x="150" y="${y}" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" letter-spacing="3" fill="${fill}" opacity=".8">A CHALLENGE CARD</text>`;
 function confetti(seed, n, x0, y0, w, h){ let s = seed, o = ''; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, cols = ['#f2d27a', '#d9694f', '#86bf9d', '#6fa8dc', '#c58bd6'];
   for (let i = 0; i < n; i++){ const x = (x0 + r() * w).toFixed(1), y = (y0 + r() * h).toFixed(1), c = cols[Math.floor(r() * 5)], a = Math.round(r() * 180);
@@ -272,7 +276,32 @@ const FRONTS = [
     <g><rect x="116" y="192" width="8" height="32" rx="2" fill="#6fa8dc"/><rect x="146" y="188" width="8" height="36" rx="2" fill="#86bf9d"/><rect x="176" y="192" width="8" height="32" rx="2" fill="#f2b541"/>
       <g fill="#f29a2e"><path d="M120 190 c-6 -8 -2 -16 0 -20 c2 4 6 12 0 20Z"/><path d="M150 186 c-6 -8 -2 -16 0 -20 c2 4 6 12 0 20Z"/><path d="M180 190 c-6 -8 -2 -16 0 -20 c2 4 6 12 0 20Z"/></g>
       <g fill="#fff4c9"><path d="M120 188 c-3 -4 -1 -9 0 -11 c1 2 3 7 0 11Z"/><path d="M150 184 c-3 -4 -1 -9 0 -11 c1 2 3 7 0 11Z"/><path d="M180 188 c-3 -4 -1 -9 0 -11 c1 2 3 7 0 11Z"/></g></g>
-    ${FOOT('#a8325e', 376)}</svg>` }
+    ${FOOT('#a8325e', 376)}</svg>` },
+  /* New Year front, added December 2026: offered 27 December to 6 January. Only ever add to the end. */
+  { name: 'Fireworks', season: 'ny', sets: ['xmas', 'gk'], svg: () => `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fireworks bursting over a village at midnight">
+    <defs><linearGradient id="nk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0f2a"/><stop offset=".7" stop-color="#25224f"/><stop offset="1" stop-color="#3d2a5a"/></linearGradient>
+    <radialGradient id="ng" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f2d27a" stop-opacity=".35"/><stop offset="1" stop-color="#f2d27a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="300" height="400" fill="url(#nk)"/>
+    <g fill="#fff4e3">${[[22,120],[58,104],[270,128],[248,96],[140,112],[200,150],[34,190],[284,206],[110,168]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" opacity=".7"/>`).join('')}</g>
+    ${TITLE('#f2d27a', 72, 'Happy New Year')}
+    <circle cx="96" cy="178" r="62" fill="url(#ng)"/><circle cx="214" cy="150" r="54" fill="url(#ng)"/>
+    ${burst(96, 178, 46, '#f2d27a', 16)}
+    ${burst(214, 150, 38, '#d9694f', 14, .2)}
+    ${burst(236, 236, 26, '#86bf9d', 12, .1)}
+    ${burst(52, 252, 22, '#c58bd6', 10, .3)}
+    ${burst(160, 232, 18, '#6fa8dc', 10)}
+    <path d="M96 300 C94 270 97 240 96 214 M214 300 C215 260 212 220 214 186" stroke="#fff4c9" stroke-width="1.4" stroke-dasharray="2 5" opacity=".5" fill="none"/>
+    <path d="M0 316 C40 300 80 306 120 296 C170 284 220 300 300 290 L300 400 L0 400Z" fill="#1b1638"/>
+    <g fill="#120f28">
+      <path d="M18 318 h40 v-24 l-20 -16 l-20 16Z"/><path d="M70 312 h34 v-30 l-17 -14 l-17 14Z"/><rect x="88" y="264" width="6" height="12"/>
+      <path d="M190 308 h46 v-26 l-23 -18 l-23 18Z"/><path d="M246 306 h36 v-22 l-18 -14 l-18 14Z"/>
+      <path d="M120 304 h56 v-20 l-28 -22 l-28 22Z"/><rect x="144" y="250" width="8" height="16"/><path d="M148 238 l4 12 h-8Z"/></g>
+    <g fill="#f2d27a">
+      <rect x="30" y="298" width="6" height="7" rx="1"/><rect x="42" y="298" width="6" height="7" rx="1" opacity=".6"/><rect x="80" y="292" width="6" height="7" rx="1"/>
+      <rect x="200" y="290" width="6" height="7" rx="1"/><rect x="220" y="290" width="6" height="7" rx="1" opacity=".6"/><rect x="258" y="290" width="6" height="7" rx="1"/>
+      <rect x="134" y="288" width="6" height="7" rx="1" opacity=".7"/><rect x="156" y="288" width="6" height="7" rx="1"/></g>
+    <path d="M0 336 C70 326 150 340 300 330 L300 400 L0 400Z" fill="#2a2150"/>
+    ${FOOT('#f2d27a', 378)}</svg>` }
 ];
 
 let svgN = 0;
@@ -332,8 +361,11 @@ const SETS = {
   bible: { name: 'Bible', noun: 'Bible', card: 'Bible Challenge Card', src: 'bible-bank.js', levels: ['Easy', 'Medium', 'Hard'] }
 };
 const PAGE_SETS = String(PAGE.sets || 'xmas,gk,bible').split(',').filter(id => SETS[id]);
-/* The Christmas set and the Christmas card fronts are offered from 1 November to Twelfth Night (6 January). Cards already sent always work. */
-function inSeason(name, now){ if (name !== 'xmas') return true; const d = now || new Date(), m = d.getMonth(), day = d.getDate(); return m === 10 || m === 11 || (m === 0 && day <= 6); }
+/* The Christmas set and the Christmas card fronts are offered from 1 November to Twelfth Night (6 January), the New Year front from 27 December. Cards already sent always work. */
+function inSeason(name, now){ const d = now || new Date(), m = d.getMonth(), day = d.getDate();
+  if (name === 'xmas') return m === 10 || m === 11 || (m === 0 && day <= 6);
+  if (name === 'ny') return (m === 11 && day >= 27) || (m === 0 && day <= 6);
+  return true; }
 /* A card names its questions by a short fingerprint of the wording, so adding or reordering questions never breaks it. */
 function fp(text){ let x = 0; const s = String(text).trim(); for (let i = 0; i < s.length; i++) x = (Math.imul(x, 31) + s.charCodeAt(i)) >>> 0; return x.toString(36); }
 const POOLS = {};
@@ -438,8 +470,9 @@ function answer(btn, picked){
 function nextQ(){ at++; if (at < round.length) drawQ(); else afterRound(score); }
 
 /* ---------- making a challenge ---------- */
-let front = 0, mine = null, chosen = { d: null, l: 2 };
+let front = null, mine = null, chosen = { d: null, l: 2 };
 function frontsFor(d){ const all = FRONTS.map((f, i) => i), suits = all.filter(i => !FRONTS[i].sets || FRONTS[i].sets.includes(d)), now = suits.filter(i => !FRONTS[i].season || inSeason(FRONTS[i].season));
+  now.sort((x, y) => (FRONTS[y].season === 'ny') - (FRONTS[x].season === 'ny'));   /* the New Year card leads in its week */
   return now.length ? now : suits.length ? suits : all; }
 function drawFronts(){
   const box = $('fronts'); box.textContent = ''; const list = frontsFor(chosen.d); if (!list.includes(front)) front = list[0];
