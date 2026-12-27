@@ -22,8 +22,8 @@ ENGINE = ROOT / 'challenge-card.js'
 BIBLE_PAGE = ROOT / 'bible-challenge.html'
 FRONT_NAMES = ['Robin', 'Snowy cottage', 'Bram and Cuthbert', 'Night Express', 'Stable under the star', 'Robins and a cracker',
                'Ark and rainbow', 'Lamp and scroll', 'Dove and olive leaf',
-               'Bram and Cuthbert on the ice', 'Big brain', 'Robins in the ring', 'Birthday cake']
-YEAR_ROUND = FRONT_NAMES[9:]
+               'Bram and Cuthbert on the ice', 'Big brain', 'Robins in the ring', 'Birthday cake', 'Fireworks']
+YEAR_ROUND = FRONT_NAMES[9:13]
 
 
 def page_text():
@@ -177,6 +177,14 @@ assert.deepEqual(a,b,'same stand-ins every time');
 assert.equal(new Set(a).size,5,'no repeats');
 assert.deepEqual([a[0],a[2],a[4]],[lvl[0].q,lvl[1].q,lvl[2].q],'known questions kept in place');
 assert.ok(lvl.some(q=>q.q===a[1]) && lvl.some(q=>q.q===a[3]),'stand-ins come from the same level');
+''')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_new_year_front_has_its_own_week(self):
+        result = node(library() + r'''
+const assert=require('node:assert/strict');
+for (const d of ['2026-12-27','2026-12-31','2027-01-01','2027-01-06']) assert.ok(inSeason('ny',new Date(d+'T12:00:00')),d);
+for (const d of ['2026-12-26','2027-01-07','2027-06-01','2026-11-30']) assert.ok(!inSeason('ny',new Date(d+'T12:00:00')),d);
 ''')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -413,6 +421,23 @@ class ChallengeCardBrowserTests(unittest.TestCase):
         self.assertEqual(self.front_names(), FRONT_NAMES[:6] + YEAR_ROUND)
         p.click('#setBtns .pick >> text="Bible"')
         self.assertEqual(self.front_names(), ['Stable under the star', 'Ark and rainbow', 'Lamp and scroll', 'Dove and olive leaf'])
+
+    def test_new_year_card_leads_in_new_year_week(self):
+        self.when('2026-12-31T20:00:00')
+        p = self.page; p.goto(self.base); p.wait_for_selector('#fronts button')
+        self.assertEqual(self.front_names(), ['Fireworks'] + FRONT_NAMES[:6])
+        self.assertEqual(p.get_attribute('#fronts button:first-child', 'aria-pressed'), 'true')
+        self.assertGreater(p.locator('#fronts button').first.locator('svg *').count(), 40)
+        p.click('#setBtns .pick >> text="General knowledge"')
+        self.assertEqual(self.front_names(), ['Fireworks'] + FRONT_NAMES[:6] + YEAR_ROUND)
+        p.click('#setBtns .pick >> text="Bible"')
+        self.assertNotIn('Fireworks', self.front_names())
+        link, mine = self.make_card(greeting='Happy New Year!')
+        self.assertEqual(mine['f'], 13)
+        self.when('2027-03-01T12:00:00'); self.take(link)
+        self.assertEqual(self.errors, [])
+        self.when('2027-01-07T10:00:00'); p.goto(self.base); p.wait_for_selector('#fronts button')
+        self.assertNotIn('Fireworks', self.front_names())
 
     def bible_page(self):
         return self.base.replace('challenge-card.html', 'bible-challenge.html')
