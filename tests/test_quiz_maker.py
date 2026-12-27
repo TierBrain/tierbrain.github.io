@@ -33,7 +33,7 @@ class QuizMakerPageTests(unittest.TestCase):
         self.assertIn('<loc>https://tierbrain.co/quiz-maker.html</loc>', (ROOT / 'sitemap.xml').read_text(encoding='utf-8'))
         home = (ROOT / 'index.html').read_text(encoding='utf-8')
         self.assertIn('<a class="hero-new" href="quiz-maker.html"><span class="hn-text"><span class="hn-top"><b>New</b>Quiz Maker</span>', home)
-        self.assertIn('<span class="hn-sub">A quiz all about them, for birthdays, leaving dos and family Christmas</span>', home)
+        self.assertIn('<span class="hn-sub">A quiz all about them, for birthdays, leaving dos and anniversaries</span>', home)
         self.assertIn('<a class="tn-chip" href="quiz-maker.html">', (ROOT / 'index.html').read_text(encoding='utf-8'))
         self.assertNotIn('noindex', html.lower())
         self.assertNotIn('Prototype', html)
